@@ -11,7 +11,7 @@ AI assistance contributed to the project plan, database schema, migrations, seed
 - Authentication uses short-lived access tokens, a server-backed refresh session and authorization checks on protected endpoints.
 - The employee directory supports server-side search, filters, sorting and pagination. PostgreSQL generates employee IDs. Stable UUIDs preserve existing profile links and salary history.
 - Salary updates and history entries share a transaction. Version checks prevent conflicting edits. Reports keep currencies separate.
-- The web client uses Axios, query caching, inline validation, responsive navigation and Material UI menus. Successful sign-out clears earlier notifications.
+- The web client uses Axios, query caching, inline validation, responsive navigation and Material UI menus. Successful sign-in and sign-out clear earlier notifications without displaying a confirmation.
 
 ## Verification and maintenance
 
@@ -20,3 +20,7 @@ AI-assisted checks included testing malformed salary filters, validating salary 
 The project owner requested standalone documentation and branding. AI assistance updated the UI, package and database names, authentication identifiers, documentation and examples.
 
 See the [testing strategy](testing-strategy.md) for coverage and the [local setup guide](local-setup.md) for reproducible checks. The [performance notes](performance.md) describe measured results and their limits.
+
+The project owner flagged the lack of space between the salary revision button and the history table. AI assistance updated the panel and loading layout and checked spacing and dialog behavior at four viewport widths.
+
+The project owner requested sample results for the Inactive filter. AI assistance added a one-time update for untouched demo profiles and tests for filtering, analytics and reactivation across setup runs.

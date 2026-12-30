@@ -17,7 +17,7 @@ test(
     assert.equal(history.data.code, 'EMPLOYEE_NOT_FOUND')
     const list = await request('employees')
     assert.equal(list.status, 200)
-    assert.equal(list.data.pagination.total, 10000)
+    assert.equal(list.data.pagination.total, 9900)
     assert.equal(list.data.data.length, 25)
     assert.equal((await request('employees?sortBy=salaryMinor')).status, 400)
     const malformed = await request('employees?currency=INR&minSalaryMinor=1.5&maxSalaryMinor=300')

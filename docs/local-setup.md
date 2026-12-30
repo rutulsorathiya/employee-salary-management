@@ -25,19 +25,20 @@ Keep the existing database credentials and JWT secret. The local bootstrap expec
 3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
 5. [002-employee-id.sql](../apps/api/db/002-employee-id.sql) promotes the existing employee codes to primary keys and starts automatic numbering above the seeded and previously assigned numbers. Existing codes and salary history stay intact.
-6. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
-7. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
+6. [003-inactive-employees.sql](../apps/api/db/003-inactive-employees.sql) marks every 100th demo profile inactive once. It skips previously edited employees. Later setup runs preserve reactivations.
+7. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
+8. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
 
 ## Verify your installation
 
-The dashboard initially shows 10,000 active employees across six departments and these four country groups.
+The dashboard initially shows 9,900 active employees. Select **Inactive** to view the other 100, including EMP-00100.
 
-| Country | Currency | Employees |
-| --- | --- | ---: |
-| India | INR | 5,000 |
-| United States | USD | 2,500 |
-| United Kingdom | GBP | 1,500 |
-| Germany | EUR | 1,000 |
+| Country | Currency | Active | Inactive |
+| --- | --- | ---: | ---: |
+| India | INR | 4,950 | 50 |
+| United States | USD | 2,475 | 25 |
+| United Kingdom | GBP | 1,485 | 15 |
+| Germany | EUR | 990 | 10 |
 
 Search for EMP-00001 and open the record. Its first history entry should read **Initial salary**. Change the salary with a reason, restart the app and verify both entries remain. To check the database directly, connect a SQL client to DATABASE_URL from .env while the app is running.
 
@@ -45,7 +46,7 @@ Search for EMP-00001 and open the record. Its first history entry should read **
 SELECT count(*) AS employees, count(DISTINCT employee_code) AS codes,
        count(DISTINCT email) AS emails FROM employees;
 SELECT count(*) AS initial_entries FROM salary_revisions WHERE kind = 'INITIAL';
-SELECT currency, count(*) FROM employees GROUP BY currency ORDER BY currency;
+SELECT currency, status, count(*) FROM employees GROUP BY currency, status ORDER BY currency, status;
 ```
 
 Run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.

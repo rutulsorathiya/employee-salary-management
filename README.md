@@ -1,6 +1,6 @@
 # Employee Salary Management
 
-A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo uses 10,000 synthetic employees and stores data on your computer.
+A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
 [Read the one-page requirements](docs/requirements.pdf) or [watch the local walkthrough](docs/demo.mp4).
 

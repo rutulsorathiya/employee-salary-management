@@ -97,7 +97,8 @@ try {
       await button('Sign in').click()
       await page.waitForURL(f.origin + '/dashboard')
       assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
-      await page.getByText('10,000', { exact: true }).waitFor()
+      assert.equal(await page.locator('.MuiSnackbar-root').count(), 0)
+      await page.getByText('9,900', { exact: true }).waitFor()
       if (!process.env.RECORD) {
         const navigation = page.getByRole('navigation', { name: 'Main navigation' })
         const sidebarWidth = () =>
@@ -127,7 +128,7 @@ try {
         '[aria-label="Loading analytics"]',
       )
       assert.equal((await reloadToken).status(), 200)
-      await page.getByText('10,000', { exact: true }).waitFor()
+      await page.getByText('9,900', { exact: true }).waitFor()
 
       let refreshes = 0
       const expired = new Set<string>()
@@ -147,7 +148,7 @@ try {
       })
       await pause()
       await choose('Currency', 'INR')
-      await page.locator('.cards').getByText('5,000', { exact: true }).waitFor()
+      await page.locator('.cards').getByText('4,950', { exact: true }).waitFor()
       assert.ok(expired.size >= 2)
       assert.equal(refreshes, 1)
       await page.unroute('**/api/analytics/**')
@@ -158,6 +159,11 @@ try {
       const firstEmployee = page.locator('tbody a').first()
       await firstEmployee.waitFor()
       if (!process.env.RECORD) {
+        await choose('Status', 'Inactive')
+        await page.getByText('100 employees', { exact: true }).waitFor()
+        await choose('Status', 'Active')
+        await page.getByText('9,900 employees', { exact: true }).waitFor()
+
         const nameHeader = page.locator('th').filter({ hasText: 'Employee name' })
         const firstName = await firstEmployee.innerText()
         assert.equal(await label('Sort by').count(), 0)
@@ -253,7 +259,7 @@ try {
       await page.locator('[name=email]').fill(f.credentials.email)
       await page.locator('[name=password]').fill(f.credentials.password)
       await button('Sign in').click()
-      await page.getByText('10,000', { exact: true }).waitFor()
+      await page.getByText('9,900', { exact: true }).waitFor()
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'Mobile dashboard overflow',
