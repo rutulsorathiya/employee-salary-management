@@ -2,7 +2,7 @@
 
 A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo uses 10,000 synthetic employees and stores data on your computer.
 
-[Watch the local walkthrough](docs/demo.mp4) or follow the steps below.
+[Read the one-page requirements](docs/requirements.pdf) or [watch the local walkthrough](docs/demo.mp4).
 
 ## Quick start
 
@@ -33,7 +33,7 @@ See [local setup](docs/local-setup.md) for CORS, port changes, database initiali
 ## Try the HR workflow
 
 1. On Dashboard, check the active headcount and the separate INR, USD, GBP and EUR totals. Select INR to see salary bands.
-2. Open Employees. Search for `EMP-00001`, then select the employee name. Search also accepts names and email addresses. Select a currency to enable salary ordering and range filters.
+2. Open Employees. Search for `EMP-00001`, then select the employee name. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
 3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The history shows the previous and new amounts, actor and time in UTC.
 4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.
 5. Create a test employee, edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
@@ -45,7 +45,7 @@ With the servers running, open another terminal at the repository root.
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Prettier, strict TypeScript, ESLint, Node tests and Vite build |
-| `npm run e2e` | Playwright against an isolated database and the built UI |
+| `npm run e2e` | Playwright against an isolated database and a temporary Vite server |
 | `npm run verify` | Start local PostgreSQL if needed, run check and e2e, then release the test process |
 | `npm run benchmark` | Measure authenticated list and reporting queries |
 | `npm run lint` | Check all packages with ESLint and fail on warnings |

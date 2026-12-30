@@ -6,9 +6,9 @@ Windows, Node 26.15.1, embedded PostgreSQL 18, milliseconds in one local run
 
 | Path under /api | p50 | p95 |
 | --- | ---: | ---: |
-| employees | 9.3 | 12.7 |
-| employees?search=EMP-00001 | 13.4 | 16.6 |
-| analytics/summary | 26.8 | 28.5 |
-| analytics/departments | 22.4 | 37.5 |
+| employees | 21.0 | 28.4 |
+| employees?search=EMP-00001 | 26.5 | 49.4 |
+| analytics/summary | 51.6 | 73.7 |
+| analytics/departments | 48.2 | 68.6 |
 
 The reads met the proposed 500 ms target under these conditions. These measurements do not establish capacity under concurrent load. Measure again before adding a full-text index or caching aggregates.
