@@ -1,3 +1,4 @@
+import {database} from '../apps/api/src/database.ts'
 import EmbeddedPostgres from 'embedded-postgres'
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
@@ -16,15 +17,25 @@ const pg = new EmbeddedPostgres({
   port: 55439,
   persistent: true,
   authMethod: 'scram-sha-256',
+  initdbFlags: ['--encoding=UTF8','--locale=C'],
   postgresFlags: ['-h', '127.0.0.1'],
 })
 if (!existsSync(resolve(databaseDir, 'PG_VERSION'))) await pg.initialise()
 await pg.start()
+const url='postgres://postgres:'+password+'@127.0.0.1:55439/'
+const admin=database(url+'postgres')
+try {
+for (const name of ['acme','acme_test']){
+ if(!(await admin.query('SELECT 1 FROM pg_database WHERE datname=$1',[name])).rowCount)
+ await admin.query("CREATE DATABASE "+name+" TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'")
+}
+}finally{await admin.end()}
 if (!existsSync('.env'))
   writeFileSync(
     '.env',
     [
-      'DATABASE_URL=postgres://postgres:' + password + '@127.0.0.1:55439/postgres',
+      'DATABASE_URL='+url+'acme',
+'TEST_DATABASE_URL='+url+'acme_test',
       'DEMO_PASSWORD=' + randomBytes(15).toString('base64url'),
       'APP_ORIGIN=http://localhost:3100',
       'PORT=3100',
