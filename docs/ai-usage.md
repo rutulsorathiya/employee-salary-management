@@ -86,3 +86,7 @@ The user requested short-lived access JWTs and a server-revocable refresh cookie
 ## Form validation and notifications
 
 The user requested consistent inline form errors and toast messages. Codex added shared Material UI notifications, connected Zod issues to form controls and added field identifiers to selected API errors. A failing form test reproduced how a salary conversion error could hide other invalid fields. Browser checks cover login, employee creation and editing, salary revisions and salary range filters.
+
+## Axios client migration
+
+The user requested Axios throughout React following the local mini-store example. Codex reviewed its service layout and adapted the separate clients, timeout, authentication interceptors and error normalization to TypeScript. The salary app retains its HttpOnly refresh cookie and in-memory access token. Tests cover error mapping and replay of a rejected salary update after session renewal.

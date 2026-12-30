@@ -8,7 +8,7 @@ From apps/web run
 npm run dev
 ```
 
-Open http://localhost:5173. The browser makes credentialed requests to http://localhost:3100/api. There is no development proxy. Copy .env.example to .env in this folder to override VITE_API_ORIGIN. Use only the origin without a path or trailing slash. Never copy the API credentials into this file.
+Open http://localhost:5173. Axios calls http://localhost:3100/api directly. There is no development proxy. Copy .env.example to .env in this folder to override VITE_API_ORIGIN. Use only the origin without a path or trailing slash. Never copy the API credentials into this file.
 
 Run `npm run lint` here to check the web project using the root ESLint configuration. Run `npm run build` for type checking and a production build in dist. Stop the development server before running `npm run preview` on the same allowed port.
 
@@ -30,6 +30,12 @@ Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/Ap
 | [types](src/types) | Describe the browser session and the user profile available to components. |
 | [utils](src/utils) | Format money, salary changes and validation messages. |
 | [styles](src/styles) | Define the Material UI theme and application styles. |
+
+## API requests
+
+[apiClient.ts](src/services/api/apiClient.ts) creates two Axios clients with the same API origin and a 10-second timeout. Use `apiClient` for login and refresh. Use `protectedClient` for all HR operations. Login, refresh and logout enable cross-origin cookies. Service functions return the response data and accept an abort signal for cancellable reads.
+
+[Auth interceptors](src/services/api/authInterceptors.ts) attach the in-memory Bearer token and add the CSRF header on writes. Concurrent 401 responses share one refresh operation. The client retries each request once if the same session is still active. [Error handling](src/services/api/apiError.ts) preserves field messages and rate-limit guidance for the UI.
 
 To trace an employee edit, start at [EmployeeForm](src/components/EmployeeForm.tsx), follow the [form parser](src/schemas/employeeForms.ts) into the [employee service](src/services/api/employeeService.ts), then see how [refreshEmployees](src/services/queryClient.ts) invalidates cached views. Express validates the payload again and enforces version checks.
 
