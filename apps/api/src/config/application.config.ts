@@ -23,12 +23,12 @@ import { salaryRepository } from '../components/salary/salary.repository.ts';
 import { SalaryRoute } from '../components/salary/salary.route.ts';
 import { salaryService } from '../components/salary/salary.service.ts';
 
-export function applicationRoutes(db: Db, secure: boolean, jwtSecret: string | undefined) {
+export function applicationRoutes(db: Db, jwtSecret: string | undefined) {
   const router = Router();
 
   const auth = authService(sessionRepository(db), jwtSecret);
-  const sessions = new AuthRoute(auth, secure);
-  const authMiddleware = new AuthMiddleware(auth, sessions.cookieName);
+  const sessions = new AuthRoute(auth);
+  const authMiddleware = new AuthMiddleware(auth);
 
   const employees = employeeService(employeeRepository(db));
   const salaries = salaryService(salaryRepository(db));

@@ -1,28 +1,30 @@
 import type { CookieOptions, RequestHandler } from 'express';
 
 import type { ValidatedHandler } from '../../middleware/validation.middleware.ts';
-import { lifetimeSeconds } from '../../security/jwt.ts';
 import { currentAuth } from './auth.middleware.ts';
-import type { AuthService } from './auth.service.ts';
+import { refreshSeconds, type AuthService } from './auth.service.ts';
 import type { authValidator } from './auth.validator.ts';
+
+const cookieName = '__Host-acme_refresh';
+const options: CookieOptions = { secure: true, httpOnly: true, sameSite: 'strict', path: '/' };
 
 export class AuthController {
   private readonly auth: AuthService;
-  private readonly options: CookieOptions;
-  readonly cookieName: string;
 
-  constructor(auth: AuthService, secure: boolean) {
+  constructor(auth: AuthService) {
     this.auth = auth;
-    this.cookieName = secure ? '__Host-acme_session' : 'acme_local';
-    this.options = { secure, httpOnly: true, sameSite: 'lax', path: '/' };
   }
 
   readonly signIn: ValidatedHandler<typeof authValidator.signIn> = async (req, res) => {
     const { body } = res.locals.input;
-    const previous = req.cookies[this.cookieName];
-    const result = await this.auth.login(body, typeof previous === 'string' ? previous : '');
+    const previous = req.cookies[cookieName];
+    const { refreshToken, response } = await this.auth.login(body, typeof previous === 'string' ? previous : '');
 
-    res.cookie(this.cookieName, result.accessToken, { ...this.options, maxAge: lifetimeSeconds * 1000 }).json(result);
+    res.cookie(cookieName, refreshToken, { ...options, maxAge: refreshSeconds * 1000 }).json(response);
+  };
+
+  readonly refresh: RequestHandler = async (req, res) => {
+    res.json(await this.auth.refresh(req.cookies[cookieName]));
   };
 
   readonly profile: RequestHandler = (_req, res) => {
@@ -32,6 +34,6 @@ export class AuthController {
   readonly signOut: RequestHandler = async (_req, res) => {
     await this.auth.logout(currentAuth(res).tokenDigest);
 
-    res.clearCookie(this.cookieName, this.options).sendStatus(204);
+    res.clearCookie(cookieName, options).sendStatus(204);
   };
 }

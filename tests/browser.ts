@@ -37,11 +37,33 @@ try {
       await page.waitForURL(f.origin + '/dashboard')
       assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
       await page.getByText('10,000', { exact: true }).waitFor()
+      const reloadToken = page.waitForResponse(f.base + '/api/auth/refresh')
       await page.reload()
+      assert.equal((await reloadToken).status(), 200)
       await page.getByText('10,000', { exact: true }).waitFor()
+
+      let refreshes = 0
+      const expired = new Set<string>()
+      let oldBearer = ''
+      page.on('request', (request) => {
+        if (request.url() === f.base + '/api/auth/refresh' && request.method() === 'POST')
+          refreshes++
+      })
+      await page.route('**/api/analytics/**', async (route) => {
+        const request = route.request()
+        const bearer = request.headers().authorization
+        if (!bearer || !request.url().includes('currency=INR')) return route.continue()
+        oldBearer ||= bearer
+        if (bearer !== oldBearer) return route.continue()
+        expired.add(request.url())
+        await route.continue({ headers: { ...request.headers(), authorization: 'Bearer expired' } })
+      })
       await pause()
       await label('Currency').selectOption('INR')
       await page.getByText('5,000', { exact: true }).first().waitFor()
+      assert.ok(expired.size >= 2)
+      assert.equal(refreshes, 1)
+      await page.unroute('**/api/analytics/**')
       const totals = page.locator('tbody tr').first().locator('td').nth(2)
       const old = await totals.innerText()
       await pause()

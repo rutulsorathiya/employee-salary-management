@@ -24,7 +24,8 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
   const web = await startWeb?.(base)
   const origin = web?.origin ?? base
   server.on('request', createApp(db, origin, randomBytes(32).toString('hex')))
-  let cookie = '',
+  let bearer = '',
+    cookie = '',
     token = ''
   async function request(
     path: string,
@@ -37,6 +38,7 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
       headers: {
         origin,
         cookie,
+        authorization: bearer,
         'X-CSRF-Token': token,
         'Content-Type': 'application/json',
         ...headers,
@@ -47,6 +49,7 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
     if (path === 'auth/login' && response.ok) {
       cookie = response.headers.get('set-cookie')!.split(';')[0]
       token = data.csrfToken
+      bearer = 'Bearer ' + data.accessToken
     }
     return { status: response.status, data, setCookie: response.headers.get('set-cookie') }
   }

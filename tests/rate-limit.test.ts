@@ -46,6 +46,7 @@ test('API rate limit is shared by public and protected routes and returns retry 
   for (const [path, method] of [
     ['auth/login', 'POST'],
     ['auth/logout', 'POST'],
+    ['auth/refresh', 'POST'],
     ['health', 'GET'],
     ['analytics/summary', 'GET'],
     ['employees/123/salary', 'PATCH'],

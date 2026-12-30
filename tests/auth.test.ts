@@ -26,8 +26,24 @@ test(
     assert.equal(login.status, 200)
     assert.ok(login.setCookie && login.setCookie.includes('HttpOnly'))
     const cookie = login.setCookie.split(';')[0]
-    assert.ok(/^acme_local=[\w-]+\.[\w-]+\.[\w-]+$/.test(cookie))
-    assert.equal((await request('auth/me', 'GET', undefined, { cookie: cookie + 'x' })).status, 401)
+    assert.match(cookie, /^__Host-acme_refresh=[a-f0-9]{64}$/)
+    assert.match(login.setCookie, /Secure/)
+    assert.match(login.setCookie, /SameSite=Strict/)
+    assert.match(login.setCookie, /Max-Age=604800/)
+    const noBearer = { authorization: '' }
+    assert.equal((await request('auth/me', 'GET', undefined, noBearer)).status, 401)
+    const refresh = (headers = {}) =>
+      request('auth/refresh', 'POST', undefined, { ...noBearer, ...headers })
+    assert.equal((await refresh({ cookie: cookie + 'x' })).status, 401)
+    assert.equal((await refresh({ cookie: '' })).status, 401)
+    assert.equal((await refresh({ origin: 'https://invalid.example' })).status, 403)
+    const renewed = await refresh()
+    assert.equal(renewed.status, 200)
+    assert.notEqual(renewed.data.accessToken, login.data.accessToken)
+    assert.equal(renewed.data.csrfToken, login.data.csrfToken)
+    assert.equal('refreshToken' in renewed.data, false)
+    const fresh = { authorization: 'Bearer ' + renewed.data.accessToken, cookie: '' }
+    assert.equal((await request('auth/me', 'GET', undefined, fresh)).status, 200)
     assert.deepEqual(Object.keys(login.data).sort(), [
       'accessToken',
       'csrfToken',
@@ -56,11 +72,16 @@ test(
       (await request('auth/logout', 'POST', undefined, { 'X-CSRF-Token': '' })).status,
       403,
     )
-    assert.equal((await request('auth/logout', 'POST', undefined, bearer)).status, 204)
+    const logout = await request('auth/logout', 'POST', undefined, bearer)
+    assert.equal(logout.status, 204)
+    assert.match(logout.setCookie ?? '', /^__Host-acme_refresh=;/)
+    assert.equal((await refresh()).status, 401)
+    assert.equal((await request('auth/me', 'GET', undefined, fresh)).status, 401)
     assert.equal((await request('employees', 'GET', undefined, bearer)).status, 401)
     assert.equal((await request('auth/me')).status, 401)
     await api.signIn()
     await db.query("UPDATE sessions SET expires_at=now()-interval '1 second'")
+    assert.equal((await refresh()).status, 401)
     assert.equal((await request('auth/me')).status, 401)
   },
 )

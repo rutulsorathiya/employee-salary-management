@@ -9,14 +9,13 @@ import { authValidator } from './auth.validator.ts';
 export class AuthRoute {
   readonly publicRoutes = Router();
   readonly protectedRoutes = Router();
-  readonly cookieName: string;
 
-  constructor(auth: AuthService, secure: boolean) {
-    const controller = new AuthController(auth, secure);
-
-    this.cookieName = controller.cookieName;
+  constructor(auth: AuthService) {
+    const controller = new AuthController(auth);
 
     this.publicRoutes.post('/login', ...loginLimits(), validate(authValidator.signIn), controller.signIn);
+
+    this.publicRoutes.post('/refresh', controller.refresh);
 
     this.protectedRoutes.get('/me', controller.profile);
     this.protectedRoutes.post('/logout', controller.signOut);

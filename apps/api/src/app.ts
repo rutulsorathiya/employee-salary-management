@@ -11,7 +11,7 @@ export function createApp(db: Db, origin: string, jwtSecret: string | undefined,
   app.disable('x-powered-by');
 
   app.use('/api', apiSecurity(origin, requestsPerMinute));
-  app.use('/api', applicationRoutes(db, origin.startsWith('https:'), jwtSecret));
+  app.use('/api', applicationRoutes(db, jwtSecret));
 
   app.use('/api', (_req, res) => res.status(404).json({ code: 'NOT_FOUND', message: 'Unknown route' }));
   app.use('/api', errorHandler);

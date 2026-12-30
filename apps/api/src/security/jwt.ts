@@ -4,7 +4,7 @@ import { errors, jwtVerify, SignJWT } from 'jose';
 const issuer = 'acme-salary-api';
 const audience = 'acme-hr';
 const algorithm = 'HS256';
-export const lifetimeSeconds = 8 * 60 * 60;
+export const lifetimeSeconds = 15 * 60;
 
 export function sessionTokens(secret: string | undefined) {
   if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) {
@@ -14,10 +14,10 @@ export function sessionTokens(secret: string | undefined) {
   const key = Buffer.from(secret, 'hex');
 
   return {
-    issue(userId: string, now = new Date()) {
+    issue(userId: string, sid: string, now = new Date()) {
       const issuedAt = Math.floor(now.getTime() / 1000);
 
-      return new SignJWT({})
+      return new SignJWT({ sid })
         .setProtectedHeader({ alg: algorithm, typ: 'JWT' })
         .setSubject(userId)
         .setIssuer(issuer)
@@ -37,12 +37,14 @@ export function sessionTokens(secret: string | undefined) {
           typ: 'JWT',
           issuer,
           audience,
-          requiredClaims: ['sub', 'jti', 'iat', 'exp'],
+          requiredClaims: ['sub', 'sid', 'jti', 'iat', 'exp'],
           maxTokenAge: lifetimeSeconds,
           currentDate: now,
         });
 
-        return payload.sub ?? null;
+        if (!payload.sub || typeof payload.sid !== 'string') return null;
+
+        return { id: payload.sub, sid: payload.sid };
       } catch (error) {
         if (error instanceof errors.JOSEError) return null;
 

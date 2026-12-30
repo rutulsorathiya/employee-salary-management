@@ -1,9 +1,9 @@
 import type { Credentials } from '../../types/auth'
-import type { Session, LoginResponse } from '../../../../../shared/contracts'
-import { api } from './apiClient'
+import type { LoginResponse } from '../../../../../shared/contracts'
+import { api, refreshSession } from './apiClient'
 
 export function getSession() {
-  return api<Session>('auth/me')
+  return refreshSession()
 }
 
 export function signIn(credentials: Credentials) {
