@@ -28,3 +28,5 @@ The user requested a review against the job description before publishing the wo
 Phase 3. The user requested shared validators, repository-based DB access and selective hooks following react-mini-store. Codex set up Node 26, Vite, strict TypeScript, Oxlint and CI. Five health and validation tests passed with a local production build.
 
 Phase 4. Verified the transactional 10,000-row seed and a second setup run. Fixed Windows encoding by creating separate UTF-8 databases. Raw PostgreSQL repositories replace the proposed Prisma layer to keep parameterized queries and transaction boundaries explicit.
+
+Phase 5. Auth tests first returned 404 instead of 401. Implemented session repositories and shared login validation. Seven tests passed including expiry, origin, CSRF and logout checks against a separate PostgreSQL schema.

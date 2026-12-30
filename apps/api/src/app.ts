@@ -1,9 +1,11 @@
-﻿import express from 'express'
+import { auth } from './auth.ts'
+import { errors } from './errors.ts'
+import express from 'express'
 import helmet from 'helmet'
 import { resolve } from 'node:path'
 import type { Db } from './database.ts'
 
-export function createApp(_db: Db, origin: string) {
+export function createApp(db: Db, origin: string) {
   const app = express()
   app.disable('x-powered-by')
   app.use(
@@ -15,6 +17,8 @@ export function createApp(_db: Db, origin: string) {
     }),
   )
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
+  app.use('/api', express.json({ limit: '12kb' }), auth(db, origin))
+  app.use('/api', errors)
   app.use('/api', (_req, res) =>
     res.status(404).json({ code: 'NOT_FOUND', message: 'Unknown route' }),
   )

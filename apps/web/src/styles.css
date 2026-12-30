@@ -1,3 +1,36 @@
-body {
+﻿body {
   margin: 0;
+}
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 20% 15%, #174c56, #102339 72%);
+}
+.login form {
+  display: grid;
+  gap: 20px;
+  width: min(400px, 93vw);
+  padding: 36px;
+}
+.panel {
+  border: 1px solid #dce4e8;
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 2px;
+  color: #08745e;
+}
+h1,
+p,
+h2 {
+  margin: 0;
+}
+p {
+  color: #566979;
 }
