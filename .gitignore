@@ -5,3 +5,9 @@ coverage/
 .env.*
 !.env.example
 *.log
+
+.data/
+*.mp4
+!docs/demo.mp4
+playwright-report/
+test-results/

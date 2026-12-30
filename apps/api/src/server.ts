@@ -1,0 +1,12 @@
+﻿import { createApp } from './app.ts'
+import { database } from './database.ts'
+
+const db = database()
+const port = Number(process.env.PORT || 3100)
+const origin = process.env.APP_ORIGIN || 'http://localhost:' + port
+const host = process.env.HOST || '127.0.0.1'
+if (host !== '127.0.0.1' && !origin.startsWith('https://'))
+  throw Error('Set HTTPS APP_ORIGIN for external access')
+const server = createApp(db, origin).listen(port, host, () => console.log('Ready at ' + origin))
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.once(signal, () => server.close(() => void db.end()))
