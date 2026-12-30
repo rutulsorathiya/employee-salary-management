@@ -3,9 +3,12 @@ import { Button, LinearProgress } from '@mui/material'
 import { LayoutDashboard, ChartColumn, Layers, Users, LogOut } from 'lucide-react'
 import { NavLink, Navigate, Outlet } from 'react-router-dom'
 
+import { useToast } from '../context/ToastContext'
+import { formError } from '../utils/formError'
 import { useAuth } from '../context/AuthContext'
 
 export function MainLayout() {
+  const notify = useToast()
   const { user, logout } = useAuth()
 
   if (!user) return <Navigate to="/login" replace />
@@ -38,8 +41,9 @@ export function MainLayout() {
             onClick={async () => {
               try {
                 await logout()
+                notify('Signed out.', 'success')
               } catch (error) {
-                alert((error as Error).message)
+                notify(formError(error))
               }
             }}
           >

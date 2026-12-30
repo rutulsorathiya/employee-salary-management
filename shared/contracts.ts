@@ -2,18 +2,20 @@ import { z } from 'zod'
 
 export const amount = z.string().regex(/^(0|[1-9]\d{0,10})$/, 'Invalid salary amount')
 
-export function toMinor(input: string) {
-  const [units, cents = ''] = z
-    .string()
-    .trim()
-    .regex(
-      /^\d{1,9}(\.\d{1,2})?$/,
-      'Enter a non-negative annual salary with up to two decimal places',
-    )
-    .parse(input)
-    .split('.')
+export const salaryInput = z
+  .string()
+  .trim()
+  .min(1, 'Enter an annual salary.')
+  .regex(/^\d{1,9}(\.\d{1,2})?$/, 'Use up to 9 digits and 2 decimal places, such as 50000.00.')
+  .transform((value) => {
+    const [units, cents = ''] = value.split('.')
 
-  return amount.parse((BigInt(units) * 100n + BigInt(cents.padEnd(2, '0'))).toString())
+    return (BigInt(units) * 100n + BigInt(cents.padEnd(2, '0'))).toString()
+  })
+  .pipe(amount)
+
+export function toMinor(input: string) {
+  return salaryInput.parse(input)
 }
 
 export const currency = z.enum(['INR', 'USD', 'GBP', 'EUR'])
@@ -84,7 +86,7 @@ export const employeeQuery = filters
       !q.minSalaryMinor ||
       !q.maxSalaryMinor ||
       BigInt(q.minSalaryMinor) <= BigInt(q.maxSalaryMinor),
-    'Minimum exceeds maximum',
+    { path: ['maxSalaryMinor'], message: 'Maximum must be at least the minimum.' },
   )
 
 export type Employee = z.infer<typeof createEmployee> & {

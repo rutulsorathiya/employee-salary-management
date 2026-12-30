@@ -82,3 +82,7 @@ Codex reviewed the local platform component structure and adapted its route and 
 ## Access and refresh tokens
 
 The user requested short-lived access JWTs and a server-revocable refresh cookie. Codex retained Argon2id, jose and the shared fetch client, added a 15-minute JWT lifetime and selected a fixed seven-day refresh session. Tests cover the expiry boundary, cookie attributes, protected routes, refresh after reload, concurrent unauthorized responses and logout revocation.
+
+## Form validation and notifications
+
+The user requested consistent inline form errors and toast messages. Codex added shared Material UI notifications, connected Zod issues to form controls and added field identifiers to selected API errors. A failing form test reproduced how a salary conversion error could hide other invalid fields. Browser checks cover login, employee creation and editing, salary revisions and salary range filters.

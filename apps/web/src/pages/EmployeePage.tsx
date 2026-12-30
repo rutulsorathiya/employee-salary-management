@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useToast } from '../context/ToastContext'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Button, LinearProgress } from '@mui/material'
 
@@ -17,7 +17,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
   const detail = useEmployee(id)
   const refs = useReferences()
 
-  const [error, setError] = useState('')
+  const notify = useToast()
 
   const employee = detail.data
 
@@ -59,8 +59,9 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
                 )
 
                 await refreshEmployees()
+                notify(active ? 'Employee deactivated.' : 'Employee reactivated.', 'success')
               } catch (err) {
-                setError(formError(err))
+                notify(formError(err))
               }
             }}
           >
@@ -68,8 +69,6 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
           </Button>
         </div>
       </header>
-
-      {error && <Alert severity="error">{error}</Alert>}
 
       <div className="panel summary">
         {[

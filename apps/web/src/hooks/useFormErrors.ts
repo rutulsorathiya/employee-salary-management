@@ -1,0 +1,51 @@
+import { useState } from 'react'
+import { ZodError } from 'zod'
+
+import { useToast } from '../context/ToastContext'
+import { ApiError } from '../services/api/apiClient'
+import { fieldErrors, formError } from '../utils/formError'
+
+export function useFormErrors() {
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const notify = useToast()
+
+  function report(error: unknown, form: HTMLFormElement) {
+    const fields = error instanceof ZodError ? fieldErrors(error, form) : {}
+
+    if (error instanceof ApiError && error.field && form.elements.namedItem(error.field))
+      fields[error.field] = error.message
+
+    setErrors(fields)
+    notify(formError(error))
+
+    const first = Array.from(form.elements).find(
+      (element) => fields[element.getAttribute('name') ?? ''],
+    )
+
+    if (first instanceof HTMLElement) first.focus()
+  }
+
+  function clear(name: string) {
+    if (errors[name]) setErrors((previous) => ({ ...previous, [name]: '' }))
+  }
+
+  function field(name: string) {
+    return {
+      name,
+      error: Boolean(errors[name]),
+      helperText: errors[name],
+      onChange: () => clear(name),
+    }
+  }
+
+  function nativeField(name: string) {
+    return {
+      name,
+      'aria-invalid': Boolean(errors[name]),
+      'aria-describedby': errors[name] ? name + '-error' : undefined,
+      onChange: () => clear(name),
+    }
+  }
+
+  return { field, nativeField, errors, report, reset: () => setErrors({}), notify }
+}

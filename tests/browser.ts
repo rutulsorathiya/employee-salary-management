@@ -27,6 +27,24 @@ try {
     assert.notEqual(f.origin, f.base)
     const finish = process.env.RECORD ? record(page) : undefined
     try {
+      if (!process.env.RECORD) {
+        await button('Sign in').click()
+        await page.getByText('Enter your work email.').waitFor({ timeout: 3000 })
+        await page.getByText('Enter your password.').waitFor()
+        await page.getByRole('alert').filter({ hasText: 'Check the highlighted fields.' }).waitFor()
+        assert.equal(await page.locator('[aria-invalid=true]').count(), 2)
+        await page.locator('[name=email]').fill('invalid')
+        await button('Sign in').click()
+        await page.getByText('Enter a valid work email.').waitFor()
+        await page.locator('[name=email]').fill(f.credentials.email)
+        await page.locator('[name=password]').fill('wrong-password')
+        await button('Sign in').click()
+        await page
+          .getByRole('alert')
+          .filter({ hasText: 'Email or password is incorrect.' })
+          .waitFor()
+        assert.equal(await page.locator('[aria-invalid=true]').count(), 0)
+      }
       await page.locator('[name=email]').fill(f.credentials.email)
       await page.locator('[name=password]').fill(f.credentials.password)
       await pause()
@@ -79,11 +97,17 @@ try {
       const n = BigInt(original.replace(/\D/g, '')) + 15000n
       await pause()
       await button('Revise salary').click()
+      if (!process.env.RECORD) {
+        await button('Save revision').click()
+        await page.getByText('Enter an annual salary.').waitFor()
+        await page.getByText('Enter a reason.').waitFor()
+      }
       await page.locator('[name=salary]').fill(String(n))
       await page.locator('[name=reason]').fill('Annual performance review')
       await pause()
       await button('Save revision').click()
       await page.getByText('Annual performance review').waitFor()
+      await page.getByText('Salary updated.').waitFor()
       assert.equal(
         await page.locator('.summary b').last().innerText(),
         money(String(n * 100n), 'INR'),
@@ -125,7 +149,15 @@ try {
         'Mobile dashboard overflow',
       )
       await link('Employees').click()
+      await page.locator('.directory').getByLabel('Currency', { exact: true }).selectOption('INR')
+      await label('Minimum').fill('100')
+      await label('Maximum').fill('10')
+      await button('Apply range').click()
+      await page.getByText('Maximum must be at least the minimum.').waitFor()
       await link('Add employee').click()
+      await button('Create employee').click()
+      await page.getByText('Enter an annual salary.').waitFor()
+      assert.equal(await page.locator('form [aria-invalid=true]').count(), 8)
       const data = {
         name: 'Riya Test',
         email: 'riya@example.com',
@@ -141,6 +173,9 @@ try {
       await button('Create employee').click()
       await page.getByText('Riya Test', { exact: true }).waitFor()
       await link('Edit profile').click()
+      await page.locator('[name=jobTitle]').fill('')
+      await button('Save profile').click()
+      await page.getByText('Enter a job title of up to 120 characters.').waitFor()
       await page.locator('[name=jobTitle]').fill('Lead engineer')
       await button('Save profile').click()
       await page.getByText('Lead engineer', { exact: true }).waitFor()

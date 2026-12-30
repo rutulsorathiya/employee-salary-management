@@ -6,10 +6,12 @@ const apiOrigin = import.meta.env.VITE_API_ORIGIN || 'http://localhost:3100'
 
 export class ApiError extends Error {
   status: number
+  field?: string
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, field?: string) {
     super(message)
     this.status = status
+    this.field = field
   }
 }
 
@@ -48,7 +50,7 @@ async function request<T>(
     if (response.status === 429 && retryAfter)
       throw new ApiError(429, 'Too many requests. Retry in ' + retryAfter + ' seconds.')
 
-    throw new ApiError(response.status, data.message)
+    throw new ApiError(response.status, data.message, data.field)
   }
 
   return data

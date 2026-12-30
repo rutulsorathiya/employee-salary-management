@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, Dialog, Alert, TextField, LinearProgress } from '@mui/material'
 
 import type { Employee } from '../../../../shared/contracts'
+import { useFormErrors } from '../hooks/useFormErrors'
 import { useAuth } from '../context/AuthContext'
 import { useSalaryHistory } from '../hooks/useEmployees'
 import { parseRevision } from '../schemas/employeeForms'
@@ -14,7 +15,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const { field, report, notify, reset } = useFormErrors()
   const [stale, setStale] = useState(false)
 
   const history = useSalaryHistory(employee.id, page)
@@ -28,7 +29,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           variant="contained"
           onClick={() => {
             setOpen(true)
-            setError('')
+            reset()
             setStale(false)
           }}
         >
@@ -91,11 +92,13 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
 
       <Dialog open={open} onClose={() => !busy && setOpen(false)} aria-labelledby="revision">
         <form
+          noValidate
           className="form panel"
           onSubmit={async (e) => {
             e.preventDefault()
 
-            const values = new FormData(e.currentTarget)
+            const form = e.currentTarget
+            const values = new FormData(form)
 
             setBusy(true)
 
@@ -106,13 +109,10 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
               await refreshEmployees()
 
               setOpen(false)
+              notify('Salary updated.', 'success')
             } catch (err) {
               setStale(err instanceof ApiError && err.status === 409)
-              setError(
-                err instanceof ApiError
-                  ? err.message
-                  : 'Enter a valid salary and a reason (up to 500 characters).',
-              )
+              report(err, form)
             } finally {
               setBusy(false)
             }
@@ -127,12 +127,10 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           <TextField
             required
             label={'New annual salary (' + employee.currency + ')'}
-            name="salary"
+            {...field('salary')}
           />
 
-          <TextField required label="Reason" name="reason" multiline rows={2} />
-
-          {error && <Alert severity="error">{error}</Alert>}
+          <TextField required label="Reason" {...field('reason')} multiline rows={2} />
 
           <div className="actions">
             {stale ? (
@@ -142,7 +140,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
                 onClick={async () => {
                   await refreshEmployees()
                   setStale(false)
-                  setError('')
+                  reset()
                 }}
               >
                 Refresh and review

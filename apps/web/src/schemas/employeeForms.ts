@@ -1,9 +1,12 @@
-import { createEmployee, profile, revision, toMinor } from '../../../../shared/contracts.ts'
+import { createEmployee, profile, revision, salaryInput } from '../../../../shared/contracts.ts'
+
+const newEmployeeForm = createEmployee.extend({ salaryMinor: salaryInput })
+const revisionForm = revision.extend({ newSalaryMinor: salaryInput })
 
 type Fields = Record<string, FormDataEntryValue>
 
 export function parseNewEmployee(fields: Fields) {
-  return createEmployee.parse({ ...fields, salaryMinor: toMinor(String(fields.salaryMinor)) })
+  return newEmployeeForm.parse(fields)
 }
 
 export function parseProfile(fields: Fields, expectedVersion: number) {
@@ -11,9 +14,9 @@ export function parseProfile(fields: Fields, expectedVersion: number) {
 }
 
 export function parseRevision(form: FormData, expectedVersion: number) {
-  return revision.parse({
+  return revisionForm.parse({
     expectedVersion,
-    newSalaryMinor: toMinor(String(form.get('salary'))),
+    newSalaryMinor: form.get('salary'),
     reason: form.get('reason'),
   })
 }

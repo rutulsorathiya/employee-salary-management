@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ZodError } from 'zod'
 import {
   parseNewEmployee,
   parseProfile,
@@ -39,4 +40,29 @@ test('salary revision form requires a reason and sends exact pay with the loaded
     newSalaryMinor: '9',
     reason: 'Review',
   })
+})
+
+test('employee form reports salary and profile errors together', () => {
+  assert.throws(
+    () =>
+      parseNewEmployee({
+        ...fields,
+        name: '',
+        email: 'bad',
+        salaryMinor: '-1',
+        employeeCode: '',
+        currency: '',
+      }),
+    (error) => {
+      assert.ok(error instanceof ZodError)
+      assert.deepEqual(error.issues.map((issue) => issue.path[0]).sort(), [
+        'currency',
+        'email',
+        'employeeCode',
+        'name',
+        'salaryMinor',
+      ])
+      return true
+    },
+  )
 })

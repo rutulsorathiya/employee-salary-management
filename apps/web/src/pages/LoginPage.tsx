@@ -1,15 +1,17 @@
 import { useState } from 'react'
-import { Alert, Button, TextField } from '@mui/material'
+import { Button, TextField } from '@mui/material'
 import { Layers } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 
 import { login as loginSchema } from '../../../../shared/contracts'
+import { useFormErrors } from '../hooks/useFormErrors'
+import { formError } from '../utils/formError'
 import { useAuth } from '../context/AuthContext'
 
 export function LoginPage() {
   const { user, login } = useAuth()
 
-  const [error, setError] = useState('')
+  const { field, report, notify } = useFormErrors()
   const [busy, setBusy] = useState(false)
 
   if (user) return <Navigate to="/dashboard" replace />
@@ -17,6 +19,7 @@ export function LoginPage() {
   return (
     <main className="login">
       <form
+        noValidate
         className="panel"
         onSubmit={async (e) => {
           e.preventDefault()
@@ -24,7 +27,7 @@ export function LoginPage() {
           const input = loginSchema.safeParse(Object.fromEntries(new FormData(e.currentTarget)))
 
           if (!input.success) {
-            setError('Enter a valid email and password.')
+            report(input.error, e.currentTarget)
             return
           }
 
@@ -32,8 +35,9 @@ export function LoginPage() {
 
           try {
             await login(input.data)
+            notify('Signed in successfully.', 'success')
           } catch (err) {
-            setError((err as Error).message)
+            notify(formError(err))
             setBusy(false)
           }
         }}
@@ -46,16 +50,20 @@ export function LoginPage() {
         <h1>HR sign in</h1>
         <p>Manage employee compensation and salary history.</p>
 
-        <TextField label="Work email" name="email" type="email" required autoComplete="username" />
+        <TextField
+          label="Work email"
+          {...field('email')}
+          type="email"
+          required
+          autoComplete="username"
+        />
         <TextField
           label="Password"
-          name="password"
+          {...field('password')}
           type="password"
           required
           autoComplete="current-password"
         />
-
-        {error && <Alert severity="error">{error}</Alert>}
 
         <Button type="submit" variant="contained" disabled={busy}>
           Sign in

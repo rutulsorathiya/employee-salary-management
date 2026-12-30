@@ -40,3 +40,17 @@ h2 {
 p {
   color: #566979;
 }
+
+.field-error {
+  display: block;
+  margin-top: 4px;
+  max-width: 30ch;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #b42318;
+}
+
+.form select[aria-invalid='true'],
+.filters input[aria-invalid='true'] {
+  border-color: #b42318;
+}
