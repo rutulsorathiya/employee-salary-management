@@ -9,6 +9,10 @@
   background: radial-gradient(ellipse at 20% 15%, #174c56, #102339 72%);
 }
 
+.login input[type='password']::-ms-reveal {
+  display: none;
+}
+
 .login form {
   display: grid;
   gap: 20px;

@@ -106,3 +106,7 @@ The user selected a fixed HR password for the local demo. Codex updated the loca
 ## Application typography
 
 The user requested Mulish through Google Fonts. Codex added the variable font stylesheet to the React entry page and configured the Material UI theme to use Mulish with system fallbacks.
+
+## Login password visibility
+
+Codex added a show and hide button inside the login password field. Browser checks cover the initial masked state, mouse and keyboard activation, and preservation of the typed value.

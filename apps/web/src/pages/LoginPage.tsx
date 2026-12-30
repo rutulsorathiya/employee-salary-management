@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Button, TextField } from '@mui/material'
-import { Layers } from 'lucide-react'
+import { Button, IconButton, InputAdornment, TextField } from '@mui/material'
+import { Eye, EyeOff, Layers } from 'lucide-react'
 import { Navigate } from 'react-router-dom'
 
 import { login as loginSchema } from '../../../../shared/contracts'
@@ -13,6 +13,7 @@ export function LoginPage() {
 
   const { field, report, notify } = useFormErrors()
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   if (user) return <Navigate to="/dashboard" replace />
 
@@ -60,9 +61,26 @@ export function LoginPage() {
         <TextField
           label="Password"
           {...field('password')}
-          type="password"
+          type={showPassword ? 'text' : 'password'}
           required
           autoComplete="current-password"
+          slotProps={{
+            input: {
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    type="button"
+                    edge="end"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => setShowPassword((visible) => !visible)}
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
+          }}
         />
 
         <Button type="submit" variant="contained" disabled={busy}>
