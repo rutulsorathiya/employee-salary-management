@@ -10,7 +10,7 @@ export const theme = createTheme({
   shape: { borderRadius: 10 },
 
   typography: {
-    fontFamily: '"Segoe UI",system-ui,sans-serif',
+    fontFamily: '"Mulish", "Segoe UI", system-ui, sans-serif',
     button: { textTransform: 'none', fontWeight: 600 },
   },
 

@@ -102,3 +102,7 @@ Codex identified a running API process that predated the refresh endpoint. After
 ## Local demo credentials
 
 The user selected a fixed HR password for the local demo. Codex updated the local environment, seed validation, setup guide and test fixtures. Database credentials and JWT signing keys remain randomly generated.
+
+## Application typography
+
+The user requested Mulish through Google Fonts. Codex added the variable font stylesheet to the React entry page and configured the Material UI theme to use Mulish with system fallbacks.
