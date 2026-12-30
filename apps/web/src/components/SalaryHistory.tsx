@@ -23,7 +23,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
   const { user: actor } = useAuth()
 
   return (
-    <section className="panel">
+    <section className="panel salary-history">
       <header>
         <h2>Salary history</h2>
         <Button
@@ -77,7 +77,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
       </div>
 
       {history.data && history.data.pagination.totalPages > 1 && (
-        <>
+        <div className="actions">
           <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>
@@ -88,7 +88,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           >
             Next
           </Button>
-        </>
+        </div>
       )}
 
       <Dialog open={open} onClose={() => !busy && setOpen(false)} aria-labelledby="revision">

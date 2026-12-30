@@ -220,6 +220,22 @@ tr:hover {
   flex-wrap: wrap;
 }
 
+.salary-history {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.salary-history > header {
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .salary-history > header > :last-child {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 760px) {
   .workspace {
     padding-top: 12px;

@@ -133,8 +133,11 @@ export function EmployeeSkeleton() {
           </div>
         ))}
       </div>
-      <section className="panel">
-        <Skeleton width={154} height={36} />
+      <section className="panel salary-history">
+        <header>
+          <Skeleton width={154} height={36} />
+          <Skeleton variant="rounded" width={120} height={36} />
+        </header>
         <TableSkeleton columns={6} rows={3} />
       </section>
     </>

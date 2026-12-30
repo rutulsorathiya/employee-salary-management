@@ -7,11 +7,13 @@ import { login as loginSchema } from '../../../../shared/contracts'
 import { useFormErrors } from '../hooks/useFormErrors'
 import { formError } from '../utils/formError'
 import { useAuth } from '../context/AuthContext'
+import { useToastActions } from '../context/ToastContext'
 
 export function LoginPage() {
   const { user, login } = useAuth()
 
-  const { field, report, notify } = useFormErrors()
+  const { field, report } = useFormErrors()
+  const { notify, close } = useToastActions()
   const [busy, setBusy] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
 
@@ -36,7 +38,7 @@ export function LoginPage() {
 
           try {
             await login(input.data)
-            notify('Signed in successfully.', 'success')
+            close()
           } catch (err) {
             notify(formError(err))
             setBusy(false)
