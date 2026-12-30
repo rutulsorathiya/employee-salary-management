@@ -78,3 +78,7 @@ The user requested clearer vertical spacing in React and Express. Codex followed
 ## Express controller methods
 
 Codex reviewed the local platform component structure and adapted its route and controller classes. Routes declare validation before the controller method, and protected features share the HR middleware. Employee integration tests now check email normalization, trimmed search input and numeric pagination.
+
+## Access and refresh tokens
+
+The user requested short-lived access JWTs and a server-revocable refresh cookie. Codex retained Argon2id, jose and the shared fetch client, added a 15-minute JWT lifetime and selected a fixed seven-day refresh session. Tests cover the expiry boundary, cookie attributes, protected routes, refresh after reload, concurrent unauthorized responses and logout revocation.

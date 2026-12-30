@@ -6,7 +6,6 @@ info:
 servers:
 - url: /api
 security:
-- SessionCookie: []
 - BearerAuth: []
 paths:
   /auth/login:
@@ -31,11 +30,34 @@ paths:
                 $ref: '#/components/schemas/LoginResponse'
           headers:
             Set-Cookie:
-              description: Issue or clear the session cookie
+              description: Set or expire the refresh cookie
               schema:
                 type: string
         '400':
           $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/refresh:
+    post:
+      operationId: refresh
+      summary: Issue an access JWT using the refresh cookie and allowed Origin
+      tags:
+      - auth
+      security:
+      - RefreshCookie: []
+      responses:
+        '200':
+          description: Current HR profile and new access JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
         '401':
           $ref: '#/components/responses/Error401'
         '403':
@@ -80,7 +102,7 @@ paths:
           description: Revoke the current session
           headers:
             Set-Cookie:
-              description: Issue or clear the session cookie
+              description: Set or expire the refresh cookie
               schema:
                 type: string
         '400':
@@ -477,11 +499,11 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    SessionCookie:
+    RefreshCookie:
       type: apiKey
       in: cookie
-      name: acme_local
-      description: Signed JWT in an HttpOnly cookie. HTTPS uses __Host-acme_session.
+      name: __Host-acme_refresh
+      description: Seven-day opaque token in a Secure, HttpOnly, SameSite=Strict cookie.
   parameters:
     Id:
       name: id
@@ -707,7 +729,7 @@ components:
         accessToken:
           type: string
           format: JWT
-          description: Signed JWT for the Authorization Bearer header.
+          description: 15-minute JWT for the Authorization Bearer header.
     Session:
       type: object
       additionalProperties: false

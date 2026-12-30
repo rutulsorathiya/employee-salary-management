@@ -104,7 +104,7 @@ Indexes are candidates, not evidence of optimization. Inspect real queries with 
 - For profile changes, allow only the documented mutable fields. For both kinds of edit, condition the update on employee ID and expected version, then increment the version. Return 404 for a missing employee or 409 for a stale version. Profile changes can leave gaps in revision version numbers.
 - For a revision, read the old salary in the transaction, reject a stale version before comparing values, then require a different amount and a nonblank reason. Use a conditional update even after the read. Insert a REVISION entry with the saved previous amount, new amount, unchanged currency, resulting version, authenticated actor and database timestamp. Roll back both writes if either fails.
 - Enforce unique (employee_id, employee_version) and check history kind, amount bounds and nullability in SQL. A future production role should have only SELECT and INSERT on history. Local demo credentials own the database. Use restrictive foreign keys. Never delete employees through the API.
-- Use the session digest primary key for lookup and purge expired rows by expires_at. Store timestamps as timestamptz. Use server-side expiry regardless of cleanup timing.
+- Use the SHA-256 digest of the random refresh token as the session primary key for lookup and purge expired rows by expires_at. Store timestamps as timestamptz. Use server-side expiry regardless of cleanup timing.
 
 ## Reporting precision
 

@@ -12,7 +12,12 @@ Every API response includes a server-generated UUID in `X-Request-Id`, including
 
 All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
 
-Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). `POST /api/auth/login` returns the HR profile, a separate `csrfToken` and the signed JWT in `accessToken`. Send `Authorization: Bearer <accessToken>` on protected requests. Login also sets an HttpOnly cookie for browser sessions. Express accepts the cookie only when the Authorization header is absent. `GET /api/auth/me` returns the profile and CSRF token. `POST /api/auth/logout` revokes the session and clears the cookie, invalidating both forms of the JWT. Reauthenticate after eight hours or a 401 response. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
+Every POST and PATCH requires the exact allowed Origin. Health and login are public. Other than refresh, protected requests require `Authorization: Bearer <accessToken>` and protected writes also require `X-CSRF-Token`. The server derives the actor from the [HR session](architecture.md#session-and-security-boundary).
+
+- `POST /api/auth/login` returns the HR profile, `csrfToken` and a 15-minute JWT in `accessToken`. The response sets a separate seven-day `__Host-acme_refresh` cookie.
+- `POST /api/auth/refresh` takes the cookie and no body. It returns the same response shape with a new access token. Call it on reload or after a 401 and retry the original request once. Missing, expired and revoked cookies return 401.
+- `GET /api/auth/me` returns the profile and CSRF token.
+- `POST /api/auth/logout` revokes the session, invalidates its access tokens and expires the cookie.
 
 All API routes share a limit of 300 requests per IP per minute, including allowed OPTIONS requests. Login also allows up to 40 requests per IP and 12 per normalized email in a 15-minute window. A 429 response contains the code `RATE_LIMITED` and a `Retry-After` header in seconds.
 
