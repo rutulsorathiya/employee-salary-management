@@ -23,7 +23,7 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
   const base = 'http://127.0.0.1:' + addr.port
   const web = await startWeb?.(base)
   const origin = web?.origin ?? base
-  server.on('request', createApp(db, origin))
+  server.on('request', createApp(db, origin, randomBytes(32).toString('hex')))
   let cookie = '',
     token = ''
   async function request(
@@ -48,7 +48,7 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
       cookie = response.headers.get('set-cookie')!.split(';')[0]
       token = data.csrfToken
     }
-    return { status: response.status, data }
+    return { status: response.status, data, setCookie: response.headers.get('set-cookie') }
   }
   return {
     db,

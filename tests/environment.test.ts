@@ -6,6 +6,8 @@ import { localEnv } from '../scripts/environment.ts'
 test('local environment keeps application and test databases separate on the selected port', () => {
   const env = parseEnv(localEnv(55440))
   assert.ok(env.DATABASE_URL && env.TEST_DATABASE_URL && env.APP_ORIGIN && env.DEMO_PASSWORD)
+  assert.ok(env.JWT_SECRET && /^[0-9a-f]{64}$/.test(env.JWT_SECRET))
+  assert.ok(parseEnv(localEnv(55440)).JWT_SECRET !== env.JWT_SECRET)
   const db = new URL(env.DATABASE_URL)
   const testDb = new URL(env.TEST_DATABASE_URL)
   assert.equal(db.port, env.ACME_DB_PORT)

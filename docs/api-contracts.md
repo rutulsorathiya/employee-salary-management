@@ -10,7 +10,7 @@ The React project runs at http://localhost:5173 and calls http://localhost:3100/
 
 All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
 
-Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). Send the session cookie on protected requests. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
+Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). The login response sets an HttpOnly cookie containing the signed JWT. Send it on protected requests with credentials included. The JSON response contains the HR profile and separate CSRF token. Reauthenticate after eight hours or a 401 response. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
 
 ## Search and pagination
 
@@ -29,7 +29,7 @@ GET /api/employees?country=IN&currency=INR&search=patel&sortBy=salaryMinor&sortO
 PATCH /api/employees/87718947-cf51-4ecc-99bf-ae312add0a29/salary
 Content-Type: application/json
 Origin: https://demo.example.org
-X-CSRF-Token: <session token>
+X-CSRF-Token: <csrfToken from login>
 
 {"expectedVersion":4,"newSalaryMinor":"180000000","reason":"Annual review"}
 ```

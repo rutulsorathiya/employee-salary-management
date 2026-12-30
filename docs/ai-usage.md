@@ -46,3 +46,7 @@ Local configuration. Codex preserved existing credentials, aligned the environme
 ## Separate React and Express projects
 
 The user requested distinct projects and CORS. Codex separated the manifests, lockfiles, TypeScript settings and servers within one repository. Shared validators and the PostgreSQL bootstrap remain at the root. A preflight test reproduced a 500 before middleware was added. Afterward, all 15 tests and the cross-origin browser workflow passed locally and in a fresh installation. Login, page reload and logout were also checked on localhost ports 5173 and 3100.
+
+## JWT authentication
+
+The user requested JWT authentication. Codex added signed HttpOnly cookies, retained database-backed revocation and CSRF protection, and updated local signing key setup. All 18 tests passed. A live Edge check verified signature, session persistence across reload and a 401 response on replay after logout.

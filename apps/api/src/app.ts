@@ -7,7 +7,7 @@ import helmet from 'helmet'
 import cors from 'cors'
 import type { Db } from './database.ts'
 
-export function createApp(db: Db, origin: string) {
+export function createApp(db: Db, origin: string, jwtSecret: string | undefined) {
   const app = express()
   app.disable('x-powered-by')
   app.use(
@@ -38,7 +38,7 @@ export function createApp(db: Db, origin: string) {
     }),
   )
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
-  app.use('/api', express.json({ limit: '12kb' }), auth(db, origin))
+  app.use('/api', express.json({ limit: '12kb' }), auth(db, origin, jwtSecret))
   app.use('/api', employeeRoutes(db))
   app.use('/api/analytics', reports(db))
   app.use('/api', errors)

@@ -1,4 +1,4 @@
-﻿import type { Db } from '../database.ts'
+import type { Db } from '../database.ts'
 import type { Session } from '../../../../shared/contracts.ts'
 export function sessions(db: Db) {
   return {
@@ -10,11 +10,12 @@ export function sessions(db: Db) {
         )
       ).rows[0]
     },
-    async start(digest: string, userId: string, csrf: string) {
-      await db.query("INSERT INTO sessions VALUES($1,$2,$3,now()+interval '8 hours')", [
+    async start(digest: string, userId: string, csrf: string, lifetimeSeconds: number) {
+      await db.query('INSERT INTO sessions VALUES($1,$2,$3,now()+make_interval(secs => $4))', [
         digest,
         userId,
         csrf,
+        lifetimeSeconds,
       ])
     },
     async find(digest: string) {

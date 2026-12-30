@@ -57,7 +57,7 @@ The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BRO
 - React, Material UI and TypeScript use feature pages and small reusable components. TanStack Query manages server data. URL parameters preserve listing filters and pagination.
 - Express validates incoming payloads with the [same Zod contracts](shared/contracts.ts) used by the UI. Feature repositories own parameterized PostgreSQL queries and transaction boundaries.
 - Salary amounts use integer minor units. A profile edit cannot bypass salary history. Version checks protect concurrent updates. Analytics keep monetary groups separate by currency.
-- Session cookies, CSRF checks and Argon2id protect the demo workflow. Use synthetic data only. This local setup runs with a database owner account and is unsuitable for real HR records.
+- The API signs eight-hour JWTs with an automatically generated JWT_SECRET. React sends an HttpOnly cookie with credentials. The server checks revocation, HR access and CSRF tokens on protected writes. Sign in again after upgrading from the previous cookie format. Use synthetic data only. This local setup runs with a database owner account and is unsuitable for real HR records.
 
 | Area | Documentation |
 | --- | --- |

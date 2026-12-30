@@ -22,7 +22,13 @@ test(
       (await request('auth/login', 'POST', { ...credentials, password: 'wrong' })).status,
       401,
     )
-    assert.equal((await api.signIn()).status, 200)
+    const login = await api.signIn()
+    assert.equal(login.status, 200)
+    assert.ok(login.setCookie && login.setCookie.includes('HttpOnly'))
+    const cookie = login.setCookie.split(';')[0]
+    assert.ok(/^acme_local=[\w-]+\.[\w-]+\.[\w-]+$/.test(cookie))
+    assert.equal((await request('auth/me', 'GET', undefined, { cookie: cookie + 'x' })).status, 401)
+    assert.ok(!('accessToken' in login.data))
     assert.equal((await request('auth/me')).data.role, 'HR')
     assert.equal(
       (await request('auth/logout', 'POST', undefined, { 'X-CSRF-Token': '' })).status,

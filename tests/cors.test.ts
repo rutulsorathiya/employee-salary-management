@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -7,7 +8,7 @@ import { database } from '../apps/api/src/database.ts'
 test('CORS allows only the configured UI and handles preflight before authentication', async (t) => {
   const db = database('postgres://localhost:1/unused')
   const origin = 'http://localhost:5173'
-  const server = createApp(db, origin).listen(0, '127.0.0.1')
+  const server = createApp(db, origin, randomBytes(32).toString('hex')).listen(0, '127.0.0.1')
   t.after(async () => {
     server.close()
     await db.end()

@@ -473,7 +473,8 @@ components:
     SessionCookie:
       type: apiKey
       in: cookie
-      name: __Host-acme_session
+      name: acme_local
+      description: Signed JWT in an HttpOnly cookie. HTTPS uses __Host-acme_session.
   parameters:
     Id:
       name: id

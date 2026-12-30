@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { database } from '../apps/api/src/database.ts'
 import EmbeddedPostgres from 'embedded-postgres'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { localEnv, postgresPort } from './environment.ts'
+import { localEnv, loadLocalEnv, postgresPort } from './environment.ts'
 import { resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { once } from 'node:events'
@@ -33,7 +33,7 @@ export async function localDatabase() {
       flag: 'wx',
     })
   }
-  process.loadEnvFile('.env')
+  loadLocalEnv()
   const port = postgresPort.parse(process.env.ACME_DB_PORT ?? 55439)
   const url = new URL(process.env.DATABASE_URL ?? '')
   if (

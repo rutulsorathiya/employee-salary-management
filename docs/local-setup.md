@@ -16,7 +16,7 @@ Leave the API running. From the repository root in a second terminal run `npm ru
 
 ## What the seed command does
 
-1. [Local bootstrap](../scripts/local-db.ts) generates a random PostgreSQL password and HR password in .env on first use. It initializes a UTF-8 PostgreSQL 18 cluster under .data/cluster and listens on 127.0.0.1 port 55439.
+1. [Local bootstrap](../scripts/local-db.ts) generates a random PostgreSQL password, HR password and independent JWT signing key in .env on first use. It initializes a UTF-8 PostgreSQL 18 cluster under .data/cluster and listens on 127.0.0.1 port 55439.
 2. The bootstrap creates **acme** for the demo and **acme_test** for independent test schemas. Tests require a database name ending in _test.
 3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
@@ -44,6 +44,18 @@ SELECT currency, count(*) FROM employees GROUP BY currency ORDER BY currency;
 ```
 
 Run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.
+
+## JWT authentication
+
+The root .env contains JWT_SECRET, a 32-byte signing key encoded as 64 hexadecimal characters. Local setup generates it once. Starting an older installation adds the missing key without changing existing credentials. Keep it private and out of the React folder. A blank or malformed key prevents API startup.
+
+For manual setup with an existing PostgreSQL server, run the following command once in a private terminal. Paste the output into JWT_SECRET in the root .env. Never share the output.
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Replacing the key and restarting Express invalidates all previously issued tokens. Sign in again after an upgrade, key change or expiry. No database reset is needed.
 
 ## React and Express configuration
 

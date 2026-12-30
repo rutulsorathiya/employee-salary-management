@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -6,7 +7,10 @@ import { database } from '../apps/api/src/database.ts'
 
 test('health is public and contains no configuration', async (t) => {
   const db = database('postgres://localhost:1/unused')
-  const server = createApp(db, 'http://localhost:3100').listen(0, '127.0.0.1')
+  const server = createApp(db, 'http://localhost:3100', randomBytes(32).toString('hex')).listen(
+    0,
+    '127.0.0.1',
+  )
   t.after(async () => {
     server.close()
     await db.end()
