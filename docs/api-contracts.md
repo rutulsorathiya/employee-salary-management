@@ -78,7 +78,7 @@ Distribution requires exactly one currency. Proposed lower bounds below are annu
 
 ## Errors
 
-Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CONFLICT","message":"Refresh the employee before retrying."}`. Never include stack traces, SQL or compensation details.
+Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CONFLICT","message":"Refresh the employee before retrying."}`. For duplicate employee IDs, duplicate emails and unchanged salary submissions, the response also includes an optional `field` value of `employeeCode`, `email` or `salary`. React uses this value to place the message below the relevant input. Never include stack traces, SQL or compensation details.
 
 | HTTP status | Representative codes |
 | --- | --- |

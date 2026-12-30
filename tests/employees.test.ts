@@ -38,16 +38,19 @@ test(
     assert.equal(filtered.status, 200)
     assert.deepEqual(filtered.data.pagination, { page: 1, limit: 10, total: 1, totalPages: 1 })
     assert.equal(filtered.data.data[0].id, created.data.id)
-    assert.equal(
-      (
-        await request('employees', 'POST', {
-          ...input,
-          email: 'eva@example.com',
-          employeeCode: 'X',
-        })
-      ).status,
-      409,
-    )
+    const duplicateEmail = await request('employees', 'POST', {
+      ...input,
+      email: 'eva@example.com',
+      employeeCode: 'X',
+    })
+    assert.equal(duplicateEmail.status, 409)
+    assert.equal(duplicateEmail.data.field, 'email')
+    const duplicateCode = await request('employees', 'POST', {
+      ...input,
+      email: 'second@example.com',
+    })
+    assert.equal(duplicateCode.status, 409)
+    assert.equal(duplicateCode.data.field, 'employeeCode')
     const path = 'employees/' + created.data.id
     assert.equal((await request('employees?search=hr-20001')).data.data[0].name, input.name)
     assert.equal(
