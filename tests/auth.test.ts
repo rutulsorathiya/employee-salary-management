@@ -26,7 +26,7 @@ test(
     assert.equal(login.status, 200)
     assert.ok(login.setCookie && login.setCookie.includes('HttpOnly'))
     const cookie = login.setCookie.split(';')[0]
-    assert.match(cookie, /^__Host-acme_refresh=[a-f0-9]{64}$/)
+    assert.match(cookie, /^__Host-salary_refresh=[a-f0-9]{64}$/)
     assert.match(login.setCookie, /Secure/)
     assert.match(login.setCookie, /SameSite=Strict/)
     assert.match(login.setCookie, /Max-Age=604800/)
@@ -74,7 +74,7 @@ test(
     )
     const logout = await request('auth/logout', 'POST', undefined, bearer)
     assert.equal(logout.status, 204)
-    assert.match(logout.setCookie ?? '', /^__Host-acme_refresh=;/)
+    assert.match(logout.setCookie ?? '', /^__Host-salary_refresh=;/)
     assert.equal((await refresh()).status, 401)
     assert.equal((await request('auth/me', 'GET', undefined, fresh)).status, 401)
     assert.equal((await request('employees', 'GET', undefined, bearer)).status, 401)

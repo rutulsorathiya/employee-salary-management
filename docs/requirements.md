@@ -1,34 +1,33 @@
-# ACME employee salary management requirements
+# Employee Salary Management
 
-## Goal and user
+## Purpose
 
-Enable an ACME HR manager to manage employee salary information and answer compensation questions accurately, securely and efficiently without relying on multiple Excel spreadsheets.
+HR managers can maintain employee records, track changes in annual pay and compare compensation within each currency. The application runs locally with a reproducible dataset of 10,000 synthetic employees.
 
-## MVP scope
+## Employee directory
 
-- Authenticate HR users and protect salary information.
-- Manage employee profiles, including employee ID, name, email, job title, department, country and active/inactive status.
-- Find employees through search, filters, sorting and server-side pagination.
-- View and revise gross annual base salary in the employee's currency, with a reason and an auditable revision history.
-- Present headcount, total annual base salary, average, median, minimum, maximum and salary distribution, with country, currency and department filters.
-- Provide deterministic synthetic seed data for exactly 10,000 employees, a locally runnable app, core automated tests and a video demo.
+- Require HR authentication for all employee and salary data.
+- Assign a permanent, unique employee ID when HR creates a profile. Store the name, work email, job title, department, country and employment status.
+- Search by name, work email or employee ID. Filter by country, department, status and currency. Sort and paginate results on the server.
+- Deactivate and reactivate employees without losing salary history.
 
-## Product assumptions
+## Salary history
 
-- Salary means gross annual base salary, excluding tax, deductions, bonuses and benefits.
-- HR manager is the only required persona. Multiple HR accounts may share the same authorization role; no employee portal or approval workflow.
-- Salary revisions take effect immediately. Historical revisions are retained; employees are deactivated rather than hard deleted.
-- Analytics default to active employees. Monetary statistics are grouped by currency; different currencies are never summed, averaged or ranked as equivalent amounts.
-- Countries and departments are predefined reference data. Currency changes and employee international transfers requiring a currency change are outside the MVP.
+- Record gross annual base pay in the employee's currency. Store exact integer minor units. Allow zero and reject negative amounts or excess decimal places.
+- Record the starting salary and every revision together with its history entry. Require a reason for each revision and retain the previous amount, new amount, date and HR user.
+- Apply revisions immediately. Keep profile updates separate from salary changes. Reject stale edits and duplicate work emails.
 
-## Acceptance criteria
+## Reporting
 
-- An authenticated HR manager can locate, view, create, edit and deactivate employee records, and revise salaries with a visible history.
-- Reject negative or malformed salaries, duplicate employee identifiers and stale edits. Zero is valid. Save the initial salary and each change together with its history entry.
-- For an empty selection, count and total are zero. Average, median and extremes display as unavailable.
-- Employee listing stays paginated with 10,000 seeded employees; core business rules are covered by meaningful tests.
-- A reviewer can install the local demo from source and reproduce the synthetic dataset. The candidate requested local delivery in place of the assessment's hosted demo.
+- Show headcount, total annual pay, average, median, minimum, maximum and salary distribution. Include active employees by default.
+- Group monetary figures by currency. Require a single currency for salary sorting, range filters and distribution charts.
+- For empty results, show zero headcount and total pay. Mark the remaining statistics as unavailable.
 
-## Deliberate exclusions
+## Verification
 
-Actual payroll processing, tax, payslips, benefits, attendance, leave, employee self-service, approval workflows, future-dated revisions and automatic FX conversion are excluded because they introduce business, regulatory or historical complexity beyond the core salary-management problem. CSV import/export may be added only after core features are complete; the MVP focuses first on reliable management and analytics. No chatbot, microservices or distributed infrastructure without a demonstrated need.
+- A fresh installation creates the reference data, demo login, employees and initial salary history. Repeating setup preserves existing records.
+- HR can create, find and edit a profile, revise pay and verify the change in history and analytics. Signing out ends access to protected data.
+
+## Scope limits
+
+Payroll, taxes, bonuses, benefits, attendance, employee self-service, approval workflows, scheduled revisions and foreign exchange conversion are outside the scope of this application.

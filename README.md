@@ -1,4 +1,4 @@
-# ACME Employee Salary Management
+# Employee Salary Management
 
 A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo uses 10,000 synthetic employees and stores data on your computer.
 
@@ -6,7 +6,7 @@ A local HR application for maintaining employee profiles, revising annual base p
 
 ## Quick start
 
-Use Node.js 26.15.1 LTS with npm. Extract the complete source into a new local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
+Use Node.js 26.15.1 LTS with npm. Clone the repository into a local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
 
 From the repository root, install the tools and both projects, then initialize the demo once.
 
@@ -59,7 +59,7 @@ The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BRO
 
 ## Before committing
 
-Install dependencies with `npm ci` at the repository root. In a Git checkout, the prepare script configures Husky automatically. If you initialized Git after extracting the ZIP, run `npm run prepare` once after `git init`.
+Install dependencies with `npm ci` at the repository root. In a Git checkout, the prepare script configures Husky automatically. If you initialized Git after downloading the source, run `npm run prepare` once after `git init`.
 
 [The pre-commit hook](.husky/pre-commit) uses lint-staged to check staged JavaScript and TypeScript with ESLint, including React Hooks rules in the frontend. Prettier checks those files, CSS and JSON. Generated files and dependency lockfiles are excluded. If a commit changes API source, database scripts or shared contracts, Husky also runs `npm run check:api` against the working tree. A failed check stops the commit and leaves your edits available for review.
 
@@ -80,5 +80,3 @@ To fix a failure, run `npm run lint:fix` and `npm run format` or edit the report
 | Architecture | [Components and trade-offs](docs/architecture.md) and [database](docs/database.md) |
 | API | [Conventions](docs/api-contracts.md) and [OpenAPI](docs/openapi.yaml) |
 | Engineering | [AI usage](docs/ai-usage.md), [performance](docs/performance.md) and [contributor guidance](AGENTS.md) |
-
-The [Incubyte role](https://incubyte-incubyte.zohorecruit.in/jobs/Careers/141457000010183838) informed the stack and testing approach. Delivery is local at the candidate's request. A publicly hosted demo remains outside this delivery.

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { errors, jwtVerify, SignJWT } from 'jose';
 
-const issuer = 'acme-salary-api';
-const audience = 'acme-hr';
+const issuer = 'salary-api';
+const audience = 'salary-hr';
 const algorithm = 'HS256';
 export const lifetimeSeconds = 15 * 60;
 

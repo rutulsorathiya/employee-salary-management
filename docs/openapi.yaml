@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: ACME Employee Salary Management
+  title: Employee Salary Management
   version: 0.1.0
   description: Design contract. See api-contracts.md for filter dependencies, security and business validation.
 servers:
@@ -502,7 +502,7 @@ components:
     RefreshCookie:
       type: apiKey
       in: cookie
-      name: __Host-acme_refresh
+      name: __Host-salary_refresh
       description: Seven-day opaque token in a Secure, HttpOnly, SameSite=Strict cookie.
   parameters:
     Id:

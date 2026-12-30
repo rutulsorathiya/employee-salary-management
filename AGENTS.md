@@ -1,7 +1,6 @@
 # Project instructions
 
-You are working on the Incubyte Software Craftsperson II assessment:
-ACME Employee Salary Management System.
+You are working on Employee Salary Management, a standalone HR application.
 
 Read README.md and relevant docs/ before making changes.
 Use TypeScript throughout, Express on Node.js for the API, React with

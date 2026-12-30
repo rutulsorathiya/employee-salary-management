@@ -5,7 +5,7 @@ import { currentAuth } from './auth.middleware.ts';
 import { refreshSeconds, type AuthService } from './auth.service.ts';
 import type { authValidator } from './auth.validator.ts';
 
-const cookieName = '__Host-acme_refresh';
+const cookieName = '__Host-salary_refresh';
 const options: CookieOptions = { secure: true, httpOnly: true, sameSite: 'strict', path: '/' };
 
 export class AuthController {

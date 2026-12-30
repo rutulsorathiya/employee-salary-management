@@ -78,7 +78,7 @@ Express uses [jose](https://github.com/panva/jose) to sign and verify HS256 JWTs
 - Use express-rate-limit across the API, including health and allowed CORS preflights. The single local Express process keeps counters in memory. Restarting it resets the limits. Multiple instances would need a shared store.
 - Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Issue a fresh JWT with a random token ID on login. Revoke the previous browser session and insert its replacement in one transaction. If insertion fails, the previous session remains valid until its original expiry or logout. Omit credentials, salary information and CSRF values from JWT claims.
 - React stores the 15-minute access JWT in memory and sends it as a Bearer token. On reload it calls `POST /auth/refresh`. Concurrent 401 responses share one refresh request. Each original request can retry once within the same session.
-- Login sets a random 32-byte refresh token in the `__Host-acme_refresh` cookie with Secure, HttpOnly, SameSite=Strict and Path=/. Its seven-day lifetime is fixed. Refresh reuses that cookie and checks the current HR role. Logout deletes the session and expires the cookie.
+- Login sets a random 32-byte refresh token in the `__Host-salary_refresh` cookie with Secure, HttpOnly, SameSite=Strict and Path=/. Its seven-day lifetime is fixed. Refresh reuses that cookie and checks the current HR role. Logout deletes the session and expires the cookie.
 - Login and health are public. Refresh requires the cookie and the configured Origin. All other endpoints require HR Bearer authentication. Writes also require the session CSRF token in `X-CSRF-Token`. On session loss clear cached employee data and navigate to login.
 - Send Cache-Control: no-store on sensitive responses. The API generates a fresh request ID before CORS and rate limiting. Unexpected error logs include this ID, the error name and the code. Exclude query strings, bodies, cookies, tokens and database errors. Local mode uses a demo database owner. Before any deployment, separate migration and restricted runtime credentials.
 
@@ -89,7 +89,7 @@ Security references include the OWASP [session management](https://cheatsheetser
 | Decision | Chosen approach | Alternative / trade-off |
 |---|---|---|
 | Backend architecture | Modular monolith | Microservices increase deployment, network and consistency complexity without a current need. |
-| Database | PostgreSQL | SQLite is simpler to host locally; PostgreSQL better aligns with role and concurrent relational use. |
+| Database | PostgreSQL | PostgreSQL supports concurrent updates, transactional history and exact numeric aggregation. The local setup starts a dedicated database process. |
 | Salary storage | Current salary plus revision table | Deriving current salary entirely from events avoids duplication but complicates reads; atomic writes protect consistency here. |
 | Money | Integer minor units and exact aggregate arithmetic | Floating-point is simpler but risks rounding errors; BigInt/decimal needs explicit serialization. |
 | Currency | Separate currency groups | FX conversion enables global reporting but needs policy, rates and dates. |
@@ -100,7 +100,4 @@ Security references include the OWASP [session management](https://cheatsheetser
 | Analytics | SQL aggregation on demand | Precomputed summaries/caching add invalidation complexity; measure first. |
 | State | TanStack Query and local React state | Redux unnecessary for primarily server-driven data. |
 | Deployment | Separate local React and Express servers | Independent startup requires an exact CORS origin and credentialed requests. |
-| AI in product | No chatbot in MVP | AI is required as a development method, not an end-user feature. |
-| Import/export | Optional after core workflow | Import helps Excel migration but adds schema mapping, duplicate handling and validation complexity. |
-
-Update this table when actual implementation decisions change. Do not overengineer merely to showcase expertise.
+| Import/export | Optional after core workflow | Import helps spreadsheet migration but adds schema mapping, duplicate handling and validation complexity. |

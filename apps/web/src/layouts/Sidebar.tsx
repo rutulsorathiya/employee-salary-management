@@ -21,7 +21,7 @@ function Brand() {
   return (
     <strong className="brand">
       <Layers aria-hidden="true" />
-      ACME
+      Salaries
     </strong>
   )
 }

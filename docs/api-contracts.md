@@ -14,7 +14,7 @@ All responses with a body use JSON. Reject unknown request fields, unsupported q
 
 Every POST and PATCH requires the exact allowed Origin. Health and login are public. Other than refresh, protected requests require `Authorization: Bearer <accessToken>` and protected writes also require `X-CSRF-Token`. The server derives the actor from the [HR session](architecture.md#session-and-security-boundary).
 
-- `POST /api/auth/login` returns the HR profile, `csrfToken` and a 15-minute JWT in `accessToken`. The response sets a separate seven-day `__Host-acme_refresh` cookie.
+- `POST /api/auth/login` returns the HR profile, `csrfToken` and a 15-minute JWT in `accessToken`. The response sets a separate seven-day `__Host-salary_refresh` cookie.
 - `POST /api/auth/refresh` takes the cookie and no body. It returns the same response shape with a new access token. Call it on reload or after a 401 and retry the original request once. Missing, expired and revoked cookies return 401.
 - `GET /api/auth/me` returns the profile and CSRF token.
 - `POST /api/auth/logout` revokes the session, invalidates its access tokens and expires the cookie.

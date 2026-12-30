@@ -45,7 +45,7 @@ export function LoginPage() {
       >
         <strong className="brand">
           <Layers />
-          ACME
+          Salaries
         </strong>
 
         <h1>HR sign in</h1>

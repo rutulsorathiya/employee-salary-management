@@ -10,14 +10,18 @@ npm run seed
 npm start
 ```
 
-The local delivery is a source ZIP. Extract the ZIP into a new folder and start with `npm ci` in the directory containing package.json and package-lock.json. Do not copy .env.example for this path. The root postinstall runs npm ci separately in apps/api and apps/web. npm installs project dependencies and the PostgreSQL package for the current platform. Normal npm install scripts and optional dependencies must be enabled.
+Clone or download the source and start with `npm ci` in the directory containing package.json and package-lock.json. Do not copy .env.example for this path. The root postinstall runs npm ci separately in apps/api and apps/web. npm installs project dependencies and the PostgreSQL package for the current platform. Normal npm install scripts and optional dependencies must be enabled.
 
 Leave the API running. From the repository root in a second terminal run `npm run web`. Open http://localhost:5173 and use **hr@example.com**. The local demo password is **123456**. Use this account only with synthetic data on your own computer.
+
+## Upgrading an existing installation
+
+Keep the existing database credentials and JWT secret. The local bootstrap expects databases named `salary` and `salary_test` and reads the port from `SALARY_DB_PORT`. If your installation uses different names, back up the databases, stop the app and rename both databases from a connection to the maintenance database before updating the URLs in `.env`. For Compose, keep the existing volume mounted when upgrading. Sign in again after the session cookie name changes.
 
 ## What the seed command does
 
 1. [Local bootstrap](../scripts/local-db.ts) sets the local demo HR password to `123456` and generates a random PostgreSQL password and independent JWT signing key in .env on first use. It initializes a UTF-8 PostgreSQL 18 cluster under .data/cluster and listens on 127.0.0.1 port 55439.
-2. The bootstrap creates **acme** for the demo and **acme_test** for independent test schemas. Tests require a database name ending in _test.
+2. The bootstrap creates **salary** for the demo and **salary_test** for independent test schemas. Tests require a database name ending in _test.
 3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
 5. [002-employee-id.sql](../apps/api/db/002-employee-id.sql) promotes the existing employee codes to primary keys and starts automatic numbering above the seeded and previously assigned numbers. Existing codes and salary history stay intact.
@@ -77,20 +81,20 @@ Express allows credentialed GET, POST and PATCH from the React origin. Preflight
 - **PowerShell prevents npm scripts** — use npm.cmd, for example `npm.cmd run seed`.
 - **Port 3100 is busy** — after seeding, update PORT in .env and set VITE_API_ORIGIN in apps/web/.env to the API URL with that port.
 - **Port 5173 is busy** - change APP_ORIGIN in .env to http://localhost:5174 and run `npm start -- --port 5174` inside apps/web.
-- **Port 55439 is busy** — before first setup set `$env:ACME_DB_PORT='55440'` in PowerShell or `export ACME_DB_PORT=55440` in a POSIX shell. The generated .env remembers this port for later commands. Shell variables take precedence over .env.
+- **Port 55439 is busy** — before first setup set `$env:SALARY_DB_PORT='55440'` in PowerShell or `export SALARY_DB_PORT=55440` in a POSIX shell. The generated .env remembers this port for later commands. Shell variables take precedence over .env.
 - **Cannot connect after restarting** — use `npm start`, not the standalone server command, and confirm you are in the repository root. On Windows inspect .data/postgres.log. Never delete PostgreSQL lock files while a server might still be running.
 - **Missing password or mismatched .env** — keep .env and .data together. Restore the original .env from a private backup. To obtain a new independent demo, stop the old app and make a fresh checkout in a new directory. The new checkout generates its own database password and signing key. Do not copy .data, .env or node_modules between computers.
 - **Missing native binary** — check platform support and npm settings, then run npm ci again with the app stopped. When the bundled binaries are unavailable use the existing PostgreSQL path below.
 
 ## Optional local PostgreSQL or Docker Compose
 
-Skip this section for the default setup. Use a separate checkout. Create a dedicated empty UTF-8 database called acme and a separate acme_test database with permission to create schemas. Avoid shared or production databases. Copy .env.example to .env, fill in the PostgreSQL password and set DATABASE_URL and TEST_DATABASE_URL. Use URL-encoded database credentials. Keep `DEMO_PASSWORD=123456` for the local demo or set a custom password of at least 12 characters before the initial seed.
+Skip this section for the default setup. Use a separate checkout. Create a dedicated empty UTF-8 database called salary and a separate salary_test database with permission to create schemas. Avoid shared or production databases. Copy .env.example to .env, fill in the PostgreSQL password and set DATABASE_URL and TEST_DATABASE_URL. Use URL-encoded database credentials. Keep `DEMO_PASSWORD=123456` for the local demo or set a custom password of at least 12 characters before the initial seed.
 
-For the included Compose configuration, put a long random alphanumeric POSTGRES_PASSWORD in .env and use the same password in both URLs. Uncomment POSTGRES_PASSWORD and change both database URL ports from 55439 to 5434. Docker creates acme. Create acme_test once after the first startup.
+For the included Compose configuration, put a long random alphanumeric POSTGRES_PASSWORD in .env and use the same password in both URLs. Uncomment POSTGRES_PASSWORD and change both database URL ports from 55439 to 5434. Docker creates salary. Create salary_test once after the first startup.
 
 ```sh
 docker compose up -d --wait
-docker compose exec postgres createdb -U postgres acme_test
+docker compose exec postgres createdb -U postgres salary_test
 ```
 
 With a separately managed PostgreSQL server run these commands, which bypass the bundled cluster.

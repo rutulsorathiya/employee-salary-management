@@ -28,18 +28,18 @@ export async function localDatabase() {
   if (!existsSync('.env')) {
     if (existsSync(resolve(databaseDir, 'PG_VERSION')))
       throw Error('Restore the original .env for this cluster.')
-    writeFileSync('.env', localEnv(Number(process.env.ACME_DB_PORT ?? 55439)), {
+    writeFileSync('.env', localEnv(Number(process.env.SALARY_DB_PORT ?? 55439)), {
       mode: 0o600,
       flag: 'wx',
     })
   }
   loadLocalEnv()
-  const port = postgresPort.parse(process.env.ACME_DB_PORT ?? 55439)
+  const port = postgresPort.parse(process.env.SALARY_DB_PORT ?? 55439)
   const url = new URL(process.env.DATABASE_URL ?? '')
   if (
     url.hostname !== host ||
     url.port !== String(port) ||
-    url.pathname !== '/acme' ||
+    url.pathname !== '/salary' ||
     url.search ||
     url.username !== 'postgres' ||
     !url.password
@@ -84,7 +84,7 @@ export async function localDatabase() {
   url.pathname = '/postgres'
   const admin = database(url.href)
   try {
-    for (const name of ['acme', 'acme_test']) {
+    for (const name of ['salary', 'salary_test']) {
       if (!(await admin.query('SELECT 1 FROM pg_database WHERE datname=$1', [name])).rowCount)
         await admin.query(
           'CREATE DATABASE ' +

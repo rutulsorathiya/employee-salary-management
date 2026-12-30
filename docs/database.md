@@ -74,7 +74,7 @@ erDiagram
 - Use UTC timestamps and format dates in the UI. Display explicitly labeled UTC in the MVP.
 - Use SQL transactions for employee creation with initial salary history and for subsequent salary revisions.
 
-## Index candidates
+## Potential indexes
 
 | Index | Purpose |
 |---|---|
@@ -84,13 +84,13 @@ erDiagram
 | Salary revisions employee ID + timestamp + ID | Stable chronological history lookup. |
 | Name search | Case-insensitive substring search may not benefit from a normal B-tree; add trigram index only if measurements justify it. |
 
-Indexes are candidates, not evidence of optimization. Inspect real queries with PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` before adding unnecessary indexes.
+Measure index performance on representative data. Inspect real queries with PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` before adding unnecessary indexes.
 
 ## Seed strategy
 
 - Exactly 10,000 synthetic employees; no real personal or salary data.
 - Fixed pseudorandom seed; stable employee codes, unique emails and reproducible data distributions.
-- Suggested mix: India 5,000; United States 2,500; United Kingdom 1,500; Germany 1,000. This distribution is illustrative, not required by the assessment.
+- Seed distribution by country: India 5,000; United States 2,500; United Kingdom 1,500; Germany 1,000.
 - Include Engineering, Product, Finance, HR and Operations, with several job titles and plausible local-currency salary ranges.
 - Create reference data, demo HR user and initial history. Include a documented mix of active/inactive employees if useful for testing; verify total employee count remains 10,000.
 - Batch inserts in a safe, repeatable seed process. Never silently wipe an existing production database; document explicit development reset behavior.
