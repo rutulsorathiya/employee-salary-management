@@ -98,3 +98,7 @@ The user requested one error message per problem. The shared form hook now skips
 ## Local session recovery
 
 Codex identified a running API process that predated the refresh endpoint. After restarting the API, an isolated browser with an obsolete cookie reached sign-in on reload. A regression test reproduced a separate startup failure on an existing database. The demo password length check now runs only when the initial seed is pending.
+
+## Local demo credentials
+
+The user selected a fixed HR password for the local demo. Codex updated the local environment, seed validation, setup guide and test fixtures. Database credentials and JWT signing keys remain randomly generated.

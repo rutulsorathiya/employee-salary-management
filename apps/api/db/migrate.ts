@@ -15,7 +15,8 @@ export async function setup(db: Db, password: string) {
 
       if (!applied.rowCount) continue;
 
-      if (file === 'seed.sql' && password.length < 12) throw Error('Set a demo password of at least 12 characters');
+      if (file === 'seed.sql' && password !== '123456' && password.length < 12)
+        throw Error('Use the local demo default or a custom password of at least 12 characters.');
 
       await client.query(await sql(file));
 

@@ -10,7 +10,6 @@ export function localEnv(port: number) {
     .replaceAll('55439', String(postgresPort.parse(port)))
     .replaceAll('REPLACE_ME', randomBytes(24).toString('hex'))
     .replace(/^JWT_SECRET=$/m, 'JWT_SECRET=' + randomBytes(32).toString('hex'))
-    .replace(/^DEMO_PASSWORD=$/m, 'DEMO_PASSWORD=' + randomBytes(15).toString('base64url'))
 }
 
 export function loadLocalEnv(path = '.env') {

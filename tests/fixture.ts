@@ -14,7 +14,7 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
   await admin.query('CREATE SCHEMA ' + schema)
   url.searchParams.set('options', '-c search_path=' + schema)
   const db = database(url.href)
-  const credentials = { email: 'hr@example.com', password: randomBytes(16).toString('hex') }
+  const credentials = { email: 'hr@example.com', password: '123456' }
   await setup(db, credentials.password)
   const server = createServer().listen(0, '127.0.0.1')
   await once(server, 'listening')
