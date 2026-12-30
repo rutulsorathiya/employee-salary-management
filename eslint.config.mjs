@@ -22,6 +22,13 @@ export default defineConfig(
     },
   },
   {
+    files: ['apps/api/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-shadow': 'error',
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+    },
+  },
+  {
     files: ['apps/web/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
   },

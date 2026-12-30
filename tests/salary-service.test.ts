@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { salaryService } from '../apps/api/src/services/salaryService.ts'
+import { salaryService } from '../apps/api/src/components/salary/salary.service.ts'
 import type { Employee } from '../shared/contracts.ts'
 
 const before: Employee = {
@@ -25,6 +25,7 @@ test('salary service rejects missing, stale and unchanged records before a write
     [{ ...before, salaryMinor: input.newSalaryMinor }, 'SALARY_UNCHANGED'],
   ] as const) {
     const service = salaryService({
+      history: async () => assert.fail('unexpected history lookup'),
       withTransaction: async (work) =>
         work({
           find: async () => employee,
@@ -38,6 +39,7 @@ test('salary service rejects missing, stale and unchanged records before a write
 
 test('salary service skips the history write when a concurrent update wins', async () => {
   const service = salaryService({
+    history: async () => assert.fail('unexpected history lookup'),
     withTransaction: async (work) =>
       work({
         find: async () => before,

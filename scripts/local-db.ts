@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { database } from '../apps/api/src/database.ts'
+import { database } from '../apps/api/src/db-connections/postgres.connection.ts'
 import EmbeddedPostgres from 'embedded-postgres'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { localEnv, loadLocalEnv, postgresPort } from './environment.ts'

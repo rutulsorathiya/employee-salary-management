@@ -1,41 +1,15 @@
-import type { z } from 'zod'
-import type {
-  Employee,
-  Revision,
-  Page,
-  createEmployee,
-  profile,
-  pagination,
-  employeeQuery,
-} from '../../../../shared/contracts.ts'
-import { transaction, type Db } from '../database.ts'
-import { columns, employeeWhere, findEmployee } from './employeeQueries.ts'
-
-async function paginate<T>(
-  pool: Db,
-  source: string,
-  select: string,
-  order: string,
-  args: string[],
-  { page, limit }: z.infer<typeof pagination>,
-): Promise<Page<T>> {
-  return transaction(pool, async (db) => {
-    await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
-    const total = (await db.query('SELECT count(*)::int AS n ' + source, args)).rows[0].n
-    const sql = `SELECT ${select} ${source} ORDER BY ${order} LIMIT $${args.length + 1} OFFSET $${args.length + 2}`
-    const data = (await db.query(sql, [...args, limit, (page - 1) * limit])).rows as T[]
-    return { data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } }
-  })
-}
+import type { z } from 'zod';
+import type { Employee, createEmployee, profile, employeeQuery } from '../../../../../shared/contracts.ts';
+import { transaction, type Db } from '../../db-connections/postgres.connection.ts';
+import { paginate } from '../../db-connections/pagination.ts';
+import { columns, employeeWhere, findEmployee } from './employee.queries.ts';
 
 export function employeeRepository(pool: Db) {
   return {
     find: (id: string) => findEmployee(pool, id),
     list(q: z.infer<typeof employeeQuery>) {
-      const { sql, args } = employeeWhere(q)
-      const field = { name: 'name', employeeCode: 'employee_code', salaryMinor: 'salary_minor' }[
-        q.sortBy
-      ]
+      const { sql, args } = employeeWhere(q);
+      const field = { name: 'name', employeeCode: 'employee_code', salaryMinor: 'salary_minor' }[q.sortBy];
       return paginate<Employee>(
         pool,
         'FROM employees' + sql,
@@ -43,20 +17,7 @@ export function employeeRepository(pool: Db) {
         field + (q.sortOrder === 'asc' ? ' ASC' : ' DESC') + ',id',
         args,
         q,
-      )
-    },
-    history(id: string, q: z.infer<typeof pagination>) {
-      return paginate<Revision>(
-        pool,
-        'FROM salary_revisions WHERE employee_id=$1',
-        `id, employee_id AS "employeeId", employee_version AS "employeeVersion",
-         changed_by AS "changedBy", currency, kind, reason,
-         previous_salary_minor AS "previousSalaryMinor", new_salary_minor AS "newSalaryMinor",
-         created_at AS "createdAt"`,
-        'created_at DESC,id DESC',
-        [id],
-        q,
-      )
+      );
     },
     create(input: z.infer<typeof createEmployee>, actor: string) {
       return transaction(pool, async (db) => {
@@ -77,15 +38,15 @@ export function employeeRepository(pool: Db) {
               input.salaryMinor,
             ],
           )
-        ).rows[0]
+        ).rows[0];
         await db.query(
           `INSERT INTO salary_revisions
              (employee_id, employee_version, new_salary_minor, currency, kind, reason, changed_by)
            VALUES ($1, 1, $2, $3, 'INITIAL', 'Initial salary', $4)`,
           [employee.id, employee.salaryMinor, employee.currency, actor],
-        )
-        return employee
-      })
+        );
+        return employee;
+      });
     },
     async update(id: string, input: z.infer<typeof profile>): Promise<Employee | undefined> {
       const result = await pool.query<Employee>(
@@ -110,10 +71,10 @@ export function employeeRepository(pool: Db) {
           input.departmentId,
           input.status,
         ],
-      )
-      return result.rows[0]
+      );
+      return result.rows[0];
     },
-  }
+  };
 }
 
-export type EmployeeRepository = ReturnType<typeof employeeRepository>
+export type EmployeeRepository = ReturnType<typeof employeeRepository>;

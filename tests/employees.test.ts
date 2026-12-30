@@ -1,4 +1,4 @@
-﻿import test from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture } from './fixture.ts'
 test(
@@ -9,6 +9,12 @@ test(
     t.after(f.close)
     await f.signIn()
     const { request } = f
+    const missing = 'employees/00000000-0000-4000-8000-000000000001'
+    assert.equal((await request('employees/invalid/salary-history')).status, 400)
+    assert.equal((await request(missing + '/salary-history?page=0')).status, 400)
+    const history = await request(missing + '/salary-history')
+    assert.equal(history.status, 404)
+    assert.equal(history.data.code, 'EMPLOYEE_NOT_FOUND')
     const list = await request('employees')
     assert.equal(list.status, 200)
     assert.equal(list.data.pagination.total, 10000)

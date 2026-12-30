@@ -3,7 +3,7 @@ import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createApp } from '../apps/api/src/app.ts'
-import { database } from '../apps/api/src/database.ts'
+import { database } from '../apps/api/src/db-connections/postgres.connection.ts'
 
 test('CORS allows only the configured UI and handles preflight before authentication', async (t) => {
   const db = database('postgres://localhost:1/unused')

@@ -2,7 +2,7 @@ import test, { type TestContext } from 'node:test'
 import { once } from 'node:events'
 import { randomBytes } from 'node:crypto'
 import assert from 'node:assert/strict'
-import { database } from '../apps/api/src/database.ts'
+import { database } from '../apps/api/src/db-connections/postgres.connection.ts'
 import { createApp } from '../apps/api/src/app.ts'
 
 const origin = 'http://localhost:5173'

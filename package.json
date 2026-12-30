@@ -27,6 +27,7 @@
     "test": "node --env-file-if-exists=.env --test tests/*.test.ts",
     "typecheck": "tsc --noEmit && npm run typecheck --prefix apps/api && npm run typecheck --prefix apps/web",
     "lint": "eslint . --max-warnings=0",
+    "check:api": "npm run typecheck --prefix apps/api && node --test tests/health.test.ts tests/cors.test.ts tests/rate-limit.test.ts tests/jwt.test.ts tests/password.test.ts tests/validation.test.ts tests/salary-service.test.ts",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm test && npm run build",
     "setup": "node --env-file-if-exists=.env apps/api/db/setup.ts",
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,css,json}\" .prettierrc",

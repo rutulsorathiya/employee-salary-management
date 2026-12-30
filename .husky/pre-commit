@@ -1,1 +1,5 @@
 npm run lint:staged
+
+if ! git diff --cached --quiet -- apps/api/src apps/api/db shared; then
+  npm run check:api
+fi

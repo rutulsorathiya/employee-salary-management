@@ -15,28 +15,28 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 
 ## Backend structure
 
-[server.ts](src/server.ts) starts the HTTP listener and closes the PostgreSQL pool on shutdown. [app.ts](src/app.ts) connects repositories to services, mounts the Express routers and sets the order of the middleware. Tests can create the app with an isolated database and a temporary port.
+[main.ts](src/main.ts) opens the HTTP listener and closes the PostgreSQL pool on shutdown. [app.ts](src/app.ts) creates an Express application without starting a server. The API uses TypeScript with native Node.js module loading.
 
-| Location under src | Responsibility |
-| --- | --- |
-| [routes](src/routes) | Validate inputs with the [shared Zod schemas](../../shared/contracts.ts), read the authenticated actor and return HTTP responses. |
-| [middleware](src/middleware) | Apply CORS, security headers, origin checks, rate limits, HR authorization, CSRF checks and error handling. |
-| [services](src/services) | Apply rules for session creation, employee edits, salary changes and analytics. Services receive their repositories through factory arguments. |
-| [repositories](src/repositories) | Run parameterized SQL, return typed records and bind related writes to a single PostgreSQL transaction. |
-| [security](src/security) | Hash and verify passwords, issue and verify JWTs. |
-| [database.ts](src/database.ts) | Create the connection pool and handle transaction commit, rollback and connection release. |
-| [errors.ts](src/errors.ts) | Define the application error codes and messages safe to show to clients. |
+[Application configuration](src/config/application.config.ts) connects each repository to its service, mounts the public routes and applies a single HR authorization boundary before mounting the protected features. Tests can supply a separate pool, browser origin, signing key and rate limit.
+
+| Feature | Entry point | Responsibility |
+| --- | --- | --- |
+| Authentication | [auth.route.ts](src/components/auth/auth.route.ts) | Issue credentials, restore the HR profile and revoke sessions. |
+| Employees | [employee.route.ts](src/components/employee/employee.route.ts) | List and filter employees, create profiles and make versioned edits. |
+| Salaries | [salary.route.ts](src/components/salary/salary.route.ts) | Read history and record salary revisions. |
+| Analytics | [analytics.route.ts](src/components/analytics/analytics.route.ts) | Calculate headcount and salary metrics by currency. |
+| Reference data | [reference.route.ts](src/components/reference/reference.route.ts) | Read countries and departments. These two simple lookups use their repository directly. |
 
 ### Trace a salary revision
 
-1. The [HR middleware](src/middleware/requireHR.ts) verifies the request and provides the session for the current actor.
-2. The [employee router](src/routes/employeeRoutes.ts) validates the employee ID and revision payload.
-3. The [salary service](src/services/salaryService.ts) reads the current employee, checks the version and rejects unchanged pay.
-4. The [salary repository](src/repositories/salaryRepository.ts) updates only the expected version. The service records the revision on the same transaction. If either write fails, PostgreSQL rolls back both.
-5. The [error handler](src/middleware/errorHandler.ts) maps the failure code to an HTTP response. A concurrent edit returns 409.
+1. [Security middleware](src/middleware/security.middleware.ts) assigns a server-generated request ID, handles CORS and applies the request limit. [HR middleware](src/components/auth/auth.middleware.ts) checks the signed token, active session, HR role and CSRF token.
+2. The [salary route](src/components/salary/salary.route.ts) selects the controller. [Validation middleware](src/middleware/validation.middleware.ts) parses the request using the [salary validators](src/components/salary/salary.validator.ts) and [shared contracts](../../shared/contracts.ts).
+3. The [controller](src/components/salary/salary.controller.ts) takes the actor from the authenticated session. The [service](src/components/salary/salary.service.ts) checks the employee, expected version and proposed pay.
+4. The [repository](src/components/salary/salary.repository.ts) binds the read, conditional update and history insert to one [PostgreSQL transaction](src/db-connections/postgres.connection.ts). A competing edit returns 409. A failed history insert rolls back the salary update.
+5. [Error middleware](src/middleware/error.middleware.ts) maps application failures to HTTP responses. Unexpected failures log the request ID, error name and code. Match the ID with the response header `X-Request-Id`.
 
-### Adding an endpoint
+### Adding a feature
 
-Mount HR routes below the authorization middleware in [app.ts](src/app.ts). Reuse shared validation when the browser submits the same payload. Keep business rules in services and SQL in repositories. The read-only country and department routes call their repository directly because they have no additional business rules.
+Keep related files in `src/components/<feature>`. Use the suffixes `.route.ts`, `.controller.ts`, `.validator.ts`, `.service.ts` and `.repository.ts` where the feature needs those responsibilities. Use shared Zod rules for fields submitted by React. Route registration belongs in [application.config.ts](src/config/application.config.ts). Add protected endpoints below the HR guard.
 
-Run the salary service tests without PostgreSQL from the repository root with `node --test tests/salary-service.test.ts`. Use `npm run verify` for the full integration and browser suite.
+API TypeScript uses single quotes, semicolons, two spaces and a 120-column Prettier setting. ESLint checks type-only imports and variable shadowing. From the root run `npm run check:api` for the API type check and tests that run without PostgreSQL. Run `npm run verify` for the full integration and browser suite.

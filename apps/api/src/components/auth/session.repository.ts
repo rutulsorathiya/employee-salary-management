@@ -1,7 +1,7 @@
-import type { Session } from '../../../../shared/contracts.ts'
-import { transaction, type Db } from '../database.ts'
+import type { Session } from '../../../../../shared/contracts.ts';
+import { transaction, type Db } from '../../db-connections/postgres.connection.ts';
 
-type Account = Omit<Session, 'csrfToken'> & { passwordHash: string }
+type Account = Omit<Session, 'csrfToken'> & { passwordHash: string };
 
 export function sessionRepository(pool: Db) {
   return {
@@ -9,27 +9,19 @@ export function sessionRepository(pool: Db) {
       const result = await pool.query<Account>(
         'SELECT id, email, name, role, password_hash AS "passwordHash" FROM users WHERE email=$1',
         [email],
-      )
-      return result.rows[0]
+      );
+      return result.rows[0];
     },
 
-    replace(
-      previousDigest: string,
-      digest: string,
-      userId: string,
-      csrf: string,
-      lifetimeSeconds: number,
-    ) {
+    replace(previousDigest: string, digest: string, userId: string, csrf: string, lifetimeSeconds: number) {
       return transaction(pool, async (db) => {
-        await db.query('DELETE FROM sessions WHERE token_digest=$1 OR expires_at<=now()', [
-          previousDigest,
-        ])
+        await db.query('DELETE FROM sessions WHERE token_digest=$1 OR expires_at<=now()', [previousDigest]);
         await db.query(
           `INSERT INTO sessions (token_digest, user_id, csrf_token, expires_at)
            VALUES ($1, $2, $3, now() + make_interval(secs => $4))`,
           [digest, userId, csrf, lifetimeSeconds],
-        )
-      })
+        );
+      });
     },
 
     async find(digest: string): Promise<Session | undefined> {
@@ -38,14 +30,14 @@ export function sessionRepository(pool: Db) {
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token_digest = $1 AND s.expires_at > now()`,
         [digest],
-      )
-      return result.rows[0]
+      );
+      return result.rows[0];
     },
 
     async remove(digest: string) {
-      await pool.query('DELETE FROM sessions WHERE token_digest=$1', [digest])
+      await pool.query('DELETE FROM sessions WHERE token_digest=$1', [digest]);
     },
-  }
+  };
 }
 
-export type SessionRepository = ReturnType<typeof sessionRepository>
+export type SessionRepository = ReturnType<typeof sessionRepository>;

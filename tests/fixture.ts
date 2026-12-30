@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { database } from '../apps/api/src/database.ts'
+import { database } from '../apps/api/src/db-connections/postgres.connection.ts'
 import { setup } from '../apps/api/db/migrate.ts'
 import { createApp } from '../apps/api/src/app.ts'
 

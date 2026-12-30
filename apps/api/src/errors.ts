@@ -8,15 +8,15 @@ const messages = {
   SALARY_UNCHANGED: 'Enter a different salary.',
   SALARY_VERSION_CONFLICT: 'Another user saved changes. Refresh and review the new salary.',
   SESSION_REQUIRED: 'Please sign in.',
-}
+};
 
-export type FailureCode = keyof typeof messages
+export type FailureCode = keyof typeof messages;
 
 export class Failure extends Error {
-  readonly code: FailureCode
+  readonly code: FailureCode;
 
   constructor(code: FailureCode) {
-    super(messages[code])
-    this.code = code
+    super(messages[code]);
+    this.code = code;
   }
 }

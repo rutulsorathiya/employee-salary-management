@@ -66,3 +66,7 @@ The user requested a backend architecture improvement. Codex separated Express r
 ## Pre-commit checks
 
 The user requested Prettier, ESLint and Husky. Codex replaced Oxlint with a shared ESLint configuration for TypeScript and React Hooks, kept the existing Prettier style and added a Husky pre-commit hook using lint-staged. The hook checks staged files without applying automatic fixes. Full formatting and lint checks run in the existing CI workflow through npm run check. ESLint identified an effect that reset the employee search field and incomplete debounce dependencies. Codex adjusted the component and tested the hook in an isolated Git repository. An unused variable and a separate formatting violation each blocked a commit. A clean change passed.
+
+## Express feature organization
+
+The user requested an architecture review against a local TypeScript microservice. Codex inspected its two Express routing layouts and chose feature folders, centralized route registration, typed controllers and validation middleware for this API. The project retains shared Zod schemas, native TypeScript execution and PostgreSQL repositories. Codex added a failing request-ID test, implemented server-generated IDs, and extended tests for authorization order and salary history validation. The local verification run passed all 28 tests and the browser workflow. The reference repository remained read-only.

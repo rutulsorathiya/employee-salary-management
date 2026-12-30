@@ -52,7 +52,8 @@ With the servers running, open another terminal at the repository root.
 | `npm run lint:fix` | Apply available ESLint fixes |
 | `npm run format:check` | Check formatting without changing files |
 | `npm run format` | Format source and configuration with Prettier |
-| `npm run lint:staged` | Run the same checks as the Git pre-commit hook |
+| `npm run lint:staged` | Check formatting and lint rules on staged files |
+| `npm run check:api` | Type-check the API and run its database-free tests |
 
 The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BROWSER_CHANNEL='chrome'` in PowerShell or `export BROWSER_CHANNEL=chrome` in a POSIX shell. The browser check creates its own server. It does not change the HR demo data.
 
@@ -60,7 +61,7 @@ The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BRO
 
 Install dependencies with `npm ci` at the repository root. In a Git checkout, the prepare script configures Husky automatically. If you initialized Git after extracting the ZIP, run `npm run prepare` once after `git init`.
 
-[The pre-commit hook](.husky/pre-commit) uses lint-staged to check staged JavaScript and TypeScript with ESLint, including React Hooks rules in the frontend. Prettier checks those files, CSS and JSON. Generated files and dependency lockfiles are excluded. A failed check stops the commit and leaves your edits available for review.
+[The pre-commit hook](.husky/pre-commit) uses lint-staged to check staged JavaScript and TypeScript with ESLint, including React Hooks rules in the frontend. Prettier checks those files, CSS and JSON. Generated files and dependency lockfiles are excluded. If a commit changes API source, database scripts or shared contracts, Husky also runs `npm run check:api` against the working tree. A failed check stops the commit and leaves your edits available for review.
 
 To fix a failure, run `npm run lint:fix` and `npm run format` or edit the reported files manually. Review the changes, stage the intended files and commit again. The fix commands work across the project. Use `npm run check` for the full CI checks including types, tests and the build.
 

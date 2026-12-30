@@ -8,6 +8,8 @@ The React project runs at http://localhost:5173 and calls http://localhost:3100/
 
 ## Requests and access
 
+Every API response includes a server-generated UUID in `X-Request-Id`, including errors and rate-limit responses. The configured browser origin can read this header. Use it to correlate unexpected failures with the API log.
+
 All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
 
 Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). `POST /api/auth/login` returns the HR profile, a separate `csrfToken` and the signed JWT in `accessToken`. Send `Authorization: Bearer <accessToken>` on protected requests. Login also sets an HttpOnly cookie for browser sessions. Express accepts the cookie only when the Authorization header is absent. `GET /api/auth/me` returns the profile and CSRF token. `POST /api/auth/logout` revokes the session and clears the cookie, invalidating both forms of the JWT. Reauthenticate after eight hours or a 401 response. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.

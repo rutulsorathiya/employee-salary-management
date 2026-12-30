@@ -23,7 +23,7 @@ flowchart TD
     DAL --> DB[(PostgreSQL)]
 ```
 
-The [Express application](../apps/api/README.md#backend-structure) wires routes, services and repositories together in one process. Route handlers validate HTTP inputs using the shared Zod contracts. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the route to the reference repository.
+The [Express application](../apps/api/README.md#backend-structure) groups files by feature. [Central route registration](../apps/api/src/config/application.config.ts) wires repositories, services and controllers together in one process. Each controller accepts input parsed by validation middleware using the shared Zod contracts. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the route to the reference repository.
 
 Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
 
@@ -80,7 +80,7 @@ Express uses [jose](https://github.com/panva/jose) to sign and verify HS256 JWTs
 - Login returns the JWT in the JSON accessToken field and sets the same value as a cookie. React holds the Bearer token in memory, so scripts running in the page can read it during that session. Keep it out of browser storage and logs. After a reload, the cookie authenticates requests and /auth/me returns only the profile and CSRF token. An explicit Authorization header always takes precedence, even if invalid.
 - Local HTTP uses acme_local with HttpOnly, SameSite=Lax and Path=/. The HTTPS configuration switches to a Secure __Host-acme_session cookie. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
 - Login and health are public. All other routes require HR authorization. Enforce a session-bound synchronizer token via X-CSRF-Token on authenticated mutations. Return it in login and current-user responses. On session loss clear cached employee data and navigate to login.
-- Send Cache-Control: no-store on sensitive responses. The API logs only unexpected error names and codes. Exclude query strings, bodies, cookies, tokens and database errors. Local mode uses a demo database owner. Before any deployment, separate migration and restricted runtime credentials.
+- Send Cache-Control: no-store on sensitive responses. The API generates a fresh request ID before CORS and rate limiting. Unexpected error logs include this ID, the error name and the code. Exclude query strings, bodies, cookies, tokens and database errors. Local mode uses a demo database owner. Before any deployment, separate migration and restricted runtime credentials.
 
 Security references include the OWASP [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) guides.
 
