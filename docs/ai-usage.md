@@ -20,3 +20,7 @@ The user specified Node.js directly. Codex checked the assessment, which leaves 
 ## Phase 3 - Framework dependencies
 
 The user chose Express on Node.js and allowed Material UI or shadcn for React. This supersedes the earlier native HTTP proposal. Codex selected Material UI to retain the planned component library, checked React peer compatibility and pinned dependencies in two npm workspaces. A clean install with strict peer checks passed. A temporary local check rendered a Material UI button with React and verified the HTTP 200 response and markup through Express. Browser testing and application startup remain pending.
+
+## Role and assessment review
+
+The user requested a review against the job description before publishing the work. Codex compared [Incubyte's listing](https://incubyte-incubyte.zohorecruit.in/jobs/Careers/141457000010183838) with the assessment, workspace manifests and design documents. The README now connects HR user stories to acceptance examples and distinguishes current evidence from pending checks. Browser extension experience and LLM familiarity are role qualifications. Neither requires adding a new feature to the salary application.

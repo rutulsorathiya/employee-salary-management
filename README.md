@@ -18,9 +18,31 @@ Start with the [one-page requirements](docs/requirements.md). Contributors shoul
 
 The assessment calls for a working React application, a relational database, exactly 10,000 seeded employees, deterministic tests, a deployed demo and a video walkthrough. Incremental commits and supporting documents should show how decisions evolved and how AI contributed. The tools, features and performance targets below are proposals for meeting those goals.
 
+### Engineering approach
+
+The [Incubyte Software Craftsperson II role](https://incubyte-incubyte.zohorecruit.in/jobs/Careers/141457000010183838) informs our engineering priorities. The assessment defines the HR workflows. The table separates current evidence from the checks still needed for delivery.
+
+| Area | Current evidence | Next verification |
+| --- | --- | --- |
+| React, Node.js and TypeScript | React, Material UI and Express workspace manifests and lockfile | Compile both apps with strict TypeScript and start them from a clean checkout. |
+| PostgreSQL and data integrity | [Schema and write invariants](docs/database.md#write-invariants) | Apply migrations, verify the 10,000-person seed and test concurrent revisions against PostgreSQL. |
+| Test-first development and browser testing | [Acceptance fixtures](docs/testing-strategy.md#acceptance-fixtures) | Start each behavior with a failing test. Run the critical HR journey in Playwright. |
+| Web security | [Session boundary](docs/architecture.md#session-and-security-boundary) and [API contract](docs/openapi.yaml) | Exercise rejected origins, missing credentials, expired sessions and logout. |
+| Continuous delivery and ownership | [Delivery plan](#161-deployment-plan) | Automate checks in CI, deploy and verify persistence and reviewer access. |
+| AI-assisted development | [AI usage log](docs/ai-usage.md) | Record actual prompts, decisions and review results with each increment. |
+
 ## 2. Product requirements
 
 The [requirements document](docs/requirements.md) defines the MVP, assumptions, acceptance criteria and exclusions. The following sections describe the proposed behavior in more detail.
+
+### HR user stories
+
+| As an HR manager, I want to… | Acceptance example |
+| --- | --- |
+| Find a person by employee code so I can identify the right record. | Given two employees with the same name, searching for a unique full code returns the intended employee without loading the entire directory. |
+| Correct an employee's job title without changing pay. | A profile edit preserves salary and history. A profile request containing a salary field fails without changing the record. |
+| Record a raise with a reason so another manager can audit it. | Two managers submit changes against version 4. One succeeds, the other sees a conflict, and history contains one new entry with the actor and reason. |
+| Compare pay by department so I can explain differences accurately. | A department with active INR and USD salaries has one headcount and separate monetary summaries for each currency. Deactivation changes the default report and preserves history. |
 
 ## 3. Functional specification
 
