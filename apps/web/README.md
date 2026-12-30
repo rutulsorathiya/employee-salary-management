@@ -11,3 +11,26 @@ npm run dev
 Open http://localhost:5173. The browser makes credentialed requests to http://localhost:3100/api. There is no development proxy. Copy .env.example to .env in this folder to override VITE_API_ORIGIN. Use only the origin without a path or trailing slash. Never copy the API credentials into this file.
 
 Run `npm run build` for type checking and a production build in dist. Stop the development server before running `npm run preview` on the same allowed port.
+
+## Frontend structure
+
+Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/App.tsx) for routing. The login page is public. [MainLayout](src/layouts/MainLayout.tsx) checks the signed-in user before rendering the navigation bar and child routes.
+
+| Folder under src | Responsibility |
+| --- | --- |
+| [pages](src/pages) | Assemble each route from components and hooks. |
+| [layouts](src/layouts) | Provide the shared HR workspace and navigation. |
+| [components](src/components) | Render forms, filters, tables, charts and salary history. |
+| [context](src/context) | Expose the HR profile and sign-in and sign-out actions using the existing session query. |
+| [hooks](src/hooks) | Read server data with TanStack Query and keep filter state in the URL. |
+| [constants](src/constants) | Define query keys and the common prefix used to refresh employee and reporting data. |
+| [services/api](src/services/api) | Send typed requests. The API client handles credentials, CSRF, unauthorized responses and rate limits. |
+| [services](src/services) | Configure the query client, invalidate related data after writes and clear private data at logout. |
+| [schemas](src/schemas) | Convert form values into validated payloads with the [shared Zod contracts](../../shared/contracts.ts). |
+| [types](src/types) | Describe the browser session and the user profile available to components. |
+| [utils](src/utils) | Format money, salary changes and validation messages. |
+| [styles](src/styles) | Define the Material UI theme and application styles. |
+
+To trace an employee edit, start at [EmployeeForm](src/components/EmployeeForm.tsx), follow the [form parser](src/schemas/employeeForms.ts) into the [employee service](src/services/api/employeeService.ts), then see how [refreshEmployees](src/services/queryClient.ts) invalidates cached views. Express validates the payload again and enforces version checks.
+
+Run `npm run verify` from the repository root to check the frontend, API, and browser flow together.

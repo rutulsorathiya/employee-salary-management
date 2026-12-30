@@ -1,70 +1,19 @@
 import { Alert, LinearProgress } from '@mui/material'
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Users, Globe2, Wallet } from 'lucide-react'
-import type { Summary, Distribution, Metrics } from '../../../../shared/contracts'
-import { Filters, useFilters } from '../components/Filters'
-import { api } from '../services/api'
-import { money } from '../services/money'
+import { BarChart } from '../components/BarChart'
+import { Filters } from '../components/Filters'
+import { SalaryStats } from '../components/SalaryStats'
+import { useAnalytics } from '../hooks/useAnalytics'
+import { useFilters } from '../hooks/useFilters'
 import { useReferences } from '../hooks/useReferences'
-type Breakdown = { country?: string; departmentId?: string; summary: Summary }
-function Stats({ rows }: { rows: { label: string; metrics: Metrics }[] }) {
-  return (
-    <div className="scroll">
-      <table>
-        <thead>
-          <tr>
-            {['Group', 'People', 'Total', 'Average', 'Median', 'Minimum', 'Maximum'].map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(({ label, metrics: m }) => (
-            <tr key={label + m.currency}>
-              <td>
-                <b>{label}</b>
-              </td>
-              <td>{m.headcount.toLocaleString()}</td>
-              {[m.totalMinor, m.averageMinor, m.medianMinor, m.minMinor, m.maxMinor].map((n, i) => (
-                <td key={i}>{money(n, m.currency)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-function Bars({ rows }: { rows: { name: string; count: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count))
-  return rows.map((row) => (
-    <div key={row.name} className="bar">
-      <span>{row.name}</span>
-      <b>{row.count.toLocaleString()}</b>
-      <div>
-        <i style={{ width: (row.count / max) * 100 + '%' }} />
-      </div>
-    </div>
-  ))
-}
+import { money } from '../utils/money'
+
 export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
   const { params } = useFilters()
   const q = params.toString()
   const refs = useReferences()
-  const currency = params.get('currency')
-  const result = useQuery({
-    queryKey: ['analytics', q, detail],
-    queryFn: async () => {
-      const [summary, countries, departments, distribution] = await Promise.all([
-        api<Summary>('analytics/summary?' + q),
-        api<Breakdown[]>('analytics/countries?' + q),
-        detail ? api<Breakdown[]>('analytics/departments?' + q) : [],
-        currency ? api<Distribution>('analytics/distribution?' + q) : undefined,
-      ])
-      return { summary, countries, departments, distribution }
-    },
-  })
+  const result = useAnalytics(q, detail)
   const data = result.data
   const countryName = (code?: string) =>
     refs.data?.countries.find((c) => c.code === code)?.name ?? code ?? ''
@@ -119,7 +68,7 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
               {!detail && <Link to={'/analytics?' + q}>Compare groups →</Link>}
             </header>
             {data.summary.salaryByCurrency.length ? (
-              <Stats
+              <SalaryStats
                 rows={data.summary.salaryByCurrency.map((m) => ({ label: m.currency, metrics: m }))}
               />
             ) : (
@@ -129,12 +78,12 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
           <div className="charts">
             <section className="panel">
               <h2>Headcount by country</h2>
-              {names.length ? <Bars rows={names} /> : <p>No matching countries.</p>}
+              {names.length ? <BarChart rows={names} /> : <p>No matching countries.</p>}
             </section>
             <section className="panel">
               <h2>Salary distribution</h2>
               {data.distribution ? (
-                <Bars
+                <BarChart
                   rows={data.distribution.bands.map((b) => ({
                     name:
                       money(b.lowerInclusiveMinor, data.distribution!.currency) +
@@ -158,7 +107,7 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
                 <header>
                   <h2>Pay by {key}</h2>
                 </header>
-                <Stats
+                <SalaryStats
                   rows={(key === 'country' ? data.countries : data.departments).flatMap((row) =>
                     row.summary.salaryByCurrency.map((metrics) => ({
                       label:

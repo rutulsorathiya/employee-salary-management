@@ -1,47 +1,22 @@
-﻿import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Button, Dialog, Alert, TextField, LinearProgress } from '@mui/material'
-import {
-  revision,
-  toMinor,
-  type Employee,
-  type Page,
-  type Revision,
-} from '../../../../shared/contracts'
-import { api, ApiError, client } from '../services/api'
-import { money } from '../services/money'
+import type { Employee } from '../../../../shared/contracts'
+import { useAuth } from '../context/AuthContext'
+import { useSalaryHistory } from '../hooks/useEmployees'
+import { parseRevision } from '../schemas/employeeForms'
+import { ApiError } from '../services/api/apiClient'
+import { reviseSalary } from '../services/api/employeeService'
+import { refreshEmployees } from '../services/queryClient'
+import { money, salaryChange } from '../utils/money'
 
-function change(row: Revision) {
-  if (!row.previousSalaryMinor || row.previousSalaryMinor === '0') return 'N/A'
-  const old = BigInt(row.previousSalaryMinor)
-  const diff = BigInt(row.newSalaryMinor) - old
-  const hundredths = ((diff < 0n ? -diff : diff) * 10000n + old / 2n) / old
-  return (
-    (diff < 0n ? '−' : '+') +
-    hundredths / 100n +
-    '.' +
-    String(hundredths % 100n).padStart(2, '0') +
-    '%'
-  )
-}
-export function SalaryHistory({
-  employee,
-  refresh,
-}: {
-  employee: Employee
-  refresh: () => Promise<void>
-}) {
+export function SalaryHistory({ employee }: { employee: Employee }) {
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [stale, setStale] = useState(false)
-  const path = 'employees/' + employee.id
-  const history = useQuery({
-    queryKey: ['history', employee.id, page],
-    queryFn: () => api<Page<Revision>>(path + '/salary-history?page=' + page),
-  })
-  const actor = client.getQueryData<{ id: string; name: string }>(['session'])
+  const history = useSalaryHistory(employee.id, page)
+  const { user: actor } = useAuth()
   return (
     <section className="panel">
       <header>
@@ -86,7 +61,7 @@ export function SalaryHistory({
                 <td>
                   <b>{money(row.newSalaryMinor, row.currency)}</b>
                 </td>
-                <td>{change(row)}</td>
+                <td>{salaryChange(row)}</td>
               </tr>
             ))}
           </tbody>
@@ -114,14 +89,9 @@ export function SalaryHistory({
             const values = new FormData(e.currentTarget)
             setBusy(true)
             try {
-              const payload = revision.parse({
-                expectedVersion: employee.version,
-                newSalaryMinor: toMinor(String(values.get('salary'))),
-                reason: values.get('reason'),
-              })
-              await api(path + '/salary', 'PATCH', payload)
+              await reviseSalary(employee.id, parseRevision(values, employee.version))
               setPage(1)
-              await refresh()
+              await refreshEmployees()
               setOpen(false)
             } catch (err) {
               setStale(err instanceof ApiError && err.status === 409)
@@ -152,7 +122,7 @@ export function SalaryHistory({
                 type="button"
                 key="refresh"
                 onClick={async () => {
-                  await refresh()
+                  await refreshEmployees()
                   setStale(false)
                   setError('')
                 }}

@@ -1,24 +1,8 @@
-﻿import { useSearchParams } from 'react-router-dom'
 import { Button } from '@mui/material'
 import { currency } from '../../../../shared/contracts'
 import { useReferences } from '../hooks/useReferences'
+import { useFilters } from '../hooks/useFilters'
 
-export function useFilters() {
-  const [params, set] = useSearchParams()
-  function update(key: string, value: string) {
-    const copy = new URLSearchParams(params)
-    if (key !== 'page') copy.delete('page')
-    if (key === 'currency') {
-      copy.delete('minSalaryMinor')
-      copy.delete('maxSalaryMinor')
-      if (copy.get('sortBy') === 'salaryMinor') copy.delete('sortBy')
-    }
-    if (value) copy.set(key, value)
-    else copy.delete(key)
-    set(copy, { replace: key === 'search' })
-  }
-  return { params, update, reset: () => set({}) }
-}
 export function Filters() {
   const { params, update, reset } = useFilters()
   const refs = useReferences()

@@ -66,7 +66,7 @@ React runs on localhost:5173. The Express process on localhost:3100 exposes JSON
 
 The employee repository uses the same PostgreSQL client and transaction for profile creation and initial history. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
 
-React uses Material UI with Emotion for forms, tables, pagination and confirmation dialogs. React keeps filters in view state and includes every filter and page in the TanStack Query key. Invalidate affected lists, employee detail, history and reports after a successful write. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
+React uses Material UI with Emotion for forms, tables, pagination and confirmation dialogs. The [frontend](../apps/web/README.md#frontend-structure) keeps applied filters and directory pagination in the URL. Query hooks include the filter string or history page in their cache keys. Employee lists, details, history and reports share a query key prefix so a successful write invalidates all affected views. The auth context reads the session query and exposes the HR profile and actions to the UI. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
 
 ## Session and security boundary
 

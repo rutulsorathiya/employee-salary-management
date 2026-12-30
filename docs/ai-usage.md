@@ -54,3 +54,7 @@ The user requested JWT authentication. Codex added signed HttpOnly cookies, reta
 ## HR login, logout and API rate limits
 
 The user requested a JWT in the login response, a redirect into the HR modules, authorization checks and rate limits on every API. Codex wrote failing tests for the response, CORS and shared limits, then updated Express and React. React keeps the Bearer token in memory and uses the existing HttpOnly cookie after refresh. Codex selected 300 requests per minute per IP for local use and retained the stricter login limits. The final local run passed 20 tests and the browser workflow. A separate localhost request confirmed that logout invalidates a previously accepted Bearer token.
+
+## React project structure
+
+The user asked to follow the sibling react-mini-store project. Codex reviewed its source organization and applied the relevant patterns to the TypeScript salary client. Routing, the HR layout, session context, query hooks, typed API services, validators, styles and formatting now have separate modules. Shared Zod contracts remain the common validation rules for Express and React. Codex added form payload tests before extracting the parsers, covered salary percentage rounding and checked currency filters and range reset in the running Vite app. The reference project was read only.

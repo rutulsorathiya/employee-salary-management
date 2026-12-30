@@ -1,16 +1,11 @@
-﻿import { useQuery } from '@tanstack/react-query'
-import { api } from '../services/api'
-import type { Country, Department } from '../../../../shared/contracts'
+import { useQuery } from '@tanstack/react-query'
+import { referencesKey } from '../constants/queryKeys'
+import { getReferences } from '../services/api/referenceService'
+
 export function useReferences() {
   return useQuery({
-    queryKey: ['references'],
+    queryKey: referencesKey,
     staleTime: Infinity,
-    queryFn: async () => {
-      const [countries, departments] = await Promise.all([
-        api<Country[]>('countries'),
-        api<Department[]>('departments'),
-      ])
-      return { countries, departments }
-    },
+    queryFn: getReferences,
   })
 }

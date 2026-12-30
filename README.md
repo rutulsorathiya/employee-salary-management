@@ -54,7 +54,7 @@ The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BRO
 
 ## Design and scope
 
-- React, Material UI and TypeScript use feature pages and small reusable components. TanStack Query manages server data. URL parameters preserve listing filters and pagination.
+- The [React frontend](apps/web/README.md#frontend-structure) uses Material UI, TypeScript, feature pages and reusable components. TanStack Query manages server data. URL parameters preserve listing filters and pagination.
 - Express validates incoming payloads with the [same Zod contracts](shared/contracts.ts) used by the UI. Feature repositories own parameterized PostgreSQL queries and transaction boundaries.
 - Salary amounts use integer minor units. A profile edit cannot bypass salary history. Version checks protect concurrent updates. Analytics keep monetary groups separate by currency.
 - The API signs eight-hour JWTs with an automatically generated JWT_SECRET. React keeps the login response's access token in memory and uses an HttpOnly cookie to restore the session after reload. Express checks the JWT, active session and HR role on every protected request and requires CSRF tokens on writes. See [API access and rate limits](docs/api-contracts.md#requests-and-access). Use synthetic data only. This local setup runs with a database owner account and is unsuitable for real HR records.

@@ -2,7 +2,7 @@ import { record } from './record.ts'
 import { chromium } from 'playwright-core'
 import { fixture } from './fixture.ts'
 import assert from 'node:assert/strict'
-import { money } from '../apps/web/src/services/money.ts'
+import { money } from '../apps/web/src/utils/money.ts'
 
 import { startTestWeb } from '../apps/web/test-server.ts'
 const f = await fixture(startTestWeb)

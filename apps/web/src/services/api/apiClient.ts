@@ -1,9 +1,9 @@
-import { QueryClient } from '@tanstack/react-query'
-import type { Session } from '../../../../shared/contracts'
+import type { BrowserSession } from '../../types/auth'
+import { sessionKey } from '../../constants/queryKeys'
+import { client, clearSession } from '../queryClient'
+
 const apiOrigin = import.meta.env.VITE_API_ORIGIN || 'http://localhost:3100'
-export const client = new QueryClient({
-  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
-})
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -11,22 +11,23 @@ export class ApiError extends Error {
     this.status = status
   }
 }
-export function clearSession() {
-  client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
-  client.setQueryData(['session'], null)
-}
 
-export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
-  const session = client.getQueryData<Session & { accessToken?: string }>(['session'])
+export async function api<T>(
+  path: string,
+  method: 'GET' | 'POST' | 'PATCH' = 'GET',
+  body?: unknown,
+): Promise<T> {
+  const session = client.getQueryData<BrowserSession>(sessionKey)
+  const hasBody = method !== 'GET' && body !== undefined
   const response = await fetch(apiOrigin + '/api/' + path, {
     credentials: 'include',
     method,
-    body: JSON.stringify(body),
+    ...(hasBody ? { body: JSON.stringify(body) } : {}),
     headers: {
       ...(session?.accessToken && path !== 'auth/login'
         ? { Authorization: 'Bearer ' + session.accessToken }
         : {}),
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
       ...(method !== 'GET' && session ? { 'X-CSRF-Token': session.csrfToken } : {}),
     },
   })

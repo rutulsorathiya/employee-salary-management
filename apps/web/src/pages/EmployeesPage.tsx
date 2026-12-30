@@ -1,86 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Alert, Button, LinearProgress, TablePagination } from '@mui/material'
-import { Plus, Search } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
-import { employeeQuery, toMinor, type Employee, type Page } from '../../../../shared/contracts'
-import { api } from '../services/api'
-import { money } from '../services/money'
-import { Filters, useFilters } from '../components/Filters'
+import { Plus } from 'lucide-react'
+import { EmployeeSearch } from '../components/EmployeeSearch'
+import { Filters } from '../components/Filters'
+import { SalaryRange } from '../components/SalaryRange'
+import { useEmployees } from '../hooks/useEmployees'
+import { useFilters } from '../hooks/useFilters'
 import { useReferences } from '../hooks/useReferences'
+import { money } from '../utils/money'
 
-function SearchField() {
-  const { params, update } = useFilters()
-  const value = params.get('search') ?? ''
-  const [draft, setDraft] = useState(value)
-  useEffect(() => {
-    setDraft(value)
-  }, [value])
-  useEffect(() => {
-    if (draft === value) return
-    const timer = setTimeout(() => update('search', draft.trim()), 300)
-    return () => clearTimeout(timer)
-  }, [draft, params])
-  return (
-    <label className="search">
-      <Search size={18} />
-      <input
-        type="search"
-        aria-label="Search employees"
-        placeholder="Search name, code or email"
-        maxLength={120}
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-      />
-    </label>
-  )
-}
-function Range() {
-  const [params, set] = useSearchParams()
-  const [error, show] = useState('')
-  const field = (key: string, label: string) => (
-    <input
-      aria-label={label}
-      placeholder={label}
-      defaultValue={params.has(key) ? (Number(params.get(key)) / 100).toFixed(2) : ''}
-      name={key}
-    />
-  )
-  return (
-    <form
-      className="filters"
-      onSubmit={(e) => {
-        e.preventDefault()
-        const next = new URLSearchParams(params)
-        try {
-          new FormData(e.currentTarget).forEach((value, key) =>
-            value ? next.set(key, toMinor(String(value))) : next.delete(key),
-          )
-          next.delete('page')
-          employeeQuery.parse(Object.fromEntries(next))
-          show('')
-          set(next)
-        } catch {
-          show('Enter a valid salary range.')
-        }
-      }}
-    >
-      {params.get('currency')}
-      {field('minSalaryMinor', 'Minimum')}
-      {field('maxSalaryMinor', 'Maximum')}
-      <Button type="submit">Apply range</Button>
-      {error}
-    </form>
-  )
-}
 export function EmployeesPage() {
   const { params, update } = useFilters()
   const query = params.toString()
   const refs = useReferences()
-  const list = useQuery({
-    queryKey: ['employees', query],
-    queryFn: () => api<Page<Employee>>('employees?' + query),
-  })
+  const list = useEmployees(query)
   const page = list.data?.pagination
   return (
     <>
@@ -100,7 +33,7 @@ export function EmployeesPage() {
       </header>
       <section className="panel directory">
         <div className="filters">
-          <SearchField />
+          <EmployeeSearch />
           <Filters />
         </div>
         <div className="filters">
@@ -121,7 +54,7 @@ export function EmployeesPage() {
           >
             {params.get('sortOrder') === 'desc' ? 'Descending' : 'Ascending'}
           </Button>
-          {params.has('currency') && <Range key={params.get('currency')} />}
+          {params.has('currency') && <SalaryRange key={params.get('currency')} />}
         </div>
         {list.isFetching && <LinearProgress />}
         {(list.error || refs.error) && (
