@@ -32,6 +32,7 @@ test('CORS allows only the configured UI and handles preflight before authentica
   assert.equal(allowed.headers.get('access-control-allow-credentials'), 'true')
   assert.match(allowed.headers.get('access-control-allow-methods') ?? '', /PATCH/)
   assert.match(allowed.headers.get('access-control-allow-headers') ?? '', /x-csrf-token/i)
+  assert.match(allowed.headers.get('access-control-allow-headers') ?? '', /authorization/i)
   assert.match(allowed.headers.get('vary') ?? '', /Origin/i)
   for (const bad of ['null', 'http://localhost:51730', 'https://untrusted.example']) {
     const denied = await preflight(bad)

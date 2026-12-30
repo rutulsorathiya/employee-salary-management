@@ -50,3 +50,7 @@ The user requested distinct projects and CORS. Codex separated the manifests, lo
 ## JWT authentication
 
 The user requested JWT authentication. Codex added signed HttpOnly cookies, retained database-backed revocation and CSRF protection, and updated local signing key setup. All 18 tests passed. A live Edge check verified signature, session persistence across reload and a 401 response on replay after logout.
+
+## HR login, logout and API rate limits
+
+The user requested a JWT in the login response, a redirect into the HR modules, authorization checks and rate limits on every API. Codex wrote failing tests for the response, CORS and shared limits, then updated Express and React. React keeps the Bearer token in memory and uses the existing HttpOnly cookie after refresh. Codex selected 300 requests per minute per IP for local use and retained the stricter login limits. The final local run passed 20 tests and the browser workflow. A separate localhost request confirmed that logout invalidates a previously accepted Bearer token.

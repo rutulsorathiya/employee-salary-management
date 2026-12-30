@@ -4,13 +4,15 @@
 
 ## Browser access
 
-The React project runs at http://localhost:5173 and calls http://localhost:3100/api directly. Set APP_ORIGIN to the exact UI origin. Set VITE_API_ORIGIN to the API origin without /api. Preflight requests are handled before session lookup. CORS allows GET, POST and PATCH with Content-Type and X-CSRF-Token. Send cookies with credentials included. Requests with an untrusted Origin receive 403.
+The React project runs at http://localhost:5173 and calls http://localhost:3100/api directly. Set APP_ORIGIN to the exact UI origin. Set VITE_API_ORIGIN to the API origin without /api. Preflight requests are handled before session lookup. CORS allows GET, POST and PATCH with Authorization, Content-Type and X-CSRF-Token. Send cookies with credentials included. Requests with an untrusted Origin receive 403.
 
 ## Requests and access
 
 All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
 
-Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). The login response sets an HttpOnly cookie containing the signed JWT. Send it on protected requests with credentials included. The JSON response contains the HR profile and separate CSRF token. Reauthenticate after eight hours or a 401 response. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
+Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). `POST /api/auth/login` returns the HR profile, a separate `csrfToken` and the signed JWT in `accessToken`. Send `Authorization: Bearer <accessToken>` on protected requests. Login also sets an HttpOnly cookie for browser sessions. Express accepts the cookie only when the Authorization header is absent. `GET /api/auth/me` returns the profile and CSRF token. `POST /api/auth/logout` revokes the session and clears the cookie, invalidating both forms of the JWT. Reauthenticate after eight hours or a 401 response. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
+
+All API routes share a limit of 300 requests per IP per minute, including allowed OPTIONS requests. Login also allows up to 40 requests per IP and 12 per normalized email in a 15-minute window. A 429 response contains the code `RATE_LIMITED` and a `Retry-After` header in seconds.
 
 ## Search and pagination
 
@@ -28,7 +30,8 @@ GET /api/employees?country=IN&currency=INR&search=patel&sortBy=salaryMinor&sortO
 ```http
 PATCH /api/employees/87718947-cf51-4ecc-99bf-ae312add0a29/salary
 Content-Type: application/json
-Origin: https://demo.example.org
+Origin: http://localhost:5173
+Authorization: Bearer <accessToken from login>
 X-CSRF-Token: <csrfToken from login>
 
 {"expectedVersion":4,"newSalaryMinor":"180000000","reason":"Annual review"}

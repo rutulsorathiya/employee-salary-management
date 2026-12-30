@@ -24,7 +24,7 @@ Start each project from the repository root in its own terminal.
 
 Alternatively open a terminal in [apps/api](apps/api) and another in [apps/web](apps/web). Run `npm start` in each. Use `npm ci` inside either directory to reinstall only that project's dependencies after initial setup.
 
-Open **http://localhost:5173**. Sign in with **hr@example.com** and the generated DEMO_PASSWORD from the private root .env file. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
+Open **http://localhost:5173/login**. Sign in with **hr@example.com** and the generated DEMO_PASSWORD from the private root .env file. After sign-in, the app opens Dashboard. Use the navigation bar to access Employees and Analytics. Sign out revokes the session and returns you to the login screen. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
 
 The root .env controls Express and PostgreSQL. The optional apps/web/.env contains only public browser configuration. Express accepts credentialed browser requests from APP_ORIGIN and the client calls VITE_API_ORIGIN directly. The API does not serve HTML.
 
@@ -57,7 +57,7 @@ The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BRO
 - React, Material UI and TypeScript use feature pages and small reusable components. TanStack Query manages server data. URL parameters preserve listing filters and pagination.
 - Express validates incoming payloads with the [same Zod contracts](shared/contracts.ts) used by the UI. Feature repositories own parameterized PostgreSQL queries and transaction boundaries.
 - Salary amounts use integer minor units. A profile edit cannot bypass salary history. Version checks protect concurrent updates. Analytics keep monetary groups separate by currency.
-- The API signs eight-hour JWTs with an automatically generated JWT_SECRET. React sends an HttpOnly cookie with credentials. The server checks revocation, HR access and CSRF tokens on protected writes. Sign in again after upgrading from the previous cookie format. Use synthetic data only. This local setup runs with a database owner account and is unsuitable for real HR records.
+- The API signs eight-hour JWTs with an automatically generated JWT_SECRET. React keeps the login response's access token in memory and uses an HttpOnly cookie to restore the session after reload. Express checks the JWT, active session and HR role on every protected request and requires CSRF tokens on writes. See [API access and rate limits](docs/api-contracts.md#requests-and-access). Use synthetic data only. This local setup runs with a database owner account and is unsuitable for real HR records.
 
 | Area | Documentation |
 | --- | --- |

@@ -1,4 +1,4 @@
-﻿import { z } from 'zod'
+import { z } from 'zod'
 export const amount = z.string().regex(/^(0|[1-9]\d{0,10})$/, 'Invalid salary amount')
 export function toMinor(input: string) {
   const [units, cents = ''] = z
@@ -79,6 +79,7 @@ export type Employee = z.infer<typeof createEmployee> & {
   version: number
 }
 export type Session = { id: string; name: string; email: string; role: 'HR'; csrfToken: string }
+export type LoginResponse = Session & { accessToken: string }
 export type Department = { id: string; name: string }
 export type Country = { code: string; name: string }
 export type Page<T> = {

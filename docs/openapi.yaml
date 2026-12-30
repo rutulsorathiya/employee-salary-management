@@ -7,6 +7,7 @@ servers:
 - url: /api
 security:
 - SessionCookie: []
+- BearerAuth: []
 paths:
   /auth/login:
     post:
@@ -27,7 +28,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Session'
+                $ref: '#/components/schemas/LoginResponse'
           headers:
             Set-Cookie:
               description: Issue or clear the session cookie
@@ -466,10 +467,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+        '429':
+          $ref: '#/components/responses/Error429'
         '500':
           $ref: '#/components/responses/Error500'
 components:
   securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
     SessionCookie:
       type: apiKey
       in: cookie
@@ -622,6 +629,12 @@ components:
             $ref: '#/components/schemas/Error'
     Error429:
       description: Too many requests
+      headers:
+        Retry-After:
+          description: Seconds until the client may retry.
+          schema:
+            type: integer
+            minimum: 0
       content:
         application/json:
           schema:
@@ -659,6 +672,42 @@ components:
           format: password
           minLength: 1
           maxLength: 256
+    LoginResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - email
+      - role
+      - csrfToken
+      - accessToken
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - HR
+        csrfToken:
+          type: string
+          minLength: 1
+          maxLength: 256
+          pattern: \S
+        accessToken:
+          type: string
+          format: JWT
+          description: Signed JWT for the Authorization Bearer header.
     Session:
       type: object
       additionalProperties: false

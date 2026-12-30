@@ -1,7 +1,7 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { Alert, Button, TextField } from '@mui/material'
 import { Layers } from 'lucide-react'
-import { login, type Session } from '../../../../shared/contracts'
+import { login, type LoginResponse } from '../../../../shared/contracts'
 import { api, client } from '../services/api'
 export function LoginPage() {
   const [error, setError] = useState('')
@@ -19,7 +19,10 @@ export function LoginPage() {
           }
           setBusy(true)
           try {
-            client.setQueryData(['session'], await api<Session>('auth/login', 'POST', input.data))
+            client.setQueryData(
+              ['session'],
+              await api<LoginResponse>('auth/login', 'POST', input.data),
+            )
           } catch (err) {
             setError((err as Error).message)
             setBusy(false)

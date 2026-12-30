@@ -67,7 +67,7 @@ Replacing the key and restarting Express invalidates all previously issued token
 
 The default frontend needs no environment file. To override, copy apps/web/.env.example to apps/web/.env. Never place database credentials or login secrets there. Vite embeds public settings at build time. Restart the affected processes after changing ports. Use exact origins without trailing slashes or /api.
 
-Express allows credentialed GET, POST and PATCH from the React origin. Preflights run before session checks. Login and logout require an allowed origin, and authenticated writes also need the session's CSRF token. React includes cookies on API requests. Use the same hostname for both processes so SameSite cookies remain usable.
+Express allows credentialed GET, POST and PATCH from the React origin. Preflights run before session checks. Login and logout require an allowed origin, and authenticated writes also need the session's CSRF token. React sends a Bearer token after login and includes cookies on API requests to keep the session available after refresh. Use the same hostname for both processes so SameSite cookies remain usable.
 
 ## Troubleshooting
 

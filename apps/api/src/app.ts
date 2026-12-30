@@ -5,9 +5,15 @@ import { errors, Failure } from './errors.ts'
 import express from 'express'
 import helmet from 'helmet'
 import cors from 'cors'
+import { rateLimit } from 'express-rate-limit'
 import type { Db } from './database.ts'
 
-export function createApp(db: Db, origin: string, jwtSecret: string | undefined) {
+export function createApp(
+  db: Db,
+  origin: string,
+  jwtSecret: string | undefined,
+  requestsPerMinute = 300,
+) {
   const app = express()
   app.disable('x-powered-by')
   app.use(
@@ -33,10 +39,23 @@ export function createApp(db: Db, origin: string, jwtSecret: string | undefined)
       },
       credentials: true,
       methods: ['GET', 'POST', 'PATCH'],
-      allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+      allowedHeaders: ['Authorization', 'Content-Type', 'X-CSRF-Token'],
+      exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy'],
+      preflightContinue: true,
       maxAge: 600,
     }),
   )
+  app.use(
+    '/api',
+    rateLimit({
+      windowMs: 60_000,
+      limit: requestsPerMinute,
+      standardHeaders: 'draft-8',
+      legacyHeaders: false,
+      message: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again shortly.' },
+    }),
+  )
+  app.options('/api/{*path}', (_req, res) => res.sendStatus(204))
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
   app.use('/api', express.json({ limit: '12kb' }), auth(db, origin, jwtSecret))
   app.use('/api', employeeRoutes(db))

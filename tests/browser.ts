@@ -22,14 +22,22 @@ try {
     const pause = async () => {
       if (process.env.RECORD) await page.waitForTimeout(1900)
     }
-    await page.goto(f.origin)
+    await page.goto(f.origin + '/employees')
+    await page.waitForURL(f.origin + '/login')
     assert.notEqual(f.origin, f.base)
     const finish = process.env.RECORD ? record(page) : undefined
     try {
       await page.locator('[name=email]').fill(f.credentials.email)
       await page.locator('[name=password]').fill(f.credentials.password)
       await pause()
+      const summaryRequest = page.waitForRequest(
+        (r) => r.method() === 'GET' && r.url().startsWith(f.base + '/api/analytics/summary'),
+      )
       await button('Sign in').click()
+      await page.waitForURL(f.origin + '/dashboard')
+      assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
+      await page.getByText('10,000', { exact: true }).waitFor()
+      await page.reload()
       await page.getByText('10,000', { exact: true }).waitFor()
       await pause()
       await label('Currency').selectOption('INR')
@@ -74,7 +82,10 @@ try {
       assert.equal(await totals.innerText(), expected)
       await pause()
       await button('Sign out').click()
+      await page.waitForURL(f.origin + '/login')
       await button('Sign in').waitFor()
+      await page.goto(f.origin + '/analytics')
+      await page.waitForURL(f.origin + '/login')
       assert.equal((await page.request.get(f.base + '/api/employees')).status(), 401)
       await pause()
     } finally {

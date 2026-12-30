@@ -5,7 +5,7 @@ import { Alert, Button, LinearProgress } from '@mui/material'
 import './analytics.css'
 import { LayoutDashboard, ChartColumn, Layers, Users, LogOut } from 'lucide-react'
 import { NavLink, Routes, Route, Navigate } from 'react-router-dom'
-import { api, client } from './services/api'
+import { api, ApiError, clearSession } from './services/api'
 import { LoginPage } from './pages/LoginPage'
 
 import type { Session } from '../../../shared/contracts'
@@ -25,7 +25,23 @@ export function App() {
     staleTime: Infinity,
   })
   if (session.isLoading) return <LinearProgress />
-  if (!session.data) return <LoginPage />
+  if (session.error && !(session.error instanceof ApiError && session.error.status === 401)) {
+    return (
+      <Alert
+        severity="error"
+        action={<Button onClick={() => void session.refetch()}>Retry</Button>}
+      >
+        {session.error.message}
+      </Alert>
+    )
+  }
+  if (!session.data)
+    return (
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
   return (
     <>
       <nav>
@@ -52,15 +68,17 @@ export function App() {
             onClick={async () => {
               try {
                 await api('auth/logout', 'POST')
-              } catch {
-                alert('Check your connection and sign out again.')
-                return
+              } catch (error) {
+                if (!(error instanceof ApiError && error.status === 401)) {
+                  alert((error as Error).message)
+                  return
+                }
               }
-              client.clear()
-              location.assign('/')
+              clearSession()
             }}
           >
             <LogOut size={18} />
+            <span>Sign out</span>
           </Button>
         </div>
       </nav>

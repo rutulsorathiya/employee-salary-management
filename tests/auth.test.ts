@@ -28,13 +28,28 @@ test(
     const cookie = login.setCookie.split(';')[0]
     assert.ok(/^acme_local=[\w-]+\.[\w-]+\.[\w-]+$/.test(cookie))
     assert.equal((await request('auth/me', 'GET', undefined, { cookie: cookie + 'x' })).status, 401)
-    assert.ok(!('accessToken' in login.data))
-    assert.equal((await request('auth/me')).data.role, 'HR')
+    const { accessToken } = login.data
+    assert.ok(typeof accessToken === 'string' && accessToken.split('.').length === 3)
+    const bearer = { authorization: 'Bearer ' + accessToken, cookie: '' }
+    assert.equal((await request('employees', 'GET', undefined, bearer)).status, 200)
+    assert.equal(
+      (await request('auth/me', 'GET', undefined, { authorization: 'Bearer invalid' })).status,
+      401,
+    )
+    assert.equal(
+      (await request('auth/me', 'GET', undefined, { authorization: 'Basic abc' })).status,
+      401,
+    )
+    assert.equal((await request('auth/me', 'GET', undefined, bearer)).data.id, login.data.id)
+    const profile = await request('auth/me')
+    assert.equal(profile.data.role, 'HR')
+    assert.equal('accessToken' in profile.data, false)
     assert.equal(
       (await request('auth/logout', 'POST', undefined, { 'X-CSRF-Token': '' })).status,
       403,
     )
-    assert.equal((await request('auth/logout', 'POST')).status, 204)
+    assert.equal((await request('auth/logout', 'POST', undefined, bearer)).status, 204)
+    assert.equal((await request('employees', 'GET', undefined, bearer)).status, 401)
     assert.equal((await request('auth/me')).status, 401)
     await api.signIn()
     await db.query("UPDATE sessions SET expires_at=now()-interval '1 second'")
