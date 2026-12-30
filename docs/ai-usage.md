@@ -1,0 +1,14 @@
+# AI usage and review
+
+## Phase 1 - Product framing
+
+ChatGPT helped prepare the project plan from the assessment. The user directed Codex to follow that plan and publish only an initial documentation commit. Codex extracted the requirements, planning README and contributor instructions. The private repository started at `0d9fb5e`. An earlier Express and SQLite prototype remains outside this repository. Its test results do not apply here.
+
+## Phase 2 - System design
+
+The user requested the next planned step. Codex extracted and refined the architecture, schema and test plan, defined the OpenAPI operations and documented transaction, authorization and reporting rules. No application code was requested for this phase.
+
+Decisions proposed by Codex for review include server-side sessions with an eight-hour expiry, a maximum annual salary of 999,999,999.99 in each supported currency, half-up rounding for summary statistics and fixed distribution bands. The assessment did not specify those values. Confirm the assumptions with HR before a real rollout.
+
+The OpenAPI file passed structural validation with Swagger CLI 4.0.4. Runtime behavior, database rollback, authorization, CI and latency still require verification after implementation.
+Static checks matched all 16 operations against the original route list, checked authentication and CSRF declarations, resolved local links, and validated example payloads, salary boundaries and profile field restrictions against the schemas.

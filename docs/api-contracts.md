@@ -1,0 +1,77 @@
+# API conventions
+
+[OpenAPI 3.0.3](openapi.yaml) defines request and response shapes under `/api`. This document defines rules that span fields or requests. The contract is a design artifact. No endpoint is deployed.
+
+## Requests and access
+
+All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and resolve them to database IDs. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
+
+Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). Send the session cookie on protected requests. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
+
+## Search and pagination
+
+```http
+GET /api/employees?country=IN&currency=INR&search=patel&sortBy=salaryMinor&sortOrder=desc&page=1&limit=25
+```
+
+- Combine filters with AND. Match search as a literal case-insensitive substring of name, employee code or email. Escape SQL wildcard characters and bind values.
+- Default to ACTIVE on lists and reports. Use INACTIVE to inspect deactivated records. Direct detail and history requests still work for inactive employees.
+- Salary ordering and inclusive min/max filters require one currency. Reject inverted ranges. Sort by the allowlisted field and direction, then by employee UUID ascending. History uses creation time descending then revision UUID descending.
+- Page numbers start at 1. Page sizes are 10, 25 or 50. Count and page must use the same database snapshot. Empty results have totalPages 0. A page beyond the last returns an empty array with the requested page number. Reset to page 1 when filters change.
+
+## Salary revision
+
+```http
+PATCH /api/employees/87718947-cf51-4ecc-99bf-ae312add0a29/salary
+Content-Type: application/json
+Origin: https://demo.example.org
+X-CSRF-Token: <session token>
+
+{"expectedVersion":4,"newSalaryMinor":"180000000","reason":"Annual review"}
+```
+
+For an INR employee this requests 1,800,000 rupees. Amounts are canonical minor-unit strings. Reject signs, decimals, leading zeroes except "0", malformed values, unchanged amounts and blank reasons. Never accept an actor, currency or previous salary on this endpoint. A successful response includes the updated employee and revision ID. The [transaction rules](database.md#write-invariants) also apply to initial salary history.
+
+A profile update requires the current version and at least one permitted profile field. Reject attempts to modify salary through this route. A stale write returns 409. Fetch the current record and let HR decide whether to resubmit.
+
+## Currency-aware reporting
+
+Reports share country, status, department and currency filters. Search, salary range and pagination are list-only. Display this difference in the UI. Each breakdown groups first by country or department, then by currency. Apply the [precision and empty-result policy](database.md#reporting-precision).
+
+Example summary for two active INR salaries of 150,000,000 and 180,000,000 paise
+
+```json
+{
+  "headcount": 2,
+  "salaryByCurrency": [{
+    "currency": "INR",
+    "headcount": 2,
+    "totalMinor": "330000000",
+    "averageMinor": "165000000",
+    "medianMinor": "165000000",
+    "minMinor": "150000000",
+    "maxMinor": "180000000"
+  }]
+}
+```
+
+Distribution requires exactly one currency. Proposed lower bounds below are annual **major** units for readability. Return all bands in ascending order with minor-unit string boundaries and zero counts when empty. Each lower bound is inclusive. The next bound is exclusive and the last upper bound is null.
+
+| Currency | Lower bounds |
+| --- | --- |
+| INR | 0, 500000, 1000000, 1500000, 2000000, 3000000 |
+| USD, GBP or EUR individually | 0, 25000, 50000, 75000, 100000, 150000 |
+
+## Errors
+
+Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CONFLICT","message":"Refresh the employee before retrying."}`. Never include stack traces, SQL or compensation details.
+
+| HTTP status | Representative codes |
+| --- | --- |
+| 400 | INVALID_INPUT, CURRENCY_REQUIRED, SALARY_UNCHANGED |
+| 401 | INVALID_CREDENTIALS, SESSION_REQUIRED |
+| 403 | ACCESS_DENIED, INVALID_ORIGIN, INVALID_CSRF |
+| 404 | EMPLOYEE_NOT_FOUND |
+| 409 | DUPLICATE_EMPLOYEE, PROFILE_VERSION_CONFLICT, SALARY_VERSION_CONFLICT |
+| 429 | RATE_LIMITED |
+| 500 | INTERNAL_ERROR |

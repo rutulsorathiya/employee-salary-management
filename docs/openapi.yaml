@@ -1,0 +1,1108 @@
+openapi: 3.0.3
+info:
+  title: ACME Employee Salary Management
+  version: 0.1.0
+  description: Design contract. See api-contracts.md for filter dependencies, security and business validation.
+servers:
+- url: /api
+security:
+- SessionCookie: []
+paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: Start an HR session
+      tags:
+      - auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: Start an HR session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          headers:
+            Set-Cookie:
+              description: Issue or clear the session cookie
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/me:
+    get:
+      operationId: getSession
+      summary: Read the current user and CSRF token
+      tags:
+      - auth
+      responses:
+        '200':
+          description: Read the current user and CSRF token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke the current session
+      tags:
+      - auth
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204':
+          description: Revoke the current session
+          headers:
+            Set-Cookie:
+              description: Issue or clear the session cookie
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /employees:
+    get:
+      operationId: listEmployees
+      summary: Find employees within a filtered population
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/Currency'
+      - $ref: '#/components/parameters/Search'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Min'
+      - $ref: '#/components/parameters/Max'
+      - $ref: '#/components/parameters/Sort'
+      - $ref: '#/components/parameters/Direction'
+      responses:
+        '200':
+          description: Find employees within a filtered population
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employees'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      operationId: createEmployee
+      summary: Create an employee and initial salary entry
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEmployee'
+      responses:
+        '201':
+          description: Create an employee and initial salary entry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /employees/{id}:
+    get:
+      operationId: getEmployee
+      summary: Read one employee
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Read one employee
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      operationId: updateProfile
+      summary: Update profile or status with a version check
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfile'
+      responses:
+        '200':
+          description: Update profile or status with a version check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Employee'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /employees/{id}/salary:
+    patch:
+      operationId: reviseSalary
+      summary: Record a salary revision atomically
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Csrf'
+      - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviseSalary'
+      responses:
+        '200':
+          description: Record a salary revision atomically
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionResult'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /employees/{id}/salary-history:
+    get:
+      operationId: getHistory
+      summary: List salary revisions newest first
+      tags:
+      - employees
+      parameters:
+      - $ref: '#/components/parameters/Id'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: List salary revisions newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /departments:
+    get:
+      operationId: listDepartments
+      summary: List departments
+      tags:
+      - departments
+      responses:
+        '200':
+          description: List departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Department'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /analytics/departments:
+    get:
+      operationId: summarizeDepartments
+      summary: Group compensation by department and currency
+      tags:
+      - analytics
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Group compensation by department and currency
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DepartmentSummary'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /countries:
+    get:
+      operationId: listCountries
+      summary: List countries
+      tags:
+      - countries
+      responses:
+        '200':
+          description: List countries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Country'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /analytics/countries:
+    get:
+      operationId: summarizeCountries
+      summary: Group compensation by country and currency
+      tags:
+      - analytics
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Group compensation by country and currency
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CountrySummary'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /analytics/summary:
+    get:
+      operationId: getSummary
+      summary: Report headcount and separate currency summaries
+      tags:
+      - analytics
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Report headcount and separate currency summaries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /analytics/distribution:
+    get:
+      operationId: getDistribution
+      summary: Count employees in single-currency salary bands
+      tags:
+      - analytics
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/SelectedCurrency'
+      responses:
+        '200':
+          description: Count employees in single-currency salary bands
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Distribution'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /health:
+    get:
+      operationId: health
+      summary: Check service availability
+      tags:
+      - health
+      security: []
+      responses:
+        '200':
+          description: Check service availability
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: __Host-acme_session
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Csrf:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 256
+        pattern: \S
+    Page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        enum:
+        - 10
+        - 25
+        - 50
+        default: 25
+    Country:
+      name: country
+      in: query
+      required: false
+      schema:
+        type: string
+        pattern: ^[A-Z]{2}$
+    Department:
+      name: departmentId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    Currency:
+      name: currency
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Currency'
+    SelectedCurrency:
+      name: currency
+      in: query
+      required: true
+      schema:
+        $ref: '#/components/schemas/Currency'
+    Status:
+      name: status
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+        - ACTIVE
+        - INACTIVE
+        default: ACTIVE
+    Search:
+      name: search
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 120
+        pattern: \S
+    Min:
+      name: minSalaryMinor
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Amount'
+    Max:
+      name: maxSalaryMinor
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/Amount'
+    Sort:
+      name: sortBy
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+        - name
+        - employeeCode
+        - salaryMinor
+        default: name
+    Direction:
+      name: sortOrder
+      in: query
+      required: false
+      schema:
+        type: string
+        enum:
+        - asc
+        - desc
+        default: asc
+  responses:
+    Error400:
+      description: Invalid input or query
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error401:
+      description: Authentication required or login failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error403:
+      description: Access or CSRF check failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error404:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error409:
+      description: Duplicate identifier or version conflict
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error429:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Error500:
+      description: Unexpected error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Amount:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,10})$
+    Currency:
+      type: string
+      enum:
+      - INR
+      - USD
+      - GBP
+      - EUR
+    Login:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 256
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      - email
+      - role
+      - csrfToken
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          enum:
+          - HR
+        csrfToken:
+          type: string
+          minLength: 1
+          maxLength: 256
+          pattern: \S
+    Department:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+    Country:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - name
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z]{2}$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+    CreateEmployee:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - email
+      - jobTitle
+      - departmentId
+      - country
+      - employeeCode
+      - salaryMinor
+      - currency
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        jobTitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        departmentId:
+          type: string
+          format: uuid
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        employeeCode:
+          type: string
+          pattern: ^[A-Z0-9-]{1,32}$
+        salaryMinor:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+    UpdateProfile:
+      type: object
+      additionalProperties: false
+      required:
+      - expectedVersion
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        jobTitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        departmentId:
+          type: string
+          format: uuid
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - INACTIVE
+      minProperties: 2
+    Employee:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - employeeCode
+      - salaryMinor
+      - currency
+      - name
+      - email
+      - jobTitle
+      - departmentId
+      - country
+      - status
+      - version
+      properties:
+        id:
+          type: string
+          format: uuid
+        employeeCode:
+          type: string
+          pattern: ^[A-Z0-9-]{1,32}$
+        salaryMinor:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        jobTitle:
+          type: string
+          minLength: 1
+          maxLength: 120
+          pattern: \S
+        departmentId:
+          type: string
+          format: uuid
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - INACTIVE
+        version:
+          type: integer
+          minimum: 1
+    ReviseSalary:
+      type: object
+      additionalProperties: false
+      required:
+      - expectedVersion
+      - newSalaryMinor
+      - reason
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        newSalaryMinor:
+          $ref: '#/components/schemas/Amount'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - employeeId
+      - employeeVersion
+      - kind
+      - previousSalaryMinor
+      - newSalaryMinor
+      - currency
+      - reason
+      - changedBy
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        employeeId:
+          type: string
+          format: uuid
+        employeeVersion:
+          type: integer
+          minimum: 1
+        kind:
+          type: string
+          enum:
+          - INITIAL
+          - REVISION
+        previousSalaryMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+        newSalaryMinor:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+        changedBy:
+          type: string
+          format: uuid
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    RevisionResult:
+      type: object
+      additionalProperties: false
+      required:
+      - employee
+      - revisionId
+      properties:
+        employee:
+          $ref: '#/components/schemas/Employee'
+        revisionId:
+          type: string
+          format: uuid
+    Pagination:
+      type: object
+      additionalProperties: false
+      required:
+      - page
+      - limit
+      - total
+      - totalPages
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          enum:
+          - 10
+          - 25
+          - 50
+        total:
+          type: integer
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    Employees:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Employee'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    History:
+      type: object
+      additionalProperties: false
+      required:
+      - data
+      - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Revision'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    Metrics:
+      type: object
+      additionalProperties: false
+      required:
+      - currency
+      - headcount
+      - totalMinor
+      - averageMinor
+      - medianMinor
+      - minMinor
+      - maxMinor
+      properties:
+        currency:
+          $ref: '#/components/schemas/Currency'
+        headcount:
+          type: integer
+          minimum: 0
+        totalMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]*)$
+        averageMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+        medianMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+        minMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+        maxMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+    Summary:
+      type: object
+      additionalProperties: false
+      required:
+      - headcount
+      - salaryByCurrency
+      properties:
+        headcount:
+          type: integer
+          minimum: 0
+        salaryByCurrency:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metrics'
+    CountrySummary:
+      type: object
+      additionalProperties: false
+      required:
+      - country
+      - summary
+      properties:
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        summary:
+          $ref: '#/components/schemas/Summary'
+    DepartmentSummary:
+      type: object
+      additionalProperties: false
+      required:
+      - departmentId
+      - summary
+      properties:
+        departmentId:
+          type: string
+          format: uuid
+        summary:
+          $ref: '#/components/schemas/Summary'
+    Band:
+      type: object
+      additionalProperties: false
+      required:
+      - lowerInclusiveMinor
+      - upperExclusiveMinor
+      - count
+      properties:
+        lowerInclusiveMinor:
+          $ref: '#/components/schemas/Amount'
+        upperExclusiveMinor:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,10})$
+          nullable: true
+        count:
+          type: integer
+          minimum: 0
+    Distribution:
+      type: object
+      additionalProperties: false
+      required:
+      - currency
+      - bands
+      properties:
+        currency:
+          $ref: '#/components/schemas/Currency'
+        bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Band'
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z_]+$
+        message:
+          type: string
+          minLength: 1
+          maxLength: 512
+          pattern: \S
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - ok

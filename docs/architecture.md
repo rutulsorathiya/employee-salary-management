@@ -1,0 +1,102 @@
+# Architecture
+
+## High-level design
+
+```mermaid
+flowchart TD
+    HR[HR Manager] -->|HTTPS| WEB[React and TypeScript UI]
+    WEB -->|REST API| API[NestJS Modular Monolith]
+    subgraph Backend
+      API --> AUTH[Auth module]
+      API --> EMP[Employee module]
+      API --> SAL[Salary module]
+      API --> ANA[Analytics module]
+      API --> REF[Reference data module]
+      AUTH --> DAL[Prisma data access]
+      EMP --> DAL
+      SAL --> DAL
+      ANA --> DAL
+      REF --> DAL
+    end
+    DAL --> DB[(PostgreSQL)]
+```
+
+Use a single backend deployment organized by business capability. Controllers handle HTTP input and response mapping; services enforce business rules and orchestrate operations; Prisma performs data access. Introduce focused repository abstractions only when they improve testing or isolate complex queries. Avoid excessive generic CRUD abstractions.
+
+Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
+
+## Salary revision flow
+
+```mermaid
+sequenceDiagram
+    actor HR
+    participant UI as React UI
+    participant API as NestJS Salary API
+    participant DB as PostgreSQL
+    HR->>UI: Enter new salary and reason
+    UI->>API: PATCH salary with expected version
+    API->>API: Authenticate, authorize, validate
+    API->>DB: Begin transaction
+    API->>DB: Read current salary and version
+    API->>DB: Conditionally update using expected version
+    alt Version matches and change is valid
+      API->>DB: Insert salary revision
+      API->>DB: Commit transaction
+      API-->>UI: Updated salary and version
+      UI->>UI: Invalidate employee, history and analytics queries
+    else Conflict or failure
+      API->>DB: Roll back transaction
+      API-->>UI: Safe error response
+    end
+```
+
+Conditional update and history insertion must be in the same transaction; checking the version only before an unconditional update is insufficient.
+
+## Module ownership
+
+The browser and API share one HTTPS origin. NestJS serves the Vite build and reserves /api for JSON. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
+
+| Owner | Writes | Reads and responsibilities |
+| --- | --- | --- |
+| Auth | Users and sessions | Resolve the HR actor on every protected request |
+| Employees | Profile, status, employee creation | Search, validated filters and stable pagination |
+| Salaries | Salary, version, initial and subsequent history | Validate money and return newest revisions first |
+| Reference data | Seed only | Countries and departments |
+| Analytics | None | Reuse employee filters and calculate per-currency statistics in SQL |
+
+The employee creation service opens one transaction and passes its Prisma transaction client to the salary service for the initial entry. Neither module commits independently. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
+
+React keeps filters in view state and includes every filter and page in the TanStack Query key. Invalidate affected lists, employee detail, history and reports after a successful write. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
+
+## Session and security boundary
+
+Use opaque server-side sessions so logout takes effect on the next request without a token denylist. The cost is one indexed database lookup per request. Keep the same origin in development through a Vite proxy.
+
+- Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login and logout. Reject missing, null or cross-origin values. Disable cross-origin access.
+- Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Generate a new random 32-byte session identifier at login, invalidate any previous session supplied by that browser and store only its digest.
+- Set __Host-acme_session with Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
+- Login and health are public. All other routes require HR authorization. Enforce a session-bound synchronizer token via X-CSRF-Token on authenticated mutations. Return it in login and current-user responses. On session loss clear cached employee data and navigate to login.
+- Send Cache-Control: no-store on sensitive responses. Log request ID, route template, status and elapsed time. Exclude query strings, bodies, cookies, tokens and database errors. Use a restricted runtime database role and separate migration credentials.
+
+Security references include the OWASP [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) guides.
+
+## Trade-offs
+
+| Decision | Chosen approach | Alternative / trade-off |
+|---|---|---|
+| Backend architecture | Modular monolith | Microservices increase deployment, network and consistency complexity without a current need. |
+| Database | PostgreSQL | SQLite is simpler to host locally; PostgreSQL better aligns with role and concurrent relational use. |
+| Salary storage | Current salary plus revision table | Deriving current salary entirely from events avoids duplication but complicates reads; atomic writes protect consistency here. |
+| Money | Integer minor units and exact aggregate arithmetic | Floating-point is simpler but risks rounding errors; BigInt/decimal needs explicit serialization. |
+| Currency | Separate currency groups | FX conversion enables global reporting but needs policy, rates and dates. |
+| History | Append-only revisions and actor metadata | Overwriting salary is simpler but loses auditability. |
+| Employee lifecycle | Deactivate, preserve history | Hard delete is simpler but loses historical information; formal retention policies are outside scope. |
+| Concurrency | Optimistic version check | Pessimistic locking may be viable but introduces locking concerns; low expected edit contention favors optimistic concurrency. |
+| Pagination | Offset + stable order | Cursor pagination may scale better at very large volumes; 10,000 records do not justify it initially. |
+| Analytics | SQL aggregation on demand | Precomputed summaries/caching add invalidation complexity; measure first. |
+| State | TanStack Query and local React state | Redux unnecessary for primarily server-driven data. |
+| Deployment | Prefer a simple same-origin service plus persistent DB | Separate web/API hosting allows independent deploys but adds origin/security configuration. |
+| AI in product | No chatbot in MVP | AI is required as a development method, not an end-user feature. |
+| Import/export | Optional after core workflow | Import helps Excel migration but adds schema mapping, duplicate handling and validation complexity. |
+
+Update this table when actual implementation decisions change. Do not overengineer merely to showcase expertise.
