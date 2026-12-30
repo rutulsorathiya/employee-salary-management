@@ -1,4 +1,4 @@
-﻿import { QueryClient } from '@tanstack/react-query'
+import { QueryClient } from '@tanstack/react-query'
 import type { Session } from '../../../../shared/contracts'
 export const client = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
@@ -20,7 +20,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   if (response.status === 204) return undefined as T
   const data = await response.json()
   if (!response.ok) {
-    if (response.status === 401 && !path.startsWith('auth/')) {
+    if (response.status === 401 && path !== 'auth/login' && path !== 'auth/me') {
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' })
       client.setQueryData(['session'], null)
     }

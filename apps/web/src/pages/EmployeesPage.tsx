@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Alert, Button, LinearProgress, TablePagination } from '@mui/material'
 import { Plus, Search } from 'lucide-react'
@@ -104,7 +104,9 @@ export function EmployeesPage() {
           <Filters />
         </div>
         <div className="filters">
-          <b>{page?.total.toLocaleString() ?? '…'} employees</b>
+          <b>
+            {page?.total.toLocaleString() ?? '…'} {page?.total === 1 ? 'employee' : 'employees'}
+          </b>
           <select
             aria-label="Sort by"
             value={params.get('sortBy') ?? 'name'}

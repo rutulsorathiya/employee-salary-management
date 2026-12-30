@@ -1,4 +1,5 @@
-﻿import { randomBytes } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
+import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { database } from '../apps/api/src/database.ts'
 import { setup } from '../apps/api/db/migrate.ts'
@@ -14,12 +15,13 @@ export async function fixture() {
   const db = database(url.href)
   const credentials = { email: 'hr@example.com', password: randomBytes(16).toString('hex') }
   await setup(db, credentials.password)
-  const origin = 'http://localhost:3100'
-  const server = createApp(db, origin).listen(0, '127.0.0.1')
+  const server = createServer().listen(0, '127.0.0.1')
   await once(server, 'listening')
   const addr = server.address()
   if (!addr || typeof addr === 'string') throw Error('No TCP server')
   const base = 'http://127.0.0.1:' + addr.port
+  const origin = base
+  server.on('request', createApp(db, base))
   let cookie = '',
     token = ''
   async function request(

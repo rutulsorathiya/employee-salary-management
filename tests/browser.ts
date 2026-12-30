@@ -1,0 +1,123 @@
+import { record } from './record.ts'
+import { chromium } from 'playwright-core'
+import { fixture } from './fixture.ts'
+import assert from 'node:assert/strict'
+import { money } from '../apps/web/src/services/money.ts'
+
+const f = await fixture()
+try {
+  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+    const errors: string[] = []
+    page.on('pageerror', (err) => {
+      errors.push(err.message)
+      console.error(err.message)
+    })
+    page.setDefaultTimeout(10000)
+    const button = (name: string) => page.getByRole('button', { name, exact: true })
+    const link = (name: string) => page.getByRole('link', { name, exact: true })
+    const label = (name: string) => page.getByLabel(name, { exact: true })
+    const pause = async () => {
+      if (process.env.RECORD) await page.waitForTimeout(1900)
+    }
+    await page.goto(f.base)
+    const finish = process.env.RECORD ? record(page) : undefined
+    try {
+      await page.locator('[name=email]').fill(f.credentials.email)
+      await page.locator('[name=password]').fill(f.credentials.password)
+      await pause()
+      await button('Sign in').click()
+      await page.getByText('10,000', { exact: true }).waitFor()
+      await pause()
+      await label('Currency').selectOption('INR')
+      await page.getByText('5,000', { exact: true }).first().waitFor()
+      const totals = page.locator('tbody tr').first().locator('td').nth(2)
+      const old = await totals.innerText()
+      await pause()
+      await link('Employees').click()
+      await page.locator('tbody tr').first().waitFor()
+      await pause()
+      await label('Search employees').fill('EMP-00001')
+      await page.getByText('1 employee', { exact: true }).waitFor()
+      await pause()
+      await page.locator('tbody a').first().click()
+      await page.getByText('Initial salary').waitFor()
+      const original = await page.locator('.summary b').last().innerText()
+      const n = BigInt(original.replace(/\D/g, '')) + 15000n
+      await pause()
+      await button('Revise salary').click()
+      await page.locator('[name=salary]').fill(String(n))
+      await page.locator('[name=reason]').fill('Annual performance review')
+      await pause()
+      await button('Save revision').click()
+      await page.getByText('Annual performance review').waitFor()
+      assert.equal(
+        await page.locator('.summary b').last().innerText(),
+        money(String(n * 100n), 'INR'),
+      )
+      assert.equal(
+        await page.locator('tbody tr').first().locator('td').nth(3).innerText(),
+        original,
+      )
+      assert.equal(
+        await page.locator('tbody tr').first().locator('td').nth(1).innerText(),
+        'HR Manager',
+      )
+      await pause()
+      await link('Analytics').click()
+      await label('Currency').selectOption('INR')
+      const expected = money(String((BigInt(old.replace(/\D/g, '')) + 15000n) * 100n), 'INR')
+      await page.getByText(expected, { exact: true }).first().waitFor()
+      assert.equal(await totals.innerText(), expected)
+      await pause()
+      await button('Sign out').click()
+      await button('Sign in').waitFor()
+      assert.equal((await page.request.get(f.base + '/api/employees')).status(), 401)
+      await pause()
+    } finally {
+      await finish?.()
+    }
+    assert.deepEqual(errors, [])
+    if (!process.env.RECORD) {
+      await page.setViewportSize({ width: 390, height: 844 })
+      await page.locator('[name=email]').fill(f.credentials.email)
+      await page.locator('[name=password]').fill(f.credentials.password)
+      await button('Sign in').click()
+      await page.getByText('10,000', { exact: true }).waitFor()
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        'Mobile dashboard overflow',
+      )
+      await link('Employees').click()
+      await link('Add employee').click()
+      const data = {
+        name: 'Riya Test',
+        email: 'riya@example.com',
+        employeeCode: 'EX-01',
+        jobTitle: 'Engineer',
+        salaryMinor: '50000.05',
+      }
+      for (const [key, value] of Object.entries(data))
+        await page.locator('[name=' + key + ']').fill(value)
+      await page.locator('[name=country]').selectOption('GB')
+      await page.locator('[name=departmentId]').selectOption({ index: 1 })
+      await page.locator('[name=currency]').selectOption('GBP')
+      await button('Create employee').click()
+      await page.getByText('Riya Test', { exact: true }).waitFor()
+      await link('Edit profile').click()
+      await page.locator('[name=jobTitle]').fill('Lead engineer')
+      await button('Save profile').click()
+      await page.getByText('Lead engineer', { exact: true }).waitFor()
+      page.once('dialog', (dialog) => dialog.accept())
+      await button('Deactivate').click()
+      await button('Reactivate').waitFor()
+      assert.deepEqual(errors, [])
+    }
+    console.log('HR browser journey passed')
+  } finally {
+    await browser.close()
+  }
+} finally {
+  await f.close()
+}

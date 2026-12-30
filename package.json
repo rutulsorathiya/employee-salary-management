@@ -26,14 +26,18 @@
   },
   "type": "module",
   "scripts": {
-    "db": "node scripts/local-db.ts",
-    "start": "node --env-file-if-exists=.env apps/api/src/server.ts",
+    "start": "npm run build && node scripts/local.ts serve",
     "build": "vite build apps/web",
     "test": "node --env-file-if-exists=.env --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint apps shared tests scripts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "setup": "node --env-file-if-exists=.env apps/api/db/setup.ts",
-    "format": "prettier --write apps shared tests scripts"
+    "format": "prettier --write apps shared tests scripts",
+    "e2e": "node --env-file-if-exists=.env tests/browser.ts",
+    "seed": "node scripts/local.ts seed",
+    "verify": "node scripts/local.ts verify",
+    "benchmark": "node --env-file-if-exists=.env scripts/benchmark.ts",
+    "serve": "node --env-file-if-exists=.env apps/api/src/server.ts"
   }
 }

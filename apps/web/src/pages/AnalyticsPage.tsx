@@ -1,4 +1,4 @@
-﻿import { Alert, LinearProgress } from '@mui/material'
+import { Alert, LinearProgress } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Users, Globe2, Wallet } from 'lucide-react'
@@ -91,19 +91,20 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
       {data && (
         <>
           <div className="cards">
-            {[
-              [Users, 'Employees', data.summary.headcount.toLocaleString()],
-              [Globe2, 'Countries', data.countries.length],
+            {(
               [
-                Wallet,
-                'Currencies',
-                data.summary.headcount ? data.summary.salaryByCurrency.length : 0,
-              ],
-            ].map(([Icon, label, n]) => {
-              const Symbol = Icon as typeof Users
+                [Users, 'Employees', data.summary.headcount.toLocaleString()],
+                [Globe2, 'Countries', data.countries.length],
+                [
+                  Wallet,
+                  'Currencies',
+                  data.summary.headcount ? data.summary.salaryByCurrency.length : 0,
+                ],
+              ] as const
+            ).map(([Icon, label, n]) => {
               return (
                 <article key={String(label)} className="panel">
-                  <Symbol />
+                  <Icon />
                   <div>
                     <small>{String(label)}</small>
                     <strong>{String(n)}</strong>

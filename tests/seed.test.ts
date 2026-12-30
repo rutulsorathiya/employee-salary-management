@@ -1,0 +1,27 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import { fixture } from './fixture.ts'
+import { setup } from '../apps/api/db/migrate.ts'
+
+test(
+  'repeating setup preserves edits and creates no duplicate employees or revisions',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const demo = await fixture()
+    t.after(demo.close)
+    await demo.signIn()
+    const person = (await demo.request('employees?search=EMP-00001')).data.data[0]
+    const path = 'employees/' + person.id
+    assert.equal(
+      (await demo.request(path, 'PATCH', { expectedVersion: 1, jobTitle: 'Team lead' })).status,
+      200,
+    )
+    await setup(demo.db, demo.credentials.password)
+    assert.equal((await demo.request(path)).data.jobTitle, 'Team lead')
+    const counts = await demo.db
+      .query(`SELECT count(*)::int AS total, count(DISTINCT e.id)::int AS employees,
+ count(DISTINCT e.email)::int AS emails FROM employees e JOIN salary_revisions r
+ ON r.employee_id=e.id AND r.kind='INITIAL' AND r.currency=e.currency AND r.new_salary_minor=e.salary_minor`)
+    assert.deepEqual(counts.rows[0], { total: 10000, employees: 10000, emails: 10000 })
+  },
+)
