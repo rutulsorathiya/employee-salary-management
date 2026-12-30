@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
-import { sessionTokens } from '../apps/api/src/jwt.ts'
+import { sessionTokens } from '../apps/api/src/security/jwt.ts'
 
 const secret = () => randomBytes(32).toString('hex')
 

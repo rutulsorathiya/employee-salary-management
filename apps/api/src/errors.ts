@@ -1,29 +1,22 @@
-﻿import { ZodError } from 'zod'
-import type { ErrorRequestHandler } from 'express'
+const messages = {
+  ACCESS_DENIED: 'HR access required.',
+  EMPLOYEE_NOT_FOUND: 'Employee not found.',
+  INVALID_CREDENTIALS: 'Email or password is incorrect.',
+  INVALID_CSRF: 'Refresh before submitting.',
+  INVALID_ORIGIN: 'Request origin rejected.',
+  PROFILE_VERSION_CONFLICT: 'This employee changed. Refresh before saving.',
+  SALARY_UNCHANGED: 'Enter a different salary.',
+  SALARY_VERSION_CONFLICT: 'Another user saved changes. Refresh and review the new salary.',
+  SESSION_REQUIRED: 'Please sign in.',
+}
+
+export type FailureCode = keyof typeof messages
+
 export class Failure extends Error {
-  status: number
-  code: string
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.status = status
+  readonly code: FailureCode
+
+  constructor(code: FailureCode) {
+    super(messages[code])
     this.code = code
   }
-}
-export const errors: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof Failure) {
-    res.status(err.status).json({ code: err.code, message: err.message })
-    return
-  }
-  if (err.code === '23505') {
-    res
-      .status(409)
-      .json({ code: 'DUPLICATE_EMPLOYEE', message: 'Employee code or email already exists.' })
-    return
-  }
-  if (err instanceof ZodError || err.code === '23503' || err.status === 400 || err.status === 413) {
-    res.status(400).json({ code: 'INVALID_INPUT', message: 'Check the submitted fields.' })
-    return
-  }
-  console.error('Unexpected request failure', err.name, err.code)
-  res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Unable to complete the request.' })
 }

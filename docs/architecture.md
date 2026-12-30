@@ -7,21 +7,23 @@ flowchart TD
     HR[HR Manager] -->|HTTP on localhost| WEB[React and TypeScript UI]
     WEB -->|Credentialed CORS| API[Node.js and Express]
     subgraph Backend
-      API --> AUTH[Auth module]
-      API --> EMP[Employee module]
-      API --> SAL[Salary module]
-      API --> ANA[Analytics module]
-      API --> REF[Reference data module]
+      API --> MW[Security and rate limits]
+      MW --> HEALTH[Health]
+      MW --> PUBLIC[Login]
+      PUBLIC --> AUTH[Auth service]
+      MW --> HRGUARD[HR authorization and CSRF]
+      HRGUARD --> AUTH
+      HRGUARD --> ROUTES[Protected routes]
+      ROUTES --> SVC[Employee, salary and analytics services]
+      ROUTES --> REF[Reference data]
       AUTH --> DAL[PostgreSQL repositories]
-      EMP --> DAL
-      SAL --> DAL
-      ANA --> DAL
+      SVC --> DAL
       REF --> DAL
     end
     DAL --> DB[(PostgreSQL)]
 ```
 
-Use a single backend deployment organized by business capability. HTTP handlers map requests and responses. Shared Zod schemas validate payloads in both tiers. Feature repositories use node-postgres, bind query parameters and own transactional writes. The data layer exposes specific operations such as reviseSalary instead of a generic CRUD base class.
+The [Express application](../apps/api/README.md#backend-structure) wires routes, services and repositories together in one process. Route handlers validate HTTP inputs using the shared Zod contracts. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the route to the reference repository.
 
 Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
 
@@ -74,7 +76,7 @@ Express uses [jose](https://github.com/panva/jose) to sign and verify HS256 JWTs
 
 - Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login and logout. Reject missing, null or cross-origin values. Reject all other browser origins.
 - Use express-rate-limit across the API, including health and allowed CORS preflights. The single local Express process keeps counters in memory. Restarting it resets the limits. Multiple instances would need a shared store.
-- Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Issue a fresh JWT with a random token ID on login and revoke the earlier cookie from that browser. Omit credentials, salary information and CSRF values from JWT claims.
+- Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Issue a fresh JWT with a random token ID on login. Revoke the previous browser session and insert its replacement in one transaction. If insertion fails, the previous session remains valid until its original expiry or logout. Omit credentials, salary information and CSRF values from JWT claims.
 - Login returns the JWT in the JSON accessToken field and sets the same value as a cookie. React holds the Bearer token in memory, so scripts running in the page can read it during that session. Keep it out of browser storage and logs. After a reload, the cookie authenticates requests and /auth/me returns only the profile and CSRF token. An explicit Authorization header always takes precedence, even if invalid.
 - Local HTTP uses acme_local with HttpOnly, SameSite=Lax and Path=/. The HTTPS configuration switches to a Secure __Host-acme_session cookie. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
 - Login and health are public. All other routes require HR authorization. Enforce a session-bound synchronizer token via X-CSRF-Token on authenticated mutations. Return it in login and current-user responses. On session loss clear cached employee data and navigate to login.

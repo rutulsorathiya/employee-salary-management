@@ -2,8 +2,8 @@
 
 ## Current test suite
 
-- Unit tests cover shared validation, salary formatting and password verification.
-- HTTP tests run Express on a temporary port. PostgreSQL integration tests create isolated schemas inside acme_test, seed each schema and drop only their own schema on teardown. A missing TEST_DATABASE_URL skips the database suites when calling the test runner directly. Use npm run verify for a complete local check.
+- Unit tests cover shared validation, frontend form conversion, salary formatting, password verification, JWTs and salary service decisions. [Salary service tests](../tests/salary-service.test.ts) simulate missing employees, stale versions, unchanged salaries and a lost update without a running database.
+- HTTP tests run Express on a temporary port. PostgreSQL integration tests create isolated schemas inside acme_test, seed each schema and drop only their own schema on teardown. A missing TEST_DATABASE_URL skips the database suites when calling the test runner directly. Use npm run verify for a complete local check. Session replacement and salary history tests intentionally reject a database write and verify rollback. These two cases produce expected PostgreSQL error codes in the test log.
 - Playwright uses installed Edge or Chrome. It verifies HR sign-in, a filtered search, a raise and history, the resulting analytics delta and logout. The narrow-screen flow creates, edits and deactivates an employee.
 - The remaining matrix describes test targets. Coverage percentage has not been measured. The GitHub Actions workflow is present but has not run for the local changes.
 

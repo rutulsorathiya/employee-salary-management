@@ -28,6 +28,14 @@ test(
     const cookie = login.setCookie.split(';')[0]
     assert.ok(/^acme_local=[\w-]+\.[\w-]+\.[\w-]+$/.test(cookie))
     assert.equal((await request('auth/me', 'GET', undefined, { cookie: cookie + 'x' })).status, 401)
+    assert.deepEqual(Object.keys(login.data).sort(), [
+      'accessToken',
+      'csrfToken',
+      'email',
+      'id',
+      'name',
+      'role',
+    ])
     const { accessToken } = login.data
     assert.ok(typeof accessToken === 'string' && accessToken.split('.').length === 3)
     const bearer = { authorization: 'Bearer ' + accessToken, cookie: '' }
@@ -54,5 +62,26 @@ test(
     await api.signIn()
     await db.query("UPDATE sessions SET expires_at=now()-interval '1 second'")
     assert.equal((await request('auth/me')).status, 401)
+  },
+)
+
+test(
+  'login rotates the browser session only after the new session is saved',
+  {
+    skip: !process.env.TEST_DATABASE_URL,
+  },
+  async (t) => {
+    const f = await fixture()
+    t.after(f.close)
+    const first = await f.signIn()
+    assert.equal(first.status, 200)
+    const original = { authorization: 'Bearer ' + first.data.accessToken, cookie: '' }
+    await f.db.query('ALTER TABLE sessions ADD CONSTRAINT simulate_failure CHECK (false) NOT VALID')
+    assert.equal((await f.signIn()).status, 500)
+    assert.equal((await f.request('auth/me', 'GET', undefined, original)).status, 200)
+    await f.db.query('ALTER TABLE sessions DROP CONSTRAINT simulate_failure')
+    assert.equal((await f.signIn()).status, 200)
+    assert.equal((await f.request('auth/me', 'GET', undefined, original)).status, 401)
+    assert.equal((await f.request('auth/me')).status, 200)
   },
 )

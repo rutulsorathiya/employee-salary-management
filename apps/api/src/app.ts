@@ -1,12 +1,22 @@
-import { reports } from './analytics.ts'
-import { employeeRoutes } from './employees.ts'
-import { auth } from './auth.ts'
-import { errors, Failure } from './errors.ts'
 import express from 'express'
-import helmet from 'helmet'
-import cors from 'cors'
-import { rateLimit } from 'express-rate-limit'
+import cookieParser from 'cookie-parser'
 import type { Db } from './database.ts'
+import { errorHandler } from './middleware/errorHandler.ts'
+import { requireHR } from './middleware/requireHR.ts'
+import { apiSecurity } from './middleware/security.ts'
+import { analyticsRepository } from './repositories/analyticsRepository.ts'
+import { employeeRepository } from './repositories/employeeRepository.ts'
+import { referenceRepository } from './repositories/referenceRepository.ts'
+import { salaryRepository } from './repositories/salaryRepository.ts'
+import { sessionRepository } from './repositories/sessionRepository.ts'
+import { analyticsRoutes } from './routes/analyticsRoutes.ts'
+import { authRoutes } from './routes/authRoutes.ts'
+import { employeeRoutes } from './routes/employeeRoutes.ts'
+import { referenceRoutes } from './routes/referenceRoutes.ts'
+import { analyticsService } from './services/analyticsService.ts'
+import { authService } from './services/authService.ts'
+import { employeeService } from './services/employeeService.ts'
+import { salaryService } from './services/salaryService.ts'
 
 export function createApp(
   db: Db,
@@ -16,53 +26,26 @@ export function createApp(
 ) {
   const app = express()
   app.disable('x-powered-by')
-  app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: { upgradeInsecureRequests: origin.startsWith('https:') ? [] : null },
-      },
-      strictTransportSecurity: origin.startsWith('https:'),
-    }),
-  )
-  const allowed = new URL(origin)
-  if (!['http:', 'https:'].includes(allowed.protocol) || allowed.origin !== origin) {
-    throw Error('APP_ORIGIN must be the exact React origin without a trailing slash.')
-  }
-  app.use(
-    '/api',
-    cors({
-      origin(requestOrigin, done) {
-        if (requestOrigin !== undefined && requestOrigin !== origin) {
-          return done(new Failure(403, 'INVALID_ORIGIN', 'Request origin rejected.'))
-        }
-        done(null, origin)
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PATCH'],
-      allowedHeaders: ['Authorization', 'Content-Type', 'X-CSRF-Token'],
-      exposedHeaders: ['Retry-After', 'RateLimit', 'RateLimit-Policy'],
-      preflightContinue: true,
-      maxAge: 600,
-    }),
-  )
-  app.use(
-    '/api',
-    rateLimit({
-      windowMs: 60_000,
-      limit: requestsPerMinute,
-      standardHeaders: 'draft-8',
-      legacyHeaders: false,
-      message: { code: 'RATE_LIMITED', message: 'Too many requests. Please try again shortly.' },
-    }),
-  )
-  app.options('/api/{*path}', (_req, res) => res.sendStatus(204))
+  const auth = authService(sessionRepository(db), jwtSecret)
+  const sessions = authRoutes(auth, origin.startsWith('https:'))
+  const employees = employeeService(employeeRepository(db))
+  const salaries = salaryService(salaryRepository(db))
+  const analytics = analyticsService(analyticsRepository(db))
+
+  app.use('/api', apiSecurity(origin, requestsPerMinute))
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
-  app.use('/api', express.json({ limit: '12kb' }), auth(db, origin, jwtSecret))
-  app.use('/api', employeeRoutes(db))
-  app.use('/api/analytics', reports(db))
-  app.use('/api', errors)
+  app.use('/api', express.json({ limit: '12kb' }), cookieParser())
+  app.use('/api/auth', sessions.publicRoutes)
+
+  // Every endpoint registered below this point requires an active HR session.
+  app.use('/api', requireHR(auth, sessions.cookieName))
+  app.use('/api/auth', sessions.protectedRoutes)
+  app.use('/api/employees', employeeRoutes(employees, salaries))
+  app.use('/api/analytics', analyticsRoutes(analytics))
+  app.use('/api', referenceRoutes(referenceRepository(db)))
   app.use('/api', (_req, res) =>
     res.status(404).json({ code: 'NOT_FOUND', message: 'Unknown route' }),
   )
+  app.use('/api', errorHandler)
   return app
 }

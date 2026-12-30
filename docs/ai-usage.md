@@ -58,3 +58,7 @@ The user requested a JWT in the login response, a redirect into the HR modules, 
 ## React project structure
 
 The user asked to follow the sibling react-mini-store project. Codex reviewed its source organization and applied the relevant patterns to the TypeScript salary client. Routing, the HR layout, session context, query hooks, typed API services, validators, styles and formatting now have separate modules. Shared Zod contracts remain the common validation rules for Express and React. Codex added form payload tests before extracting the parsers, covered salary percentage rounding and checked currency filters and range reset in the running Vite app. The reference project was read only.
+
+## Express architecture
+
+The user requested a backend architecture improvement. Codex separated Express routes, middleware, business services, security helpers and PostgreSQL repositories. The HR check now sits above every protected router in app.ts. Codex wrote isolated salary service tests and a PostgreSQL regression test that reproduced a 401 on the previous session after a failed replacement. The session repository now deletes the prior session and saves its replacement in one transaction. All 27 tests and the browser workflow passed locally. A separate smoke test checked the running API with the seeded HR account.

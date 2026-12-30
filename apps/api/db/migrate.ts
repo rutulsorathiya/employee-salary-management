@@ -1,6 +1,6 @@
 ﻿import { readFile } from 'node:fs/promises'
 import { transaction, type Db } from '../src/database.ts'
-import { hashPassword } from '../src/password.ts'
+import { hashPassword } from '../src/security/password.ts'
 const sql = (name: string) => readFile(new URL(name, import.meta.url), 'utf8')
 export async function setup(db: Db, password: string) {
   if (password.length < 12) throw Error('Set a demo password of at least 12 characters')
