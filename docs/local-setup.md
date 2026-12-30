@@ -1,0 +1,77 @@
+# Local database and seed guide
+
+## Default setup from a clean checkout
+
+Use a regular user account, Node.js 26.15.1 LTS and npm. Git is only needed to clone the repository. Keep the project in a writable local directory. Avoid cloud-synced directories for PostgreSQL storage. Use a fresh terminal without existing DATABASE_URL or TEST_DATABASE_URL overrides. Windows x64 is the verified environment.
+
+```sh
+npm ci
+npm run seed
+npm start
+```
+
+The local delivery is a source ZIP. Extract the ZIP into a new folder and start with `npm ci` in the directory containing package.json and package-lock.json. Do not copy .env.example for this path. npm installs workspace dependencies and the PostgreSQL package for the current platform. Normal npm install scripts and optional dependencies must be enabled.
+
+Open http://localhost:3100 and use **hr@example.com**. Open the generated `.env` in your editor and use only the value of DEMO_PASSWORD as the password. No actual employee data or reusable credentials are shipped.
+
+## What the seed command does
+
+1. [Local bootstrap](../scripts/local-db.ts) generates a random PostgreSQL password and HR password in .env on first use. It initializes a UTF-8 PostgreSQL 18 cluster under .data/cluster and listens on 127.0.0.1 port 55439.
+2. The bootstrap creates **acme** for the demo and **acme_test** for independent test schemas. Tests require a database name ending in _test.
+3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
+4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
+5. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
+6. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the app. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
+
+## Verify your installation
+
+The dashboard initially shows 10,000 active employees across six departments and these four country groups.
+
+| Country | Currency | Employees |
+| --- | --- | ---: |
+| India | INR | 5,000 |
+| United States | USD | 2,500 |
+| United Kingdom | GBP | 1,500 |
+| Germany | EUR | 1,000 |
+
+Search for EMP-00001 and open the record. Its first history entry should read **Initial salary**. Change the salary with a reason, restart the app and verify both entries remain. To check the database directly, connect a SQL client to DATABASE_URL from .env while the app is running.
+
+```sql
+SELECT count(*) AS employees, count(DISTINCT employee_code) AS codes,
+       count(DISTINCT email) AS emails FROM employees;
+SELECT count(*) AS initial_entries FROM salary_revisions WHERE kind = 'INITIAL';
+SELECT currency, count(*) FROM employees GROUP BY currency ORDER BY currency;
+```
+
+Run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.
+
+## Troubleshooting
+
+- **PowerShell prevents npm scripts** — use npm.cmd, for example `npm.cmd run seed`.
+- **Port 3100 is busy** — after seeding, update both PORT and APP_ORIGIN in .env to the same free port. Restart and use exactly that address.
+- **Port 55439 is busy** — before first setup set `$env:ACME_DB_PORT='55440'` in PowerShell or `export ACME_DB_PORT=55440` in a POSIX shell. Keep the same port setting for later commands.
+- **Cannot connect after restarting** — use `npm start`, not the standalone server command, and confirm you are in the repository root. On Windows inspect .data/postgres.log. Never delete PostgreSQL lock files while a server might still be running.
+- **Missing password or mismatched .env** — keep .env and .data together. Restore the original .env from a private backup. To obtain a new independent demo, stop the old app and make a fresh checkout in a new directory. The new checkout creates its own credentials. Do not copy .data, .env or node_modules between computers.
+- **Missing native binary** — check platform support and npm settings, then run npm ci again with the app stopped. When the bundled binaries are unavailable use the existing PostgreSQL path below.
+
+## Optional local PostgreSQL or Docker Compose
+
+Skip this section for the default setup. Use a separate checkout. Create a dedicated empty UTF-8 database called acme and a separate acme_test database with permission to create schemas. Avoid shared or production databases. Copy .env.example to .env, fill in the PostgreSQL and demo passwords and set DATABASE_URL and TEST_DATABASE_URL. Use URL-encoded credentials and a demo password of at least 12 characters.
+
+For the included Compose configuration, put a long random alphanumeric POSTGRES_PASSWORD in .env and use the same password in the URLs. Docker creates acme. Create acme_test once after the first startup.
+
+```sh
+docker compose up -d --wait
+docker compose exec postgres createdb -U postgres acme_test
+```
+
+With a separately managed PostgreSQL server run these commands, which bypass the bundled cluster.
+
+```sh
+npm ci
+npm run setup
+npm run build
+npm run serve
+```
+
+Stop the application with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.

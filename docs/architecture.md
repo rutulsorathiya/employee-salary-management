@@ -4,7 +4,7 @@
 
 ```mermaid
 flowchart TD
-    HR[HR Manager] -->|HTTPS| WEB[React and TypeScript UI]
+    HR[HR Manager] -->|HTTP on localhost| WEB[React and TypeScript UI]
     WEB -->|REST API| API[Node.js and Express]
     subgraph Backend
       API --> AUTH[Auth module]
@@ -12,7 +12,7 @@ flowchart TD
       API --> SAL[Salary module]
       API --> ANA[Analytics module]
       API --> REF[Reference data module]
-      AUTH --> DAL[Prisma data access]
+      AUTH --> DAL[PostgreSQL repositories]
       EMP --> DAL
       SAL --> DAL
       ANA --> DAL
@@ -21,7 +21,7 @@ flowchart TD
     DAL --> DB[(PostgreSQL)]
 ```
 
-Use a single backend deployment organized by business capability. HTTP handlers map requests and responses. Services enforce business rules and coordinate operations. Prisma handles data access. Introduce focused repository abstractions only when they improve testing or isolate complex queries. Avoid excessive generic CRUD abstractions.
+Use a single backend deployment organized by business capability. HTTP handlers map requests and responses. Shared Zod schemas validate payloads in both tiers. Feature repositories use node-postgres, bind query parameters and own transactional writes. The data layer exposes specific operations such as reviseSalary instead of a generic CRUD base class.
 
 Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
 
@@ -54,7 +54,7 @@ Conditional update and history insertion must be in the same transaction; checki
 
 ## Module ownership
 
-The browser and API share one HTTPS origin. Express on Node.js serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
+The browser and API share one loopback origin. Express on Node.js serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. The seed command applies SQL files in a transaction and records applied migrations.
 
 | Owner | Writes | Reads and responsibilities |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ The browser and API share one HTTPS origin. Express on Node.js serves the Vite b
 | Reference data | Seed only | Countries and departments |
 | Analytics | None | Reuse employee filters and calculate per-currency statistics in SQL |
 
-The employee creation service opens one transaction and passes its Prisma transaction client to the salary service for the initial entry. Neither module commits independently. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
+The employee repository uses the same PostgreSQL client and transaction for profile creation and initial history. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
 
 React uses Material UI with Emotion for forms, tables, pagination and confirmation dialogs. React keeps filters in view state and includes every filter and page in the TanStack Query key. Invalidate affected lists, employee detail, history and reports after a successful write. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
 
@@ -74,9 +74,9 @@ Use opaque server-side sessions so logout takes effect on the next request witho
 
 - Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login and logout. Reject missing, null or cross-origin values. Disable cross-origin access.
 - Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Generate a new random 32-byte session identifier at login, invalidate any previous session supplied by that browser and store only its digest.
-- Set __Host-acme_session with Secure, HttpOnly, SameSite=Lax, Path=/ and no Domain. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
+- Local HTTP uses acme_local with HttpOnly, SameSite=Lax and Path=/. The HTTPS configuration switches to a Secure __Host-acme_session cookie. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
 - Login and health are public. All other routes require HR authorization. Enforce a session-bound synchronizer token via X-CSRF-Token on authenticated mutations. Return it in login and current-user responses. On session loss clear cached employee data and navigate to login.
-- Send Cache-Control: no-store on sensitive responses. Log request ID, route template, status and elapsed time. Exclude query strings, bodies, cookies, tokens and database errors. Use a restricted runtime database role and separate migration credentials.
+- Send Cache-Control: no-store on sensitive responses. The API logs only unexpected error names and codes. Exclude query strings, bodies, cookies, tokens and database errors. Local mode uses a demo database owner. Before any deployment, separate migration and restricted runtime credentials.
 
 Security references include the OWASP [session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) and [CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html) guides.
 

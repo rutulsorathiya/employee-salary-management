@@ -1,10 +1,10 @@
 # API conventions
 
-[OpenAPI 3.0.3](openapi.yaml) defines request and response shapes under `/api`. This document defines rules that span fields or requests. The contract is a design artifact. No endpoint is deployed.
+[OpenAPI 3.0.3](openapi.yaml) defines request and response shapes under `/api`. This document defines rules that span fields or requests. These routes run on the local Express server. See the README for startup instructions.
 
 ## Requests and access
 
-All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and resolve them to database IDs. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
+All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
 
 Login and health are public. Login creates the [HR session](architecture.md#session-and-security-boundary). Send the session cookie on protected requests. Every POST and PATCH requires an exact allowed Origin. For authenticated writes include the current session's CSRF token in `X-CSRF-Token`. The server derives the actor from the session.
 

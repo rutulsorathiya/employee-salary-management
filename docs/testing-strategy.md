@@ -1,5 +1,12 @@
 # Testing strategy
 
+## Current test suite
+
+- Unit tests cover shared validation, salary formatting and password verification.
+- HTTP tests run Express on a temporary port. PostgreSQL integration tests create isolated schemas inside acme_test, seed each schema and drop only their own schema on teardown. A missing TEST_DATABASE_URL skips the database suites when calling the test runner directly. Use npm run verify for a complete local check.
+- Playwright uses installed Edge or Chrome. It verifies HR sign-in, a filtered search, a raise and history, the resulting analytics delta and logout. The narrow-screen flow creates, edits and deactivates an employee.
+- The remaining matrix describes test targets. Coverage percentage has not been measured. The GitHub Actions workflow is present but has not run for the local changes.
+
 ## Strategy
 
 Follow Red → Green → Refactor in small feature increments. Write a failing test for a meaningful behavior, implement the smallest correct solution, then refactor while keeping tests passing. Do not add tests solely after generating the entire application.
@@ -50,7 +57,7 @@ For each completed feature: tests pass, lint/type checks pass, build succeeds as
 
 ## Acceptance fixtures
 
-These checks are planned. They have not run against an application.
+These are acceptance targets. See tests/ for automated coverage and docs/ai-usage.md for the recorded runs.
 
 | Scenario | Expected result |
 | --- | --- |

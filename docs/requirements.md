@@ -11,7 +11,7 @@ Enable an ACME HR manager to manage employee salary information and answer compe
 - Find employees through search, filters, sorting and server-side pagination.
 - View and revise gross annual base salary in the employee's currency, with a reason and an auditable revision history.
 - Present headcount, total annual base salary, average, median, minimum, maximum and salary distribution, with country, currency and department filters.
-- Provide deterministic synthetic seed data for exactly 10,000 employees, deployed software, core automated tests and a video demo.
+- Provide deterministic synthetic seed data for exactly 10,000 employees, a locally runnable app, core automated tests and a video demo.
 
 ## Product assumptions
 
@@ -27,7 +27,7 @@ Enable an ACME HR manager to manage employee salary information and answer compe
 - Reject negative or malformed salaries, duplicate employee identifiers and stale edits. Zero is valid. Save the initial salary and each change together with its history entry.
 - For an empty selection, count and total are zero. Average, median and extremes display as unavailable.
 - Employee listing stays paginated with 10,000 seeded employees; core business rules are covered by meaningful tests.
-- The solution can be reproduced from its repository, is accessible via a deployed demo, and uses only synthetic employee data.
+- A reviewer can install the local demo from source and reproduce the synthetic dataset. The candidate requested local delivery in place of the assessment's hosted demo.
 
 ## Deliberate exclusions
 

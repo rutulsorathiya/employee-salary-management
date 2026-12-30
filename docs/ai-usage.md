@@ -38,3 +38,5 @@ Phase 7. Added salary revision form, immutable history and atomic writes. Verifi
 Phase 8. Codex added SQL reporting, dashboards and acceptance tests for mixed currencies, exact medians and band boundaries. All ten tests passed with the local integration database.
 
 Phases 9 and 10. The user requested local delivery only. Codex implemented local setup, tested a clean npm ci and repeat seed, and switched to pg_ctl on Windows after observing an orphaned PostgreSQL process. The isolated copy passed verification and confirmed clean shutdown. Final project verification passed strict TypeScript, lint, 13 tests with none skipped, the Vite build and desktop and mobile Edge workflows. The benchmark used isolated synthetic data.
+
+Recorded the HR journey with disposable credentials, documented the local workflow and confirmed 10,000 distinct employees with matching initial history in the running UTF-8 database. No external deployment or remote CI run was performed.
