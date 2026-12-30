@@ -32,3 +32,5 @@ Phase 4. Verified the transactional 10,000-row seed and a second setup run. Fixe
 Phase 5. Auth tests first returned 404 instead of 401. Implemented session repositories and shared login validation. Seven tests passed including expiry, origin, CSRF and logout checks against a separate PostgreSQL schema.
 
 Phase 6. Added employee repositories, URL filters, debounced search and profile forms. Eight tests passed, including duplicate rejection, Unicode names, paginated seed counts and history retention.
+
+Phase 7. Added salary revision form, immutable history and atomic writes. Verified one successful concurrent edit, one conflict and rollback of a failed history insert. Nine tests passed.

@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+import { SalaryHistory } from '../components/SalaryHistory'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Alert, Button, LinearProgress, TextField } from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
@@ -183,6 +184,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
           </div>
         ))}
       </div>
+      <SalaryHistory key={employee.id} employee={employee} refresh={refreshEmployees} />
     </>
   )
 }

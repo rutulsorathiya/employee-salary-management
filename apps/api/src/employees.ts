@@ -1,4 +1,6 @@
-﻿import { Router } from 'express'
+import { reviseSalary } from './repositories/salaries.ts'
+import { revision } from '../../../shared/contracts.ts'
+import { Router } from 'express'
 import { z } from 'zod'
 import type { Db } from './database.ts'
 import { employees } from './repositories/employees.ts'
@@ -22,6 +24,16 @@ export function employeeRoutes(db: Db) {
   )
   router.get('/employees/:id/salary-history', async (req, res) =>
     res.json(await repo.history(z.uuid().parse(req.params.id), pagination.parse(req.query))),
+  )
+  router.patch('/employees/:id/salary', async (req, res) =>
+    res.json(
+      await reviseSalary(
+        db,
+        z.uuid().parse(req.params.id),
+        revision.parse(req.body),
+        res.locals.session.id,
+      ),
+    ),
   )
   return router
 }
