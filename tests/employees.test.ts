@@ -1,0 +1,57 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import { fixture } from './fixture.ts'
+test(
+  'page, create, edit and deactivate without losing history',
+  { skip: !process.env.TEST_DATABASE_URL },
+  async (t) => {
+    const f = await fixture()
+    t.after(f.close)
+    await f.signIn()
+    const { request } = f
+    const list = await request('employees')
+    assert.equal(list.status, 200)
+    assert.equal(list.data.pagination.total, 10000)
+    assert.equal(list.data.data.length, 25)
+    assert.equal((await request('employees?sortBy=salaryMinor')).status, 400)
+    const departmentId = (await request('departments')).data[0].id
+    const input = {
+      name: 'Éva 林',
+      email: 'EVA@example.com',
+      employeeCode: 'HR-20001',
+      jobTitle: 'Director',
+      departmentId,
+      country: 'DE',
+      currency: 'EUR',
+      salaryMinor: '0',
+    }
+    const created = await request('employees', 'POST', input)
+    assert.equal(created.status, 201)
+    assert.equal(
+      (
+        await request('employees', 'POST', {
+          ...input,
+          email: 'eva@example.com',
+          employeeCode: 'X',
+        })
+      ).status,
+      409,
+    )
+    const path = 'employees/' + created.data.id
+    assert.equal((await request('employees?search=hr-20001')).data.data[0].name, input.name)
+    assert.equal(
+      (await request(path, 'PATCH', { expectedVersion: 1, salaryMinor: '1' })).status,
+      400,
+    )
+    assert.equal(
+      (await request(path, 'PATCH', { expectedVersion: 1, status: 'INACTIVE' })).data.version,
+      2,
+    )
+    assert.equal(
+      (await request(path, 'PATCH', { expectedVersion: 1, status: 'ACTIVE' })).status,
+      409,
+    )
+    assert.equal((await request('employees?search=hr-20001')).data.pagination.total, 0)
+    assert.equal((await request(path + '/salary-history')).data.data[0].kind, 'INITIAL')
+  },
+)

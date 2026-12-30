@@ -30,3 +30,5 @@ Phase 3. The user requested shared validators, repository-based DB access and se
 Phase 4. Verified the transactional 10,000-row seed and a second setup run. Fixed Windows encoding by creating separate UTF-8 databases. Raw PostgreSQL repositories replace the proposed Prisma layer to keep parameterized queries and transaction boundaries explicit.
 
 Phase 5. Auth tests first returned 404 instead of 401. Implemented session repositories and shared login validation. Seven tests passed including expiry, origin, CSRF and logout checks against a separate PostgreSQL schema.
+
+Phase 6. Added employee repositories, URL filters, debounced search and profile forms. Eight tests passed, including duplicate rejection, Unicode names, paginated seed counts and history retention.
