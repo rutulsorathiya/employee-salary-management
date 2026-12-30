@@ -24,3 +24,5 @@ See the [testing strategy](testing-strategy.md) for coverage and the [local setu
 The project owner flagged the lack of space between the salary revision button and the history table. AI assistance updated the panel and loading layout and checked spacing and dialog behavior at four viewport widths.
 
 The project owner requested sample results for the Inactive filter. AI assistance added a one-time update for untouched demo profiles and tests for filtering, analytics and reactivation across setup runs.
+
+The project owner requested two salary revisions for Aarav A. Adams and a timeline for all employees. AI assistance added the seed example, retained prior edits on existing profiles and checked the timeline at desktop and mobile widths. Tests verify the salary chain, latest balance and repeatable setup.

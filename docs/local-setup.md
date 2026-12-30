@@ -26,8 +26,9 @@ Keep the existing database credentials and JWT secret. The local bootstrap expec
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
 5. [002-employee-id.sql](../apps/api/db/002-employee-id.sql) promotes the existing employee codes to primary keys and starts automatic numbering above the seeded and previously assigned numbers. Existing codes and salary history stay intact.
 6. [003-inactive-employees.sql](../apps/api/db/003-inactive-employees.sql) marks every 100th demo profile inactive once. It skips previously edited employees. Later setup runs preserve reactivations.
-7. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
-8. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
+7. [004-salary-history.sql](../apps/api/db/004-salary-history.sql) adds two revisions for Aarav A. Adams (`EMP-00382`) if his demo profile is untouched. A fresh installation shows an initial INR 11,20,928, a merit increase to INR 12,00,000 and a promotion to INR 13,20,000. This gives 10,000 initial entries and two revisions.
+8. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
+9. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
 
 ## Verify your installation
 

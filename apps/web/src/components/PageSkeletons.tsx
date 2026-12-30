@@ -120,6 +120,22 @@ function HeadingSkeleton() {
   )
 }
 
+export function SalaryTimelineSkeleton() {
+  return (
+    <ol className="salary-timeline" aria-label="Salary history" aria-busy="true">
+      {[1, 2, 3].map((key) => (
+        <li key={key} aria-hidden="true">
+          <div>
+            <Skeleton width={156} height={24} />
+            <Skeleton width="90%" height={20} />
+          </div>
+          <Skeleton width={180} height={32} sx={{ maxWidth: '100%' }} />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function EmployeeSkeleton() {
   return (
     <>
@@ -138,7 +154,7 @@ export function EmployeeSkeleton() {
           <Skeleton width={154} height={36} />
           <Skeleton variant="rounded" width={120} height={36} />
         </header>
-        <TableSkeleton columns={6} rows={3} />
+        <SalaryTimelineSkeleton />
       </section>
     </>
   )

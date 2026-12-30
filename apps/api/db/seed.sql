@@ -5,16 +5,17 @@ WITH source AS (
  1+(n*37+n/7)%6 AS team
  FROM generate_series(1,10000) n
 ), employees_seed AS (
- INSERT INTO employees(employee_code,name,email,job_title,country,department_id,currency,salary_minor)
+ INSERT INTO employees(employee_code,name,email,job_title,country,department_id,currency,salary_minor,created_at,updated_at)
  SELECT 'EMP-'||lpad(n::text,5,'0'),first_name||' '||chr(65+(n/437)%26)||'. '||last_name,
  'employee'||n||'@example.com',
  (CASE WHEN n%3=0 THEN 'Senior ' ELSE '' END)||
  (ARRAY['Software Engineer','Accountant','HR Partner','Operations Analyst','Product Manager','Account Executive'])[team],
  location,d.id,CASE location WHEN 'IN' THEN 'INR' WHEN 'US' THEN 'USD' WHEN 'GB' THEN 'GBP' ELSE 'EUR' END,
- (35000+((n*7919)%115000)) * CASE WHEN location='IN' THEN 1600 ELSE 100 END
+ (35000+((n*7919)%115000)) * CASE WHEN location='IN' THEN 1600 ELSE 100 END,
+ CASE WHEN n=382 THEN now() - interval '18 months' ELSE now() END, now()
  FROM source JOIN departments d ON d.name=(ARRAY['Engineering','Finance','People','Operations','Product','Sales'])[team]
  RETURNING *
 )
 
-INSERT INTO salary_revisions(employee_id, employee_version, reason, new_salary_minor, currency, kind)
-SELECT id,1,'Initial salary',salary_minor,currency,'INITIAL' FROM employees_seed;
+INSERT INTO salary_revisions(employee_id, employee_version, reason, new_salary_minor, currency, kind, created_at)
+SELECT id,1,'Initial salary',salary_minor,currency,'INITIAL',created_at FROM employees_seed;

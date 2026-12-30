@@ -1,0 +1,120 @@
+.salary-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.salary-timeline li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 16px 0 16px 30px;
+  overflow-wrap: anywhere;
+}
+
+.salary-timeline li:first-child {
+  padding-top: 4px;
+}
+
+.salary-timeline li:last-child {
+  padding-bottom: 4px;
+}
+
+.salary-timeline li::before,
+.salary-timeline li::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #83aa9f;
+}
+
+.salary-timeline li:first-child::before {
+  top: 10px;
+  background: #08745e;
+  border-color: #08745e;
+  box-shadow: 0 0 0 4px #e1f3ed;
+}
+
+.salary-timeline li::after {
+  top: 34px;
+  left: 7px;
+  width: 2px;
+  bottom: -22px;
+  height: auto;
+  background: #cfe2dd;
+  border: none;
+  border-radius: 0;
+}
+
+.salary-timeline li:first-child::after {
+  top: 22px;
+}
+
+.salary-timeline li:last-child::after {
+  display: none;
+}
+
+.salary-timeline h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 24px;
+}
+
+.salary-timeline p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.salary-amounts,
+.previous-pay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.salary-amounts {
+  flex-wrap: wrap;
+}
+
+.previous-pay {
+  color: #566979;
+  font-size: 0.875rem;
+}
+
+.salary-amounts .increase,
+.salary-amounts .decrease {
+  border-radius: 16px;
+  padding: 3px 9px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.salary-amounts .increase {
+  color: #08634f;
+  background: #e1f3ed;
+}
+
+.salary-amounts .decrease {
+  color: #a32926;
+  background: #fceae8;
+}
+
+@media (max-width: 760px) {
+  .salary-timeline li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .previous-pay {
+    flex-basis: 100%;
+  }
+}

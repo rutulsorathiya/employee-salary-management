@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import { Button, Dialog, Alert, TextField } from '@mui/material'
 
-import { TableSkeletonRows } from './PageSkeletons'
+import { SalaryTimeline } from './SalaryTimeline'
+import { SalaryTimelineSkeleton } from './PageSkeletons'
 import type { Employee } from '../../../../shared/contracts'
 import { useFormErrors } from '../hooks/useFormErrors'
-import { useAuth } from '../context/AuthContext'
 import { useSalaryHistory } from '../hooks/useEmployees'
 import { parseRevision } from '../schemas/employeeForms'
 import { ApiError } from '../services/api/apiError'
 import { reviseSalary } from '../services/api/employeeService'
 import { refreshEmployees } from '../services/queryClient'
-import { money, salaryChange } from '../utils/money'
+import { money } from '../utils/money'
 
 export function SalaryHistory({ employee }: { employee: Employee }) {
   const [page, setPage] = useState(1)
@@ -20,7 +20,6 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
   const [stale, setStale] = useState(false)
 
   const history = useSalaryHistory(employee.id, page)
-  const { user: actor } = useAuth()
 
   return (
     <section className="panel salary-history">
@@ -40,41 +39,8 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
 
       {history.error && <Alert severity="error">{history.error.message}</Alert>}
 
-      <div className="scroll">
-        <table aria-label="Salary history" aria-busy={history.isLoading}>
-          <thead>
-            <tr>
-              {['Date (UTC)', 'Changed by', 'Reason', 'Previous', 'New salary', 'Change'].map(
-                (h) => (
-                  <th key={h}>{h}</th>
-                ),
-              )}
-            </tr>
-          </thead>
-
-          <tbody>
-            {history.isLoading && <TableSkeletonRows columns={6} rows={3} />}
-            {history.data?.data.map((row) => (
-              <tr key={row.id}>
-                <td>{row.createdAt.slice(0, 16).replace('T', ' ')}</td>
-                <td>
-                  {!row.changedBy
-                    ? 'System'
-                    : actor?.id === row.changedBy
-                      ? actor?.name
-                      : row.changedBy}
-                </td>
-                <td>{row.reason}</td>
-                <td>{money(row.previousSalaryMinor, row.currency)}</td>
-                <td>
-                  <b>{money(row.newSalaryMinor, row.currency)}</b>
-                </td>
-                <td>{salaryChange(row)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {history.isLoading && <SalaryTimelineSkeleton />}
+      {history.data && <SalaryTimeline entries={history.data.data} />}
 
       {history.data && history.data.pagination.totalPages > 1 && (
         <div className="actions">

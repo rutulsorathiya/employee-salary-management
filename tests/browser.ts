@@ -186,15 +186,20 @@ try {
         assert.equal(await firstEmployee.innerText(), firstName)
       }
       await pause()
-      await label('Search employees').fill('EMP-00001')
+      await label('Search employees').fill('EMP-00382')
       await page.getByText('1 employee', { exact: true }).waitFor()
       await pause()
       await checkLoading(
         '/salary-history',
         () => page.locator('tbody a').first().click(),
-        'table[aria-busy="true"]',
+        '[aria-label="Salary history"][aria-busy="true"]',
       )
       await page.getByText('Initial salary').waitFor()
+      const timeline = page.getByRole('list', { name: 'Salary history' })
+      const entries = timeline.getByRole('listitem')
+      assert.equal(await entries.count(), 3)
+      assert.match(await entries.first().innerText(), /Promotion to team lead/i)
+      assert.match(await entries.first().innerText(), /[+]10\.00%/)
       const original = await page.locator('.summary b').last().innerText()
       const n = BigInt(original.replace(/\D/g, '')) + 15000n
       await pause()
@@ -217,7 +222,7 @@ try {
         await route.continue({ headers: { ...request.headers(), authorization: 'Bearer expired' } })
       })
       await button('Save revision').click()
-      await page.getByText('Annual performance review').waitFor()
+      await entries.first().getByText('Annual performance review', { exact: true }).waitFor()
       assert.equal(revisionRequests.length, 2)
       assert.equal(revisionRequests[0], revisionRequests[1])
       assert.equal(refreshes, 2)
@@ -227,14 +232,9 @@ try {
         await page.locator('.summary b').last().innerText(),
         money(String(n * 100n), 'INR'),
       )
-      assert.equal(
-        await page.locator('tbody tr').first().locator('td').nth(3).innerText(),
-        original,
-      )
-      assert.equal(
-        await page.locator('tbody tr').first().locator('td').nth(1).innerText(),
-        'HR Manager',
-      )
+      assert.equal(await entries.count(), 4)
+      assert.ok((await entries.first().innerText()).includes(original))
+      assert.ok((await entries.first().innerText()).includes('HR Manager'))
       await pause()
       await link('Analytics').click()
       await choose('Currency', 'INR')

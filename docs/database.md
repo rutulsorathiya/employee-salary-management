@@ -92,7 +92,7 @@ Measure index performance on representative data. Inspect real queries with Post
 - Fixed pseudorandom seed; stable employee codes, unique emails and reproducible data distributions.
 - Seed distribution by country: India 5,000; United States 2,500; United Kingdom 1,500; Germany 1,000.
 - Include Engineering, Product, Finance, HR and Operations, with several job titles and plausible local-currency salary ranges.
-- Create reference data, demo HR user and initial history. Mark every 100th seeded profile inactive to provide 9,900 active and 100 inactive employees.
+- Create reference data, demo HR user and initial history. The sample timeline for EMP-00382 includes two revisions and the current salary matches the latest entry. Mark every 100th seeded profile inactive to provide 9,900 active and 100 inactive employees.
 - Batch inserts in a safe, repeatable seed process. Never silently wipe an existing production database; document explicit development reset behavior.
 - Verify row counts, uniqueness, referential integrity and reproducibility. Keep unit test fixtures small and separate from the 10,000-record dataset.
 

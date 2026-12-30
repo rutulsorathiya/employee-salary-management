@@ -33,8 +33,8 @@ See [local setup](docs/local-setup.md) for CORS, port changes, database initiali
 ## Try the HR workflow
 
 1. On Dashboard, check the active headcount and the separate INR, USD, GBP and EUR totals. Select INR to see salary bands.
-2. Open Employees. Search for `EMP-00001`, then select the employee name. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
-3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The history shows the previous and new amounts, actor and time in UTC.
+2. Open Employees. Search for `EMP-00382` and open **Aarav A. Adams**. His timeline shows the initial salary and two sample revisions, newest first. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
+3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The timeline shows the reason, previous and new amounts, author and time in UTC. Percentage changes appear when the previous salary was above zero.
 4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.
 5. Create a test employee. Their employee ID appears automatically after saving. Edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
 
