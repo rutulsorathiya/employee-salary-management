@@ -1,19 +1,24 @@
 import { Router } from 'express';
 
 import { loginLimits } from '../../middleware/rate-limit.middleware.ts';
-import { authController } from './auth.controller.ts';
+import { validate } from '../../middleware/validation.middleware.ts';
+import { AuthController } from './auth.controller.ts';
 import type { AuthService } from './auth.service.ts';
+import { authValidator } from './auth.validator.ts';
 
-export function authRoutes(auth: AuthService, secure: boolean) {
-  const controller = authController(auth, secure);
-  const publicRoutes = Router();
+export class AuthRoute {
+  readonly publicRoutes = Router();
+  readonly protectedRoutes = Router();
+  readonly cookieName: string;
 
-  publicRoutes.post('/login', ...loginLimits(), controller.signIn);
+  constructor(auth: AuthService, secure: boolean) {
+    const controller = new AuthController(auth, secure);
 
-  const protectedRoutes = Router();
+    this.cookieName = controller.cookieName;
 
-  protectedRoutes.get('/me', controller.profile);
-  protectedRoutes.post('/logout', controller.signOut);
+    this.publicRoutes.post('/login', ...loginLimits(), validate(authValidator.signIn), controller.signIn);
 
-  return { cookieName: controller.cookieName, publicRoutes, protectedRoutes };
+    this.protectedRoutes.get('/me', controller.profile);
+    this.protectedRoutes.post('/logout', controller.signOut);
+  }
 }

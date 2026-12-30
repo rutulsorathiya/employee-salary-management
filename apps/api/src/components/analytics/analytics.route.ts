@@ -1,17 +1,19 @@
 import { Router } from 'express';
 
-import { analyticsController } from './analytics.controller.ts';
+import { validate } from '../../middleware/validation.middleware.ts';
+import { AnalyticsController } from './analytics.controller.ts';
 import type { AnalyticsService } from './analytics.service.ts';
+import { analyticsValidator } from './analytics.validator.ts';
 
-export function analyticsRoutes(analytics: AnalyticsService) {
-  const router = Router();
+export class AnalyticsRoute {
+  readonly router = Router();
 
-  const controller = analyticsController(analytics);
+  constructor(analytics: AnalyticsService) {
+    const controller = new AnalyticsController(analytics);
 
-  router.get('/summary', controller.summary);
-  router.get('/countries', controller.countries);
-  router.get('/departments', controller.departments);
-  router.get('/distribution', controller.distribution);
-
-  return router;
+    this.router.get('/summary', validate(analyticsValidator.report), controller.summary);
+    this.router.get('/countries', validate(analyticsValidator.report), controller.countries);
+    this.router.get('/departments', validate(analyticsValidator.report), controller.departments);
+    this.router.get('/distribution', validate(analyticsValidator.distribution), controller.distribution);
+  }
 }

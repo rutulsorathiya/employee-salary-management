@@ -1,15 +1,17 @@
 import { Router } from 'express';
 
-import { salaryController } from './salary.controller.ts';
+import { validate } from '../../middleware/validation.middleware.ts';
+import { SalaryController } from './salary.controller.ts';
 import type { SalaryService } from './salary.service.ts';
+import { salaryValidator } from './salary.validator.ts';
 
-export function salaryRoutes(salaries: SalaryService) {
-  const router = Router();
+export class SalaryRoute {
+  readonly router = Router();
 
-  const controller = salaryController(salaries);
+  constructor(salaries: SalaryService) {
+    const controller = new SalaryController(salaries);
 
-  router.get('/:id/salary-history', controller.history);
-  router.patch('/:id/salary', controller.revise);
-
-  return router;
+    this.router.get('/:id/salary-history', validate(salaryValidator.history), controller.history);
+    this.router.patch('/:id/salary', validate(salaryValidator.revise), controller.revise);
+  }
 }

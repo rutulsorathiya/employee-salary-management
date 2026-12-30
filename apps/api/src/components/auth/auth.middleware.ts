@@ -18,10 +18,18 @@ export function currentAuth(res: Response): Authenticated {
   return res.locals.auth;
 }
 
-export function requireHR(auth: AuthService, cookieName: string): RequestHandler {
-  return async (req, res, next) => {
-    const token = requestToken(req.get('Authorization'), req.cookies[cookieName]);
-    const identity = await auth.authenticate(token);
+export class AuthMiddleware {
+  private readonly auth: AuthService;
+  private readonly cookieName: string;
+
+  constructor(auth: AuthService, cookieName: string) {
+    this.auth = auth;
+    this.cookieName = cookieName;
+  }
+
+  readonly requireHR: RequestHandler = async (req, res, next) => {
+    const token = requestToken(req.get('Authorization'), req.cookies[this.cookieName]);
+    const identity = await this.auth.authenticate(token);
 
     if (!['GET', 'HEAD'].includes(req.method) && req.get('X-CSRF-Token') !== identity.session.csrfToken)
       throw new Failure('INVALID_CSRF');

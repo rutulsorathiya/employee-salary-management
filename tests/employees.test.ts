@@ -33,6 +33,11 @@ test(
     }
     const created = await request('employees', 'POST', input)
     assert.equal(created.status, 201)
+    assert.equal(created.data.email, 'eva@example.com')
+    const filtered = await request('employees?search=%20hr-20001%20&page=1&limit=10')
+    assert.equal(filtered.status, 200)
+    assert.deepEqual(filtered.data.pagination, { page: 1, limit: 10, total: 1, totalPages: 1 })
+    assert.equal(filtered.data.data[0].id, created.data.id)
     assert.equal(
       (
         await request('employees', 'POST', {

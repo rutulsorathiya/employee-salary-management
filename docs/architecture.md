@@ -23,7 +23,7 @@ flowchart TD
     DAL --> DB[(PostgreSQL)]
 ```
 
-The [Express application](../apps/api/README.md#backend-structure) groups files by feature. [Central route registration](../apps/api/src/config/application.config.ts) wires repositories, services and controllers together in one process. Each controller accepts input parsed by validation middleware using the shared Zod contracts. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the route to the reference repository.
+The [Express application](../apps/api/README.md#backend-structure) groups files by feature. [Central route registration](../apps/api/src/config/application.config.ts) wires repositories, services and controllers together in one process. Each feature route registers controller methods directly. Routes with request input run validation middleware first. It parses the shared Zod contracts and stores the result in `res.locals.input` for that request. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the reference controller to the reference repository.
 
 Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
 

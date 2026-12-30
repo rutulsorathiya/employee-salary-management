@@ -1,12 +1,15 @@
 import { Router } from 'express';
 
+import { ReferenceController } from './reference.controller.ts';
 import type { ReferenceRepository } from './reference.repository.ts';
 
-export function referenceRoutes(references: ReferenceRepository) {
-  const router = Router();
+export class ReferenceRoute {
+  readonly router = Router();
 
-  router.get('/countries', async (_req, res) => res.json(await references.countries()));
-  router.get('/departments', async (_req, res) => res.json(await references.departments()));
+  constructor(references: ReferenceRepository) {
+    const controller = new ReferenceController(references);
 
-  return router;
+    this.router.get('/countries', controller.countries);
+    this.router.get('/departments', controller.departments);
+  }
 }

@@ -74,3 +74,7 @@ The user requested an architecture review against a local TypeScript microservic
 ## Source spacing
 
 The user requested clearer vertical spacing in React and Express. Codex followed the existing spacing edits in the API entry point and salary module, grouped related statements and separated methods, JSX sections and CSS rules. The application diff was checked against Git to confirm only blank lines changed. ESLint Stylistic now checks statement spacing in both apps and the shared TypeScript contracts.
+
+## Express controller methods
+
+Codex reviewed the local platform component structure and adapted its route and controller classes. Routes declare validation before the controller method, and protected features share the HR middleware. Employee integration tests now check email normalization, trimmed search input and numeric pagination.

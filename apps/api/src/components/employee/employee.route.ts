@@ -1,17 +1,19 @@
 import { Router } from 'express';
 
-import { employeeController } from './employee.controller.ts';
+import { validate } from '../../middleware/validation.middleware.ts';
+import { EmployeeController } from './employee.controller.ts';
 import type { EmployeeService } from './employee.service.ts';
+import { employeeValidator } from './employee.validator.ts';
 
-export function employeeRoutes(employees: EmployeeService) {
-  const router = Router();
+export class EmployeeRoute {
+  readonly router = Router();
 
-  const controller = employeeController(employees);
+  constructor(employees: EmployeeService) {
+    const controller = new EmployeeController(employees);
 
-  router.get('/', controller.list);
-  router.post('/', controller.create);
-  router.get('/:id', controller.find);
-  router.patch('/:id', controller.update);
-
-  return router;
+    this.router.get('/', validate(employeeValidator.list), controller.list);
+    this.router.post('/', validate(employeeValidator.create), controller.create);
+    this.router.get('/:id', validate(employeeValidator.find), controller.find);
+    this.router.patch('/:id', validate(employeeValidator.update), controller.update);
+  }
 }

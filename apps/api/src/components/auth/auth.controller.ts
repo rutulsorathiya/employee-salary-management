@@ -1,34 +1,37 @@
-import type { RequestHandler } from 'express';
-import { z } from 'zod';
+import type { CookieOptions, RequestHandler } from 'express';
 
-import { login } from '../../../../../shared/contracts.ts';
-import { validated } from '../../middleware/validation.middleware.ts';
+import type { ValidatedHandler } from '../../middleware/validation.middleware.ts';
 import { lifetimeSeconds } from '../../security/jwt.ts';
 import { currentAuth } from './auth.middleware.ts';
 import type { AuthService } from './auth.service.ts';
+import type { authValidator } from './auth.validator.ts';
 
-const loginRequest = z.object({ body: login });
+export class AuthController {
+  private readonly auth: AuthService;
+  private readonly options: CookieOptions;
+  readonly cookieName: string;
 
-export function authController(auth: AuthService, secure: boolean) {
-  const cookieName = secure ? '__Host-acme_session' : 'acme_local';
-  const options = { secure, httpOnly: true, sameSite: 'lax' as const, path: '/' };
+  constructor(auth: AuthService, secure: boolean) {
+    this.auth = auth;
+    this.cookieName = secure ? '__Host-acme_session' : 'acme_local';
+    this.options = { secure, httpOnly: true, sameSite: 'lax', path: '/' };
+  }
 
-  const signIn = validated(loginRequest, async ({ body }, res, req) => {
-    const previous = req.cookies[cookieName];
-    const result = await auth.login(body, typeof previous === 'string' ? previous : '');
+  readonly signIn: ValidatedHandler<typeof authValidator.signIn> = async (req, res) => {
+    const { body } = res.locals.input;
+    const previous = req.cookies[this.cookieName];
+    const result = await this.auth.login(body, typeof previous === 'string' ? previous : '');
 
-    res.cookie(cookieName, result.accessToken, { ...options, maxAge: lifetimeSeconds * 1000 }).json(result);
-  });
+    res.cookie(this.cookieName, result.accessToken, { ...this.options, maxAge: lifetimeSeconds * 1000 }).json(result);
+  };
 
-  const profile: RequestHandler = (_req, res) => {
+  readonly profile: RequestHandler = (_req, res) => {
     res.json(currentAuth(res).session);
   };
 
-  const signOut: RequestHandler = async (_req, res) => {
-    await auth.logout(currentAuth(res).tokenDigest);
+  readonly signOut: RequestHandler = async (_req, res) => {
+    await this.auth.logout(currentAuth(res).tokenDigest);
 
-    res.clearCookie(cookieName, options).sendStatus(204);
+    res.clearCookie(this.cookieName, this.options).sendStatus(204);
   };
-
-  return { cookieName, signIn, profile, signOut };
 }

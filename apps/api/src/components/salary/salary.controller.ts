@@ -1,18 +1,26 @@
-import { validated } from '../../middleware/validation.middleware.ts';
+import type { ValidatedHandler } from '../../middleware/validation.middleware.ts';
 import { currentAuth } from '../auth/auth.middleware.ts';
 import type { SalaryService } from './salary.service.ts';
-import { salaryValidator } from './salary.validator.ts';
+import type { salaryValidator } from './salary.validator.ts';
 
-export function salaryController(salaries: SalaryService) {
-  return {
-    history: validated(salaryValidator.history, async ({ params, query }, res) => {
-      res.json(await salaries.history(params.id, query));
-    }),
+export class SalaryController {
+  private readonly salaries: SalaryService;
 
-    revise: validated(salaryValidator.revise, async ({ params, body }, res) => {
-      const result = await salaries.revise(params.id, body, currentAuth(res).session.id);
+  constructor(salaries: SalaryService) {
+    this.salaries = salaries;
+  }
 
-      res.json(result);
-    }),
+  readonly history: ValidatedHandler<typeof salaryValidator.history> = async (_req, res) => {
+    const { params, query } = res.locals.input;
+
+    res.json(await this.salaries.history(params.id, query));
+  };
+
+  readonly revise: ValidatedHandler<typeof salaryValidator.revise> = async (_req, res) => {
+    const { params, body } = res.locals.input;
+
+    const result = await this.salaries.revise(params.id, body, currentAuth(res).session.id);
+
+    res.json(result);
   };
 }

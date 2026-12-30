@@ -1,26 +1,38 @@
-import { validated } from '../../middleware/validation.middleware.ts';
+import type { ValidatedHandler } from '../../middleware/validation.middleware.ts';
 import { currentAuth } from '../auth/auth.middleware.ts';
 import type { EmployeeService } from './employee.service.ts';
-import { employeeValidator } from './employee.validator.ts';
+import type { employeeValidator } from './employee.validator.ts';
 
-export function employeeController(employees: EmployeeService) {
-  return {
-    list: validated(employeeValidator.list, async ({ query }, res) => {
-      res.json(await employees.list(query));
-    }),
+export class EmployeeController {
+  private readonly employees: EmployeeService;
 
-    create: validated(employeeValidator.create, async ({ body }, res) => {
-      const employee = await employees.create(body, currentAuth(res).session.id);
+  constructor(employees: EmployeeService) {
+    this.employees = employees;
+  }
 
-      res.status(201).json(employee);
-    }),
+  readonly list: ValidatedHandler<typeof employeeValidator.list> = async (_req, res) => {
+    const { query } = res.locals.input;
 
-    find: validated(employeeValidator.find, async ({ params }, res) => {
-      res.json(await employees.find(params.id));
-    }),
+    res.json(await this.employees.list(query));
+  };
 
-    update: validated(employeeValidator.update, async ({ params, body }, res) => {
-      res.json(await employees.update(params.id, body));
-    }),
+  readonly create: ValidatedHandler<typeof employeeValidator.create> = async (_req, res) => {
+    const { body } = res.locals.input;
+
+    const employee = await this.employees.create(body, currentAuth(res).session.id);
+
+    res.status(201).json(employee);
+  };
+
+  readonly find: ValidatedHandler<typeof employeeValidator.find> = async (_req, res) => {
+    const { params } = res.locals.input;
+
+    res.json(await this.employees.find(params.id));
+  };
+
+  readonly update: ValidatedHandler<typeof employeeValidator.update> = async (_req, res) => {
+    const { params, body } = res.locals.input;
+
+    res.json(await this.employees.update(params.id, body));
   };
 }

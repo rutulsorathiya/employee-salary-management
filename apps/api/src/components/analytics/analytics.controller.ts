@@ -1,23 +1,35 @@
-import { validated } from '../../middleware/validation.middleware.ts';
+import type { ValidatedHandler } from '../../middleware/validation.middleware.ts';
 import type { AnalyticsService } from './analytics.service.ts';
-import { analyticsValidator } from './analytics.validator.ts';
+import type { analyticsValidator } from './analytics.validator.ts';
 
-export function analyticsController(analytics: AnalyticsService) {
-  return {
-    summary: validated(analyticsValidator.report, async ({ query }, res) => {
-      res.json(await analytics.summary(query));
-    }),
+export class AnalyticsController {
+  private readonly analytics: AnalyticsService;
 
-    countries: validated(analyticsValidator.report, async ({ query }, res) => {
-      res.json(await analytics.breakdown(query, 'country'));
-    }),
+  constructor(analytics: AnalyticsService) {
+    this.analytics = analytics;
+  }
 
-    departments: validated(analyticsValidator.report, async ({ query }, res) => {
-      res.json(await analytics.breakdown(query, 'departmentId'));
-    }),
+  readonly summary: ValidatedHandler<typeof analyticsValidator.report> = async (_req, res) => {
+    const { query } = res.locals.input;
 
-    distribution: validated(analyticsValidator.distribution, async ({ query }, res) => {
-      res.json(await analytics.distribution(query));
-    }),
+    res.json(await this.analytics.summary(query));
+  };
+
+  readonly countries: ValidatedHandler<typeof analyticsValidator.report> = async (_req, res) => {
+    const { query } = res.locals.input;
+
+    res.json(await this.analytics.breakdown(query, 'country'));
+  };
+
+  readonly departments: ValidatedHandler<typeof analyticsValidator.report> = async (_req, res) => {
+    const { query } = res.locals.input;
+
+    res.json(await this.analytics.breakdown(query, 'departmentId'));
+  };
+
+  readonly distribution: ValidatedHandler<typeof analyticsValidator.distribution> = async (_req, res) => {
+    const { query } = res.locals.input;
+
+    res.json(await this.analytics.distribution(query));
   };
 }

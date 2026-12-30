@@ -25,13 +25,13 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 | Employees | [employee.route.ts](src/components/employee/employee.route.ts) | List and filter employees, create profiles and make versioned edits. |
 | Salaries | [salary.route.ts](src/components/salary/salary.route.ts) | Read history and record salary revisions. |
 | Analytics | [analytics.route.ts](src/components/analytics/analytics.route.ts) | Calculate headcount and salary metrics by currency. |
-| Reference data | [reference.route.ts](src/components/reference/reference.route.ts) | Read countries and departments. These two simple lookups use their repository directly. |
+| Reference data | [reference.route.ts](src/components/reference/reference.route.ts) | Read countries and departments. The [reference controller](src/components/reference/reference.controller.ts) calls the repository directly. |
 
 ### Trace a salary revision
 
 1. [Security middleware](src/middleware/security.middleware.ts) assigns a server-generated request ID, handles CORS and applies the request limit. [HR middleware](src/components/auth/auth.middleware.ts) checks the signed token, active session, HR role and CSRF token.
-2. The [salary route](src/components/salary/salary.route.ts) selects the controller. [Validation middleware](src/middleware/validation.middleware.ts) parses the request using the [salary validators](src/components/salary/salary.validator.ts) and [shared contracts](../../shared/contracts.ts).
-3. The [controller](src/components/salary/salary.controller.ts) takes the actor from the authenticated session. The [service](src/components/salary/salary.service.ts) checks the employee, expected version and proposed pay.
+2. The [salary route](src/components/salary/salary.route.ts) registers `validate(salaryValidator.revise)` before `controller.revise`. [Validation middleware](src/middleware/validation.middleware.ts) parses the request using the [salary validators](src/components/salary/salary.validator.ts) and [shared contracts](../../shared/contracts.ts).
+3. The [controller](src/components/salary/salary.controller.ts) reads the parsed parameters and body from `res.locals.input` and takes the actor from the authenticated session. The [service](src/components/salary/salary.service.ts) checks the employee, expected version and proposed pay.
 4. The [repository](src/components/salary/salary.repository.ts) binds the read, conditional update and history insert to one [PostgreSQL transaction](src/db-connections/postgres.connection.ts). A competing edit returns 409. A failed history insert rolls back the salary update.
 5. [Error middleware](src/middleware/error.middleware.ts) maps application failures to HTTP responses. Unexpected failures log the request ID, error name and code. Match the ID with the response header `X-Request-Id`.
 
