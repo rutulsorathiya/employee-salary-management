@@ -126,3 +126,7 @@ Codex added CSS transitions for the desktop sidebar and its labels, adjusted the
 ## Employee table sorting
 
 Codex moved employee name sorting to the table heading and removed the sorting dropdown and separate direction button. The salary column remains sortable when a currency is selected. Browser tests exercise both name directions, keyboard activation, pagination reset and the currency filter.
+
+## Toast position
+
+Codex set the shared Material UI snackbar to the bottom right for success and error messages.

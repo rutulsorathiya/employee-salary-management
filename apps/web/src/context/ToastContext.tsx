@@ -33,7 +33,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             open
             autoHideDuration={toast.severity === 'error' ? 6000 : 3500}
-            anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
             onClose={(_, reason) => {
               if (reason !== 'clickaway') close()
             }}
