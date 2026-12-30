@@ -1,6 +1,8 @@
-﻿import { useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Alert, Button, LinearProgress } from '@mui/material'
-import { Layers, Users, LogOut } from 'lucide-react'
+import { AnalyticsPage } from './pages/AnalyticsPage'
+import './analytics.css'
+import { LayoutDashboard, ChartColumn, Layers, Users, LogOut } from 'lucide-react'
 import { NavLink, Routes, Route, Navigate } from 'react-router-dom'
 import { api, client } from './services/api'
 import { LoginPage } from './pages/LoginPage'
@@ -23,8 +25,16 @@ export function App() {
             <Layers />
             ACME
           </strong>
+          <NavLink to="/dashboard">
+            <LayoutDashboard size={18} />
+            Dashboard
+          </NavLink>
           <NavLink to="/employees">
             <Users size={18} /> Employees
+          </NavLink>
+          <NavLink to="/analytics">
+            <ChartColumn size={18} />
+            Analytics
           </NavLink>
           <span>{session.data.name}</span>
           <Button
@@ -47,7 +57,10 @@ export function App() {
       </nav>
       <main className="workspace">
         <Routes>
-          <Route path="/" element={<Navigate to="/employees" replace />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/dashboard" element={<AnalyticsPage />} />
+          <Route path="/analytics" element={<AnalyticsPage detail />} />
+          <Route path="/login" element={<Navigate to="/dashboard" replace />} />
           <Route path="/employees" element={<EmployeesPage />} />
           <Route path="/employees/new" element={<EmployeePage />} />
           <Route path="/employees/:id" element={<EmployeePage />} />

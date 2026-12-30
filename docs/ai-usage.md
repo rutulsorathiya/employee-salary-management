@@ -34,3 +34,5 @@ Phase 5. Auth tests first returned 404 instead of 401. Implemented session repos
 Phase 6. Added employee repositories, URL filters, debounced search and profile forms. Eight tests passed, including duplicate rejection, Unicode names, paginated seed counts and history retention.
 
 Phase 7. Added salary revision form, immutable history and atomic writes. Verified one successful concurrent edit, one conflict and rollback of a failed history insert. Nine tests passed.
+
+Phase 8. Codex added SQL reporting, dashboards and acceptance tests for mixed currencies, exact medians and band boundaries. All ten tests passed with the local integration database.
