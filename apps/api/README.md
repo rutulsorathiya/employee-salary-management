@@ -11,7 +11,7 @@ npm start
 
 Check http://localhost:3100/api/health. The root .env holds the database credentials, PORT and APP_ORIGIN. The last setting must match the React origin exactly, including its port. Restart the API after editing it.
 
-Run `npm run typecheck` and `npm run lint` here. Node runs the TypeScript source directly. Run `npm run verify` at the root for database and browser tests.
+Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint configuration. Node runs the TypeScript source directly. Run `npm run verify` at the root for database and browser tests.
 
 ## Backend structure
 

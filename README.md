@@ -44,13 +44,25 @@ With the servers running, open another terminal at the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | Strict TypeScript, Oxlint, Node tests and Vite build |
+| `npm run check` | Prettier, strict TypeScript, ESLint, Node tests and Vite build |
 | `npm run e2e` | Playwright against an isolated database and the built UI |
 | `npm run verify` | Start local PostgreSQL if needed, run check and e2e, then release the test process |
 | `npm run benchmark` | Measure authenticated list and reporting queries |
-| `npm run format` | Format source files with Prettier |
+| `npm run lint` | Check all packages with ESLint and fail on warnings |
+| `npm run lint:fix` | Apply available ESLint fixes |
+| `npm run format:check` | Check formatting without changing files |
+| `npm run format` | Format source and configuration with Prettier |
+| `npm run lint:staged` | Run the same checks as the Git pre-commit hook |
 
 The browser check uses installed Microsoft Edge. For Google Chrome set `$env:BROWSER_CHANNEL='chrome'` in PowerShell or `export BROWSER_CHANNEL=chrome` in a POSIX shell. The browser check creates its own server. It does not change the HR demo data.
+
+## Before committing
+
+Install dependencies with `npm ci` at the repository root. In a Git checkout, the prepare script configures Husky automatically. If you initialized Git after extracting the ZIP, run `npm run prepare` once after `git init`.
+
+[The pre-commit hook](.husky/pre-commit) uses lint-staged to check staged JavaScript and TypeScript with ESLint, including React Hooks rules in the frontend. Prettier checks those files, CSS and JSON. Generated files and dependency lockfiles are excluded. A failed check stops the commit and leaves your edits available for review.
+
+To fix a failure, run `npm run lint:fix` and `npm run format` or edit the reported files manually. Review the changes, stage the intended files and commit again. The fix commands work across the project. Use `npm run check` for the full CI checks including types, tests and the build.
 
 ## Design and scope
 

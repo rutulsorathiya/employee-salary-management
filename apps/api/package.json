@@ -19,7 +19,6 @@
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "node": "26.15.1",
-    "oxlint": "1.100.0",
     "typescript": "6.0.3"
   },
   "scripts": {
@@ -28,7 +27,7 @@
     "seed": "node ../../scripts/local.ts seed",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck",
-    "lint": "oxlint src db",
+    "lint": "eslint . --max-warnings=0",
     "serve": "node --env-file-if-exists=../../.env src/server.ts"
   }
 }

@@ -62,3 +62,7 @@ The user asked to follow the sibling react-mini-store project. Codex reviewed it
 ## Express architecture
 
 The user requested a backend architecture improvement. Codex separated Express routes, middleware, business services, security helpers and PostgreSQL repositories. The HR check now sits above every protected router in app.ts. Codex wrote isolated salary service tests and a PostgreSQL regression test that reproduced a 401 on the previous session after a failed replacement. The session repository now deletes the prior session and saves its replacement in one transaction. All 27 tests and the browser workflow passed locally. A separate smoke test checked the running API with the seeded HR account.
+
+## Pre-commit checks
+
+The user requested Prettier, ESLint and Husky. Codex replaced Oxlint with a shared ESLint configuration for TypeScript and React Hooks, kept the existing Prettier style and added a Husky pre-commit hook using lint-staged. The hook checks staged files without applying automatic fixes. Full formatting and lint checks run in the existing CI workflow through npm run check. ESLint identified an effect that reset the employee search field and incomplete debounce dependencies. Codex adjusted the component and tested the hook in an isolated Git repository. An unused variable and a separate formatting violation each blocked a commit. A clean change passed.

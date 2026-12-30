@@ -1,7 +1,11 @@
-package-lock.json
+**/package-lock.json
 docs
 *.md
 .github
 .data
-dist
-node_modules
+.husky
+**/dist
+**/node_modules
+coverage
+playwright-report
+test-results
