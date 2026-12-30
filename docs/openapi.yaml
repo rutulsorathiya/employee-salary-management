@@ -800,7 +800,6 @@ components:
       - jobTitle
       - departmentId
       - country
-      - employeeCode
       - salaryMinor
       - currency
       properties:
@@ -824,9 +823,6 @@ components:
         country:
           type: string
           pattern: ^[A-Z]{2}$
-        employeeCode:
-          type: string
-          pattern: ^[A-Z0-9-]{1,32}$
         salaryMinor:
           $ref: '#/components/schemas/Amount'
         currency:
@@ -886,6 +882,8 @@ components:
           type: string
           format: uuid
         employeeCode:
+          readOnly: true
+          description: Permanent employee ID assigned by PostgreSQL on creation.
           type: string
           pattern: ^[A-Z0-9-]{1,32}$
         salaryMinor:
@@ -1165,7 +1163,7 @@ components:
           pattern: ^[A-Z_]+$
         field:
           type: string
-          enum: [email, employeeCode, salary]
+          enum: [email, salary]
         message:
           type: string
           minLength: 1

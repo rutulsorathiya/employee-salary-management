@@ -134,3 +134,7 @@ Codex set the shared Material UI snackbar to the bottom right for success and er
 ## Assessment review
 
 Codex compared the candidate brief with the requirements, commit history, local installation, API and browser flows. A failing regression test exposed a malformed salary filter that reached integer conversion. Zod now stops validation before that conversion. The standalone server command delegates to the API package. Codex also compared the API metrics to independent calculations on 10,000 synthetic rows, reran the local benchmark, exported the existing requirements as one A4 page and recorded the updated HR workflow. The candidate chose local delivery. Hosting and submission by email remain separate.
+
+## Automatic employee IDs
+
+The user requested system-generated employee IDs as primary keys. Codex updated the form, request validation, database migration and tests. The migration retains unique UUIDs for existing URLs and salary history. Tests cover concurrent creation and rejection of client-supplied IDs.

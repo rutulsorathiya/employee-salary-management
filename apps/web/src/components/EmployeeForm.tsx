@@ -48,7 +48,6 @@ export function EmployeeForm({ employee }: { employee?: Employee }) {
     >
       <h2>{employee ? 'Edit profile' : 'Add employee'}</h2>
 
-      {!employee && <TextField required {...field('employeeCode')} label="Employee ID" />}
       <TextField required {...field('name')} label="Full name" defaultValue={employee?.name} />
       <TextField
         required

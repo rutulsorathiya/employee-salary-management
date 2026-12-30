@@ -28,13 +28,12 @@ export function employeeRepository(pool: Db) {
         const employee = (
           await db.query<Employee>(
             `INSERT INTO employees
-               (name, email, employee_code, job_title, country, department_id, currency, salary_minor)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+               (name, email, job_title, country, department_id, currency, salary_minor)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
              RETURNING ${columns}`,
             [
               input.name,
               input.email,
-              input.employeeCode,
               input.jobTitle,
               input.country,
               input.departmentId,

@@ -10,7 +10,7 @@ export async function setup(db: Db, password: string) {
     await client.query('SELECT pg_advisory_xact_lock(943671)');
     await client.query('CREATE TABLE IF NOT EXISTS migrations(version text PRIMARY KEY)');
 
-    for (const file of ['001.sql', 'seed.sql']) {
+    for (const file of ['001.sql', 'seed.sql', '002-employee-id.sql']) {
       const applied = await client.query('INSERT INTO migrations VALUES($1) ON CONFLICT DO NOTHING', [file]);
 
       if (!applied.rowCount) continue;

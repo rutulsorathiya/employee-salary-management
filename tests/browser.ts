@@ -265,11 +265,11 @@ try {
       await link('Add employee').click()
       await button('Create employee').click()
       await page.getByText('Enter an annual salary.').waitFor()
-      assert.equal(await page.locator('form [aria-invalid=true]').count(), 8)
+      assert.equal(await page.locator('form [aria-invalid=true]').count(), 7)
+      assert.equal(await page.locator('[name=employeeCode]').count(), 0)
       const data = {
         name: 'Riya Test',
-        email: 'riya@example.com',
-        employeeCode: 'EMP-00001',
+        email: 'employee1@example.com',
         jobTitle: 'Engineer',
         salaryMinor: '50000.05',
       }
@@ -279,11 +279,12 @@ try {
       await page.locator('[name=departmentId]').selectOption({ index: 1 })
       await page.locator('[name=currency]').selectOption('GBP')
       await button('Create employee').click()
-      await page.locator('form').getByText('This employee ID is already in use.').waitFor()
+      await page.locator('form').getByText('This work email is already in use.').waitFor()
       assert.equal(await page.getByRole('alert').count(), 0)
-      await page.locator('[name=employeeCode]').fill('EX-01')
+      await page.locator('[name=email]').fill('riya@example.com')
       await button('Create employee').click()
       await page.getByText('Riya Test', { exact: true }).waitFor()
+      await page.getByText(/EMP-\d+.*riya@example\.com/).waitFor()
       await link('Edit profile').click()
       await page.locator('[name=jobTitle]').fill('')
       await button('Save profile').click()

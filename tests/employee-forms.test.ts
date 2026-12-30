@@ -16,10 +16,10 @@ const fields = {
 }
 
 test('new employee form normalizes profile fields and converts annual pay exactly once', () => {
-  const input = { ...fields, employeeCode: 'e-1', currency: 'INR', salaryMinor: '123456.07' }
+  const input = { ...fields, currency: 'INR', salaryMinor: '123456.07' }
   const result = parseNewEmployee(input)
   assert.equal(result.salaryMinor, '12345607')
-  assert.equal(result.employeeCode, 'E-1')
+  assert.ok(!('employeeCode' in result))
   assert.equal(result.name, 'Demo Employee')
   assert.equal(result.email, 'demo@example.com')
   assert.throws(() => parseNewEmployee({ ...input, salaryMinor: '1.234' }))
@@ -50,7 +50,6 @@ test('employee form reports salary and profile errors together', () => {
         name: '',
         email: 'bad',
         salaryMinor: '-1',
-        employeeCode: '',
         currency: '',
       }),
     (error) => {
@@ -58,7 +57,6 @@ test('employee form reports salary and profile errors together', () => {
       assert.deepEqual(error.issues.map((issue) => issue.path[0]).sort(), [
         'currency',
         'email',
-        'employeeCode',
         'name',
         'salaryMinor',
       ])

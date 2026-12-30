@@ -27,7 +27,6 @@ test(
     const input = {
       name: 'Éva 林',
       email: 'EVA@example.com',
-      employeeCode: 'HR-20001',
       jobTitle: 'Director',
       departmentId,
       country: 'DE',
@@ -37,25 +36,41 @@ test(
     const created = await request('employees', 'POST', input)
     assert.equal(created.status, 201)
     assert.equal(created.data.email, 'eva@example.com')
-    const filtered = await request('employees?search=%20hr-20001%20&page=1&limit=10')
+    assert.equal(created.data.employeeCode, 'EMP-10001')
+    const filtered = await request('employees?search=%20emp-10001%20&page=1&limit=10')
     assert.equal(filtered.status, 200)
     assert.deepEqual(filtered.data.pagination, { page: 1, limit: 10, total: 1, totalPages: 1 })
     assert.equal(filtered.data.data[0].id, created.data.id)
     const duplicateEmail = await request('employees', 'POST', {
       ...input,
       email: 'eva@example.com',
-      employeeCode: 'X',
     })
     assert.equal(duplicateEmail.status, 409)
     assert.equal(duplicateEmail.data.field, 'email')
-    const duplicateCode = await request('employees', 'POST', {
+    const suppliedId = await request('employees', 'POST', {
       ...input,
       email: 'second@example.com',
+      employeeCode: 'CUSTOM',
     })
-    assert.equal(duplicateCode.status, 409)
-    assert.equal(duplicateCode.data.field, 'employeeCode')
+    assert.equal(suppliedId.status, 400)
+
+    const parallel = await Promise.all(
+      ['one', 'two'].map((email) =>
+        request('employees', 'POST', { ...input, email: email + '@example.com' }),
+      ),
+    )
+    assert.deepEqual(
+      parallel.map((r) => r.status),
+      [201, 201],
+    )
+    assert.equal(new Set(parallel.map((r) => r.data.employeeCode)).size, 2)
+    const pk = await f.db.query(
+      "SELECT pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE conrelid='employees'::regclass AND contype='p'",
+    )
+    assert.equal(pk.rows[0].definition, 'PRIMARY KEY (employee_code)')
+
     const path = 'employees/' + created.data.id
-    assert.equal((await request('employees?search=hr-20001')).data.data[0].name, input.name)
+    assert.equal((await request('employees?search=emp-10001')).data.data[0].name, input.name)
     assert.equal(
       (await request(path, 'PATCH', { expectedVersion: 1, salaryMinor: '1' })).status,
       400,
@@ -68,7 +83,7 @@ test(
       (await request(path, 'PATCH', { expectedVersion: 1, status: 'ACTIVE' })).status,
       409,
     )
-    assert.equal((await request('employees?search=hr-20001')).data.pagination.total, 0)
+    assert.equal((await request('employees?search=emp-10001')).data.pagination.total, 0)
     assert.equal((await request(path + '/salary-history')).data.data[0].kind, 'INITIAL')
   },
 )

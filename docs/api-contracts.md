@@ -10,7 +10,7 @@ The React project runs at http://localhost:5173 and calls http://localhost:3100/
 
 Every API response includes a server-generated UUID in `X-Request-Id`, including errors and rate-limit responses. The configured browser origin can read this header. Use it to correlate unexpected failures with the API log.
 
-All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
+All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. The API returns the system-generated employee ID as `employeeCode`. Omit it from create and update requests. Supplying it returns HTTP 400.
 
 Every POST and PATCH requires the exact allowed Origin. Health and login are public. Other than refresh, protected requests require `Authorization: Bearer <accessToken>` and protected writes also require `X-CSRF-Token`. The server derives the actor from the [HR session](architecture.md#session-and-security-boundary).
 
@@ -78,7 +78,7 @@ Distribution requires exactly one currency. Proposed lower bounds below are annu
 
 ## Errors
 
-Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CONFLICT","message":"Refresh the employee before retrying."}`. For duplicate employee IDs, duplicate emails and unchanged salary submissions, the response also includes an optional `field` value of `employeeCode`, `email` or `salary`. React uses this value to place the message below the relevant input. Never include stack traces, SQL or compensation details.
+Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CONFLICT","message":"Refresh the employee before retrying."}`. For duplicate emails and unchanged salary submissions, the response also includes an optional `field` value of `email` or `salary`. React uses this value to place the message below the relevant input. Never include stack traces, SQL or compensation details.
 
 | HTTP status | Representative codes |
 | --- | --- |

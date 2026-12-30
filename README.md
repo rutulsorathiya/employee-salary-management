@@ -36,7 +36,7 @@ See [local setup](docs/local-setup.md) for CORS, port changes, database initiali
 2. Open Employees. Search for `EMP-00001`, then select the employee name. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
 3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The history shows the previous and new amounts, actor and time in UTC.
 4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.
-5. Create a test employee, edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
+5. Create a test employee. Their employee ID appears automatically after saving. Edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
 
 ## Verification
 

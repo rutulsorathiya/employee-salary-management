@@ -18,7 +18,6 @@ test(
     assert.equal(empty.salaryByCurrency[0].medianMinor, null)
     for (const [i, n] of ['0', '1', '2', '5', '100', '900'].entries()) {
       const r = await f.request('employees', 'POST', {
-        employeeCode: 'F' + i,
         email: 'f' + i + '@example.org',
         name: 'Test',
         country: 'IN',
@@ -58,7 +57,6 @@ test(
     })
     assert.equal((await f.request('analytics/distribution')).status, 400)
     await f.request('employees', 'POST', {
-      employeeCode: 'BAND',
       name: 'Band',
       jobTitle: 'Test',
       country: 'US',

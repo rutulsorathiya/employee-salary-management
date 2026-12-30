@@ -1,7 +1,6 @@
 import { ZodError } from 'zod'
 
 const messages: Record<string, string> = {
-  employeeCode: 'Use 1 to 32 letters, numbers or hyphens.',
   name: 'Enter a full name of up to 120 characters.',
   jobTitle: 'Enter a job title of up to 120 characters.',
   email: 'Enter a valid work email.',

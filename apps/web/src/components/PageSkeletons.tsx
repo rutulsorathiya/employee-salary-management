@@ -100,7 +100,7 @@ export function EmployeeFormSkeleton({ edit = false }: { edit?: boolean }) {
   return (
     <div className="panel form" role="status" aria-label="Loading employee form">
       <Skeleton width={160} height={30} />
-      {Array.from({ length: edit ? 5 : 8 }, (_, i) => (
+      {Array.from({ length: edit ? 5 : 7 }, (_, i) => (
         <Skeleton key={i} variant="rounded" height={40} />
       ))}
       <Skeleton variant="rounded" width={144} height={36} />

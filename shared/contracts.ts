@@ -32,12 +32,6 @@ const country = z.string().regex(/^[A-Z]{2}$/)
 const fields = z.strictObject({ name, email, jobTitle: name, departmentId: z.uuid(), country })
 
 export const createEmployee = fields.extend({
-  employeeCode: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9-]{1,32}$/),
-
   currency,
   salaryMinor: amount,
 })
@@ -93,6 +87,7 @@ export const employeeQuery = filters
 
 export type Employee = z.infer<typeof createEmployee> & {
   id: string
+  employeeCode: string
   status: z.infer<typeof status>
   version: number
 }

@@ -15,11 +15,6 @@ const statusByCode: Record<FailureCode, number> = {
   SESSION_REQUIRED: 401,
 };
 
-const duplicateFields: Record<string, { field: string; message: string }> = {
-  employees_email_key: { field: 'email', message: 'This work email is already in use.' },
-  employees_employee_code_key: { field: 'employeeCode', message: 'This employee ID is already in use.' },
-};
-
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   if (err instanceof Failure) {
     res
@@ -28,10 +23,12 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     return;
   }
 
-  if (err.code === '23505') {
-    const duplicate = duplicateFields[err.constraint] ?? { message: 'Employee code or email already exists.' };
-
-    res.status(409).json({ code: 'DUPLICATE_EMPLOYEE', ...duplicate });
+  if (err.code === '23505' && err.constraint === 'employees_email_key') {
+    res.status(409).json({
+      code: 'DUPLICATE_EMPLOYEE',
+      field: 'email',
+      message: 'This work email is already in use.',
+    });
     return;
   }
 

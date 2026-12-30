@@ -25,8 +25,8 @@ erDiagram
       string name
     }
     EMPLOYEES {
-      uuid id PK
-      string employee_code UK
+      uuid id UK
+      string employee_code PK
       string name
       string email UK
       string job_title
@@ -98,7 +98,7 @@ Indexes are candidates, not evidence of optimization. Inspect real queries with 
 
 ## Write invariants
 
-- Trim and lowercase email addresses before enforcing uniqueness. Trim and uppercase immutable employee codes. Require known country and department IDs. A country does not determine currency.
+- Trim and lowercase email addresses before enforcing uniqueness. PostgreSQL assigns the employee code primary key using a sequence. The unique UUID remains the target for salary history references and API links. Concurrent inserts receive distinct codes. Failed inserts can leave gaps. Require known country and department IDs. A country does not determine currency.
 - Use ACTIVE and INACTIVE. A new employee starts ACTIVE at version 1. Create an INITIAL history row at version 1 with a null previous salary. Only a system seed entry may omit the actor. User-created records identify the HR user.
 - Restrict annual pay to 0 through 99,999,999,999 minor units. INR, USD, GBP and EUR each have two fractional digits. Reject precision beyond two decimals at input. Never convert currency during a profile change.
 - For profile changes, allow only the documented mutable fields. For both kinds of edit, condition the update on employee ID and expected version, then increment the version. Return 404 for a missing employee or 409 for a stale version. Profile changes can leave gaps in revision version numbers.

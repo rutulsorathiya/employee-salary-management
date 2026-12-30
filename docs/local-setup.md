@@ -20,8 +20,9 @@ Leave the API running. From the repository root in a second terminal run `npm ru
 2. The bootstrap creates **acme** for the demo and **acme_test** for independent test schemas. Tests require a database name ending in _test.
 3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
-5. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
-6. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
+5. [002-employee-id.sql](../apps/api/db/002-employee-id.sql) promotes the existing employee codes to primary keys and starts automatic numbering above the seeded and previously assigned numbers. Existing codes and salary history stay intact.
+6. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
+7. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
 
 ## Verify your installation
 
