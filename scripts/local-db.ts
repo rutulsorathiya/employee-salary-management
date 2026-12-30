@@ -2,16 +2,15 @@ import { execFileSync } from 'node:child_process'
 import { database } from '../apps/api/src/database.ts'
 import EmbeddedPostgres from 'embedded-postgres'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { randomBytes } from 'node:crypto'
+import { localEnv, postgresPort } from './environment.ts'
 import { resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { once } from 'node:events'
 
 const databaseDir = resolve('.data', 'cluster')
-const port = Number(process.env.ACME_DB_PORT || 55439)
 const host = '127.0.0.1'
 
-async function portAvailable() {
+async function portAvailable(port: number) {
   const probe = createServer()
   try {
     probe.listen(port, host)
@@ -29,22 +28,13 @@ export async function localDatabase() {
   if (!existsSync('.env')) {
     if (existsSync(resolve(databaseDir, 'PG_VERSION')))
       throw Error('Restore the original .env for this cluster.')
-    const url =
-      'postgres://postgres:' + randomBytes(24).toString('hex') + '@' + host + ':' + port + '/'
-    writeFileSync(
-      '.env',
-      [
-        'DATABASE_URL=' + url + 'acme',
-        'TEST_DATABASE_URL=' + url + 'acme_test',
-        'DEMO_PASSWORD=' + randomBytes(15).toString('base64url'),
-        'APP_ORIGIN=http://localhost:3100',
-        'PORT=3100',
-        '',
-      ].join('\n'),
-      { mode: 0o600, flag: 'wx' },
-    )
+    writeFileSync('.env', localEnv(Number(process.env.ACME_DB_PORT ?? 55439)), {
+      mode: 0o600,
+      flag: 'wx',
+    })
   }
   process.loadEnvFile('.env')
+  const port = postgresPort.parse(process.env.ACME_DB_PORT ?? 55439)
   const url = new URL(process.env.DATABASE_URL ?? '')
   if (
     url.hostname !== host ||
@@ -58,7 +48,7 @@ export async function localDatabase() {
       'Local mode expects the generated .env. Use npm run setup for your own PostgreSQL database.',
     )
   const initialized = existsSync(resolve(databaseDir, 'PG_VERSION'))
-  const available = await portAvailable()
+  const available = await portAvailable(port)
   if (!available && (!initialized || !existsSync(resolve(databaseDir, 'postmaster.pid'))))
     throw Error('Local PostgreSQL port is occupied.')
   const pg = new EmbeddedPostgres({

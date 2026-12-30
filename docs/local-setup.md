@@ -49,7 +49,7 @@ Run `npm run verify` with Edge or Chrome installed for full automated checks. Se
 
 - **PowerShell prevents npm scripts** — use npm.cmd, for example `npm.cmd run seed`.
 - **Port 3100 is busy** — after seeding, update both PORT and APP_ORIGIN in .env to the same free port. Restart and use exactly that address.
-- **Port 55439 is busy** — before first setup set `$env:ACME_DB_PORT='55440'` in PowerShell or `export ACME_DB_PORT=55440` in a POSIX shell. Keep the same port setting for later commands.
+- **Port 55439 is busy** — before first setup set `$env:ACME_DB_PORT='55440'` in PowerShell or `export ACME_DB_PORT=55440` in a POSIX shell. The generated .env remembers this port for later commands. Shell variables take precedence over .env.
 - **Cannot connect after restarting** — use `npm start`, not the standalone server command, and confirm you are in the repository root. On Windows inspect .data/postgres.log. Never delete PostgreSQL lock files while a server might still be running.
 - **Missing password or mismatched .env** — keep .env and .data together. Restore the original .env from a private backup. To obtain a new independent demo, stop the old app and make a fresh checkout in a new directory. The new checkout creates its own credentials. Do not copy .data, .env or node_modules between computers.
 - **Missing native binary** — check platform support and npm settings, then run npm ci again with the app stopped. When the bundled binaries are unavailable use the existing PostgreSQL path below.
@@ -58,7 +58,7 @@ Run `npm run verify` with Edge or Chrome installed for full automated checks. Se
 
 Skip this section for the default setup. Use a separate checkout. Create a dedicated empty UTF-8 database called acme and a separate acme_test database with permission to create schemas. Avoid shared or production databases. Copy .env.example to .env, fill in the PostgreSQL and demo passwords and set DATABASE_URL and TEST_DATABASE_URL. Use URL-encoded credentials and a demo password of at least 12 characters.
 
-For the included Compose configuration, put a long random alphanumeric POSTGRES_PASSWORD in .env and use the same password in the URLs. Docker creates acme. Create acme_test once after the first startup.
+For the included Compose configuration, put a long random alphanumeric POSTGRES_PASSWORD in .env and use the same password in both URLs. Uncomment POSTGRES_PASSWORD and change both database URL ports from 55439 to 5434. Docker creates acme. Create acme_test once after the first startup.
 
 ```sh
 docker compose up -d --wait

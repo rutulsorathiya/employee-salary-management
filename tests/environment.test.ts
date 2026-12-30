@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { parseEnv } from 'node:util'
+import { localEnv } from '../scripts/environment.ts'
+
+test('local environment keeps application and test databases separate on the selected port', () => {
+  const env = parseEnv(localEnv(55440))
+  assert.ok(env.DATABASE_URL && env.TEST_DATABASE_URL && env.APP_ORIGIN && env.DEMO_PASSWORD)
+  const db = new URL(env.DATABASE_URL)
+  const testDb = new URL(env.TEST_DATABASE_URL)
+  assert.equal(db.port, env.ACME_DB_PORT)
+  assert.equal(testDb.port, '55440')
+  assert.equal(db.pathname, '/acme')
+  assert.equal(testDb.pathname, '/acme_test')
+  assert.equal(new URL(env.APP_ORIGIN).port, env.PORT)
+  assert.ok(db.password && db.password === testDb.password)
+  assert.ok(env.DEMO_PASSWORD.length >= 12 && env.DEMO_PASSWORD !== db.password)
+  assert.ok(parseEnv(localEnv(55440)).DEMO_PASSWORD !== env.DEMO_PASSWORD)
+  assert.throws(() => localEnv(65536))
+})
