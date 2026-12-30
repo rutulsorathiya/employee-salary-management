@@ -5,7 +5,7 @@ import { Alert, Button, LinearProgress } from '@mui/material'
 import type { Credentials, CurrentUser } from '../types/auth'
 import { sessionKey } from '../constants/queryKeys'
 import { getSession, signIn, signOut } from '../services/api/authService'
-import { ApiError } from '../services/api/apiClient'
+import { ApiError } from '../services/api/apiError'
 import { clearSession, client } from '../services/queryClient'
 
 type Auth = {

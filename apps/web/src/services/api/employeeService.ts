@@ -8,32 +8,46 @@ import type {
   profile,
   revision,
 } from '../../../../../shared/contracts'
-import { api } from './apiClient'
+import { protectedClient } from './apiClient'
 
-export function getEmployees(query: string) {
-  return api<Page<Employee>>('employees?' + query)
+export async function getEmployees(query: string, signal?: AbortSignal) {
+  const { data } = await protectedClient.get<Page<Employee>>('/employees?' + query, { signal })
+
+  return data
 }
 
-export function getEmployee(id: string) {
-  return api<Employee>('employees/' + id)
+export async function getEmployee(id: string, signal?: AbortSignal) {
+  const { data } = await protectedClient.get<Employee>('/employees/' + id, { signal })
+
+  return data
 }
 
-export function addEmployee(payload: z.infer<typeof createEmployee>) {
-  return api<Employee>('employees', 'POST', payload)
+export async function addEmployee(payload: z.infer<typeof createEmployee>) {
+  const { data } = await protectedClient.post<Employee>('/employees', payload)
+
+  return data
 }
 
-export function updateEmployee(id: string, payload: z.infer<typeof profile>) {
-  return api<Employee>('employees/' + id, 'PATCH', payload)
+export async function updateEmployee(id: string, payload: z.infer<typeof profile>) {
+  const { data } = await protectedClient.patch<Employee>('/employees/' + id, payload)
+
+  return data
 }
 
-export function getSalaryHistory(id: string, page: number) {
-  return api<Page<Revision>>('employees/' + id + '/salary-history?page=' + page)
+export async function getSalaryHistory(id: string, page: number, signal?: AbortSignal) {
+  const { data } = await protectedClient.get<Page<Revision>>(
+    '/employees/' + id + '/salary-history',
+    { params: { page }, signal },
+  )
+
+  return data
 }
 
-export function reviseSalary(id: string, payload: z.infer<typeof revision>) {
-  return api<{ employee: Employee; revisionId: string }>(
-    'employees/' + id + '/salary',
-    'PATCH',
+export async function reviseSalary(id: string, payload: z.infer<typeof revision>) {
+  const { data } = await protectedClient.patch<{ employee: Employee; revisionId: string }>(
+    '/employees/' + id + '/salary',
     payload,
   )
+
+  return data
 }

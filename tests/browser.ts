@@ -105,8 +105,21 @@ try {
       await page.locator('[name=salary]').fill(String(n))
       await page.locator('[name=reason]').fill('Annual performance review')
       await pause()
+      const revisionRequests: string[] = []
+      await page.route('**/api/employees/*/salary', async (route) => {
+        const request = route.request()
+        if (request.method() !== 'PATCH') return route.continue()
+        revisionRequests.push(request.postData() ?? '')
+        assert.ok(request.headers()['x-csrf-token'])
+        if (revisionRequests.length > 1) return route.continue()
+        await route.continue({ headers: { ...request.headers(), authorization: 'Bearer expired' } })
+      })
       await button('Save revision').click()
       await page.getByText('Annual performance review').waitFor()
+      assert.equal(revisionRequests.length, 2)
+      assert.equal(revisionRequests[0], revisionRequests[1])
+      assert.equal(refreshes, 2)
+      await page.unroute('**/api/employees/*/salary')
       await page.getByText('Salary updated.').waitFor()
       assert.equal(
         await page.locator('.summary b').last().innerText(),

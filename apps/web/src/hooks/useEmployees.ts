@@ -6,20 +6,20 @@ import { getEmployee, getEmployees, getSalaryHistory } from '../services/api/emp
 export function useEmployees(query: string) {
   return useQuery({
     queryKey: employeeKeys.list(query),
-    queryFn: () => getEmployees(query),
+    queryFn: ({ signal }) => getEmployees(query, signal),
   })
 }
 
 export function useEmployee(id?: string) {
   return useQuery({
     queryKey: employeeKeys.detail(id),
-    queryFn: id ? () => getEmployee(id) : skipToken,
+    queryFn: id ? ({ signal }) => getEmployee(id, signal) : skipToken,
   })
 }
 
 export function useSalaryHistory(id: string, page: number) {
   return useQuery({
     queryKey: employeeKeys.history(id, page),
-    queryFn: () => getSalaryHistory(id, page),
+    queryFn: ({ signal }) => getSalaryHistory(id, page, signal),
   })
 }

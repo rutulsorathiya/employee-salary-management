@@ -7,6 +7,6 @@ export function useReferences() {
   return useQuery({
     queryKey: referencesKey,
     staleTime: Infinity,
-    queryFn: getReferences,
+    queryFn: ({ signal }) => getReferences(signal),
   })
 }

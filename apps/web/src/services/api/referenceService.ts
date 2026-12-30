@@ -1,11 +1,11 @@
 import type { Country, Department } from '../../../../../shared/contracts'
-import { api } from './apiClient'
+import { protectedClient } from './apiClient'
 
-export async function getReferences() {
+export async function getReferences(signal?: AbortSignal) {
   const [countries, departments] = await Promise.all([
-    api<Country[]>('countries'),
-    api<Department[]>('departments'),
+    protectedClient.get<Country[]>('/countries', { signal }),
+    protectedClient.get<Department[]>('/departments', { signal }),
   ])
 
-  return { countries, departments }
+  return { countries: countries.data, departments: departments.data }
 }

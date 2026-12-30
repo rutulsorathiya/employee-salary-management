@@ -1,17 +1,26 @@
 import type { Summary, Distribution } from '../../../../../shared/contracts'
-import { api } from './apiClient'
+import { protectedClient } from './apiClient'
 
 type Breakdown = { country?: string; departmentId?: string; summary: Summary }
 
-export async function getAnalytics(query: string, detail: boolean) {
+export async function getAnalytics(query: string, detail: boolean, signal?: AbortSignal) {
   const currency = new URLSearchParams(query).get('currency')
 
   const [summary, countries, departments, distribution] = await Promise.all([
-    api<Summary>('analytics/summary?' + query),
-    api<Breakdown[]>('analytics/countries?' + query),
-    detail ? api<Breakdown[]>('analytics/departments?' + query) : [],
-    currency ? api<Distribution>('analytics/distribution?' + query) : undefined,
+    protectedClient.get<Summary>('/analytics/summary?' + query, { signal }),
+    protectedClient.get<Breakdown[]>('/analytics/countries?' + query, { signal }),
+    detail
+      ? protectedClient.get<Breakdown[]>('/analytics/departments?' + query, { signal })
+      : undefined,
+    currency
+      ? protectedClient.get<Distribution>('/analytics/distribution?' + query, { signal })
+      : undefined,
   ])
 
-  return { summary, countries, departments, distribution }
+  return {
+    summary: summary.data,
+    countries: countries.data,
+    departments: departments?.data ?? [],
+    distribution: distribution?.data,
+  }
 }

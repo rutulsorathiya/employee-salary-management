@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ZodError } from 'zod'
 
 import { useToast } from '../context/ToastContext'
-import { ApiError } from '../services/api/apiClient'
+import { ApiError } from '../services/api/apiError'
 import { fieldErrors, formError } from '../utils/formError'
 
 export function useFormErrors() {
