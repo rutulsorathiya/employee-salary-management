@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Button, LinearProgress } from '@mui/material'
+
 import { profile } from '../../../../shared/contracts'
 import { EmployeeForm } from '../components/EmployeeForm'
 import { SalaryHistory } from '../components/SalaryHistory'
@@ -15,16 +16,22 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
   const { id } = useParams()
   const detail = useEmployee(id)
   const refs = useReferences()
+
   const [error, setError] = useState('')
+
   const employee = detail.data
+
   if (!id) return <EmployeeForm />
   if (detail.error) return <Alert severity="error">{detail.error.message}</Alert>
   if (!employee) return <LinearProgress />
   if (edit) return <EmployeeForm employee={employee} />
+
   const active = employee.status === 'ACTIVE'
+
   return (
     <>
       <Link to="/employees">← Employees</Link>
+
       <header>
         <div>
           <h1>{employee.name}</h1>
@@ -32,6 +39,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
             {employee.employeeCode} · {employee.email}
           </p>
         </div>
+
         <div className="actions">
           <Button component={Link} to={'/employees/' + id + '/edit'} variant="outlined">
             Edit profile
@@ -40,6 +48,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
             color={active ? 'error' : 'primary'}
             onClick={async () => {
               if (!confirm((active ? 'Deactivate ' : 'Reactivate ') + employee.name + '?')) return
+
               try {
                 await updateEmployee(
                   employee.id,
@@ -48,6 +57,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
                     status: active ? 'INACTIVE' : 'ACTIVE',
                   }),
                 )
+
                 await refreshEmployees()
               } catch (err) {
                 setError(formError(err))
@@ -58,7 +68,9 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
           </Button>
         </div>
       </header>
+
       {error && <Alert severity="error">{error}</Alert>}
+
       <div className="panel summary">
         {[
           ['Role', employee.jobTitle],
@@ -73,6 +85,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
           </div>
         ))}
       </div>
+
       <SalaryHistory key={employee.id} employee={employee} />
     </>
   )

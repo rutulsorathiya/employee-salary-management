@@ -8,13 +8,17 @@ export function employeeController(employees: EmployeeService) {
     list: validated(employeeValidator.list, async ({ query }, res) => {
       res.json(await employees.list(query));
     }),
+
     create: validated(employeeValidator.create, async ({ body }, res) => {
       const employee = await employees.create(body, currentAuth(res).session.id);
+
       res.status(201).json(employee);
     }),
+
     find: validated(employeeValidator.find, async ({ params }, res) => {
       res.json(await employees.find(params.id));
     }),
+
     update: validated(employeeValidator.update, async ({ params, body }, res) => {
       res.json(await employees.update(params.id, body));
     }),

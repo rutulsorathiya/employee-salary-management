@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+
 import type { filters, Metrics } from '../../../../../shared/contracts.ts';
 import type { Db } from '../../db-connections/postgres.connection.ts';
 import { employeeWhere } from '../employee/employee.queries.ts';
@@ -10,6 +11,7 @@ export function analyticsRepository(db: Db) {
   async function groups(input: Filters, group: AnalyticsGroup) {
     const { sql, args } = employeeWhere(input);
     const field = { country: 'country', departmentId: 'department_id', overall: "'all'::text" }[group];
+
     const result = await db.query<Metrics & { key: string }>(
       `WITH ranked AS (
          SELECT ${field} AS key, currency, salary_minor,
@@ -28,10 +30,13 @@ export function analyticsRepository(db: Db) {
        ORDER BY key, currency`,
       args,
     );
+
     return result.rows;
   }
+
   async function distribution(input: Filters, lower: string[]) {
     const { sql, args } = employeeWhere(input);
+
     const results = await db.query<{ bucket: number; n: number }>(
       `SELECT width_bucket(salary_minor::bigint,$${args.length + 1}::bigint[]) AS bucket,
               count(*)::int AS n
@@ -39,8 +44,10 @@ export function analyticsRepository(db: Db) {
        GROUP BY bucket`,
       [...args, lower],
     );
+
     return new Map(results.rows.map((r) => [r.bucket, r.n]));
   }
+
   return { groups, distribution };
 }
 

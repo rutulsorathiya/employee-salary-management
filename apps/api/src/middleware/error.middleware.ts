@@ -1,5 +1,6 @@
 import { ZodError } from 'zod';
 import type { ErrorRequestHandler } from 'express';
+
 import { Failure, type FailureCode } from '../errors.ts';
 
 const statusByCode: Record<FailureCode, number> = {
@@ -19,18 +20,22 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(statusByCode[err.code]).json({ code: err.code, message: err.message });
     return;
   }
+
   if (err.code === '23505') {
     res.status(409).json({ code: 'DUPLICATE_EMPLOYEE', message: 'Employee code or email already exists.' });
     return;
   }
+
   if (err instanceof ZodError || err.code === '23503' || err.status === 400 || err.status === 413) {
     res.status(400).json({ code: 'INVALID_INPUT', message: 'Check the submitted fields.' });
     return;
   }
+
   console.error('Unexpected request failure', {
     requestId: res.getHeader('X-Request-Id'),
     name: err.name,
     code: err.code,
   });
+
   res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Unable to complete the request.' });
 };

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Dialog, Alert, TextField, LinearProgress } from '@mui/material'
+
 import type { Employee } from '../../../../shared/contracts'
 import { useAuth } from '../context/AuthContext'
 import { useSalaryHistory } from '../hooks/useEmployees'
@@ -15,8 +16,10 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [stale, setStale] = useState(false)
+
   const history = useSalaryHistory(employee.id, page)
   const { user: actor } = useAuth()
+
   return (
     <section className="panel">
       <header>
@@ -32,8 +35,10 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           Revise salary
         </Button>
       </header>
+
       {history.isLoading && <LinearProgress />}
       {history.error && <Alert severity="error">{history.error.message}</Alert>}
+
       <div className="scroll">
         <table>
           <thead>
@@ -45,6 +50,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
               )}
             </tr>
           </thead>
+
           <tbody>
             {history.data?.data.map((row) => (
               <tr key={row.id}>
@@ -67,6 +73,7 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           </tbody>
         </table>
       </div>
+
       {history.data && history.data.pagination.totalPages > 1 && (
         <>
           <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
@@ -81,17 +88,23 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           </Button>
         </>
       )}
+
       <Dialog open={open} onClose={() => !busy && setOpen(false)} aria-labelledby="revision">
         <form
           className="form panel"
           onSubmit={async (e) => {
             e.preventDefault()
+
             const values = new FormData(e.currentTarget)
+
             setBusy(true)
+
             try {
               await reviseSalary(employee.id, parseRevision(values, employee.version))
+
               setPage(1)
               await refreshEmployees()
+
               setOpen(false)
             } catch (err) {
               setStale(err instanceof ApiError && err.status === 409)
@@ -106,16 +119,21 @@ export function SalaryHistory({ employee }: { employee: Employee }) {
           }}
         >
           <h2 id="revision">Revise salary</h2>
+
           <p>
             {employee.name} · Current annual pay {money(employee.salaryMinor, employee.currency)}
           </p>
+
           <TextField
             required
             label={'New annual salary (' + employee.currency + ')'}
             name="salary"
           />
+
           <TextField required label="Reason" name="reason" multiline rows={2} />
+
           {error && <Alert severity="error">{error}</Alert>}
+
           <div className="actions">
             {stale ? (
               <Button

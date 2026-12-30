@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+
 export default defineConfig({
   build: {
     rolldownOptions: {
@@ -13,6 +14,7 @@ export default defineConfig({
 
       onLog(level, log, handler) {
         if (log.code === 'MODULE_LEVEL_DIRECTIVE' && log.message.includes('use client')) return
+
         handler(level, log)
       },
     },

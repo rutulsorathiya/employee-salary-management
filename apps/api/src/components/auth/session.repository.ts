@@ -10,6 +10,7 @@ export function sessionRepository(pool: Db) {
         'SELECT id, email, name, role, password_hash AS "passwordHash" FROM users WHERE email=$1',
         [email],
       );
+
       return result.rows[0];
     },
 
@@ -31,6 +32,7 @@ export function sessionRepository(pool: Db) {
          WHERE s.token_digest = $1 AND s.expires_at > now()`,
         [digest],
       );
+
       return result.rows[0];
     },
 

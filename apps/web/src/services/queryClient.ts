@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+
 import { employeeKeys, sessionKey } from '../constants/queryKeys'
 
 export const client = new QueryClient({

@@ -1,4 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query'
+
 import { employeeKeys } from '../constants/queryKeys'
 import { getEmployee, getEmployees, getSalaryHistory } from '../services/api/employeeService'
 

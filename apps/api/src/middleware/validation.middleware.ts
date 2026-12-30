@@ -8,6 +8,7 @@ export function validated<T>(
 ): RequestHandler {
   return async (req, res) => {
     const input = schema.parse({ params: req.params, query: req.query, body: req.body });
+
     await handle(input, res, req);
   };
 }

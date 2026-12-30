@@ -10,10 +10,13 @@ export function sessionTokens(secret: string | undefined) {
   if (!secret || !/^[a-f0-9]{64}$/i.test(secret)) {
     throw new Error('JWT_SECRET must be 32 random bytes encoded as 64 hexadecimal characters');
   }
+
   const key = Buffer.from(secret, 'hex');
+
   return {
     issue(userId: string, now = new Date()) {
       const issuedAt = Math.floor(now.getTime() / 1000);
+
       return new SignJWT({})
         .setProtectedHeader({ alg: algorithm, typ: 'JWT' })
         .setSubject(userId)
@@ -24,8 +27,10 @@ export function sessionTokens(secret: string | undefined) {
         .setExpirationTime(issuedAt + lifetimeSeconds)
         .sign(key);
     },
+
     async verify(token: string, now = new Date()) {
       if (!token) return null;
+
       try {
         const { payload } = await jwtVerify(token, key, {
           algorithms: [algorithm],
@@ -36,9 +41,11 @@ export function sessionTokens(secret: string | undefined) {
           maxTokenAge: lifetimeSeconds,
           currentDate: now,
         });
+
         return payload.sub ?? null;
       } catch (error) {
         if (error instanceof errors.JOSEError) return null;
+
         throw error;
       }
     },

@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+
 import type { Employee, createEmployee, profile, employeeQuery } from '../../../../../shared/contracts.ts';
 import { transaction, type Db } from '../../db-connections/postgres.connection.ts';
 import { paginate } from '../../db-connections/pagination.ts';
@@ -7,9 +8,11 @@ import { columns, employeeWhere, findEmployee } from './employee.queries.ts';
 export function employeeRepository(pool: Db) {
   return {
     find: (id: string) => findEmployee(pool, id),
+
     list(q: z.infer<typeof employeeQuery>) {
       const { sql, args } = employeeWhere(q);
       const field = { name: 'name', employeeCode: 'employee_code', salaryMinor: 'salary_minor' }[q.sortBy];
+
       return paginate<Employee>(
         pool,
         'FROM employees' + sql,
@@ -19,6 +22,7 @@ export function employeeRepository(pool: Db) {
         q,
       );
     },
+
     create(input: z.infer<typeof createEmployee>, actor: string) {
       return transaction(pool, async (db) => {
         const employee = (
@@ -39,15 +43,18 @@ export function employeeRepository(pool: Db) {
             ],
           )
         ).rows[0];
+
         await db.query(
           `INSERT INTO salary_revisions
              (employee_id, employee_version, new_salary_minor, currency, kind, reason, changed_by)
            VALUES ($1, 1, $2, $3, 'INITIAL', 'Initial salary', $4)`,
           [employee.id, employee.salaryMinor, employee.currency, actor],
         );
+
         return employee;
       });
     },
+
     async update(id: string, input: z.infer<typeof profile>): Promise<Employee | undefined> {
       const result = await pool.query<Employee>(
         `UPDATE employees SET
@@ -72,6 +79,7 @@ export function employeeRepository(pool: Db) {
           input.status,
         ],
       );
+
       return result.rows[0];
     },
   };

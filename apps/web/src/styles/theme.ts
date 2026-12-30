@@ -6,11 +6,14 @@ export const theme = createTheme({
     background: { default: '#f4f7f8' },
     text: { primary: '#132c40' },
   },
+
   shape: { borderRadius: 10 },
+
   typography: {
     fontFamily: '"Segoe UI",system-ui,sans-serif',
     button: { textTransform: 'none', fontWeight: 600 },
   },
+
   components: {
     MuiButton: { defaultProps: { disableElevation: true } },
     MuiTextField: { defaultProps: { size: 'small' } },

@@ -9,12 +9,17 @@ function derive(password: string, salt: Buffer) {
     ),
   );
 }
+
 export async function hashPassword(password: string) {
   const salt = randomBytes(16);
+
   return salt.toString('hex') + ':' + (await derive(password, salt)).toString('hex');
 }
+
 export async function verifyPassword(password: string, hash?: string) {
   const [salt, digest] = hash?.split(':') ?? ['', ''];
+
   const actual = await derive(password, hash ? Buffer.from(salt, 'hex') : randomBytes(16));
+
   return !!hash && timingSafeEqual(actual, Buffer.from(digest, 'hex'));
 }

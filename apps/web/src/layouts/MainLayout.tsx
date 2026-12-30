@@ -2,11 +2,14 @@ import { Suspense } from 'react'
 import { Button, LinearProgress } from '@mui/material'
 import { LayoutDashboard, ChartColumn, Layers, Users, LogOut } from 'lucide-react'
 import { NavLink, Navigate, Outlet } from 'react-router-dom'
+
 import { useAuth } from '../context/AuthContext'
 
 export function MainLayout() {
   const { user, logout } = useAuth()
+
   if (!user) return <Navigate to="/login" replace />
+
   return (
     <>
       <nav>
@@ -15,6 +18,7 @@ export function MainLayout() {
             <Layers />
             ACME
           </strong>
+
           <NavLink to="/dashboard">
             <LayoutDashboard size={18} />
             Dashboard
@@ -26,6 +30,7 @@ export function MainLayout() {
             <ChartColumn size={18} />
             Analytics
           </NavLink>
+
           <span>{user.name}</span>
           <Button
             color="inherit"
@@ -43,6 +48,7 @@ export function MainLayout() {
           </Button>
         </div>
       </nav>
+
       <main className="workspace">
         <Suspense fallback={<LinearProgress />}>
           <Outlet />

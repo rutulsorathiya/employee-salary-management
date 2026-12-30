@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { currency, filters } from '../../../../../shared/contracts.ts';
 
 export const analyticsValidator = {

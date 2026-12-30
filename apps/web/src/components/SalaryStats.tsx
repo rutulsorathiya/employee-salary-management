@@ -12,6 +12,7 @@ export function SalaryStats({ rows }: { rows: { label: string; metrics: Metrics 
             ))}
           </tr>
         </thead>
+
         <tbody>
           {rows.map(({ label, metrics: m }) => (
             <tr key={label + m.currency}>

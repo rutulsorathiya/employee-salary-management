@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Search } from 'lucide-react'
+
 import { useFilters } from '../hooks/useFilters'
 
 export function EmployeeSearch() {
   const { params, update } = useFilters()
   const value = params.get('search') ?? ''
+
   const [draft, setDraft] = useState(value)
   const [previousSearch, setPreviousSearch] = useState(value)
 
@@ -16,9 +18,12 @@ export function EmployeeSearch() {
 
   useEffect(() => {
     if (draft === value) return
+
     const timer = setTimeout(() => update('search', draft.trim()), 300)
+
     return () => clearTimeout(timer)
   }, [draft, update, value])
+
   return (
     <label className="search">
       <Search size={18} />

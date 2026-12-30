@@ -1,4 +1,5 @@
 import { Button } from '@mui/material'
+
 import { currency } from '../../../../shared/contracts'
 import { useReferences } from '../hooks/useReferences'
 import { useFilters } from '../hooks/useFilters'
@@ -6,10 +7,12 @@ import { useFilters } from '../hooks/useFilters'
 export function Filters() {
   const { params, update, reset } = useFilters()
   const refs = useReferences()
+
   const select = (key: string) => ({
     value: params.get(key) ?? '',
     onChange: (e: React.ChangeEvent<HTMLSelectElement>) => update(key, e.target.value),
   })
+
   return (
     <div className="filters">
       <select aria-label="Country" {...select('country')}>

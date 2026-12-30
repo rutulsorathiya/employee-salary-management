@@ -6,5 +6,6 @@ export async function getReferences() {
     api<Country[]>('countries'),
     api<Department[]>('departments'),
   ])
+
   return { countries, departments }
 }

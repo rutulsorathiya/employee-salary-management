@@ -1,5 +1,7 @@
 import { z } from 'zod'
+
 export const amount = z.string().regex(/^(0|[1-9]\d{0,10})$/, 'Invalid salary amount')
+
 export function toMinor(input: string) {
   const [units, cents = ''] = z
     .string()
@@ -10,48 +12,60 @@ export function toMinor(input: string) {
     )
     .parse(input)
     .split('.')
+
   return amount.parse((BigInt(units) * 100n + BigInt(cents.padEnd(2, '0'))).toString())
 }
+
 export const currency = z.enum(['INR', 'USD', 'GBP', 'EUR'])
 const status = z.enum(['ACTIVE', 'INACTIVE'])
 const name = z.string().trim().min(1).max(120)
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254))
+
 export const login = z.strictObject({ email, password: z.string().min(1).max(256) })
+
 const expectedVersion = z.int().positive().max(2147483646)
 const country = z.string().regex(/^[A-Z]{2}$/)
 const fields = z.strictObject({ name, email, jobTitle: name, departmentId: z.uuid(), country })
+
 export const createEmployee = fields.extend({
   employeeCode: z
     .string()
     .trim()
     .toUpperCase()
     .regex(/^[A-Z0-9-]{1,32}$/),
+
   currency,
   salaryMinor: amount,
 })
+
 export const profile = fields
   .partial()
   .extend({ status: status.optional(), expectedVersion })
   .refine((input) => Object.keys(input).length > 1)
+
 export const revision = z.strictObject({
   expectedVersion,
   newSalaryMinor: amount,
   reason: z.string().trim().min(1).max(500),
 })
+
 export const pagination = z.strictObject({
   page: z
     .string()
     .regex(/^[1-9]\d{0,6}$/)
     .transform(Number)
     .default(1),
+
   limit: z.enum(['10', '25', '50']).transform(Number).default(25),
 })
+
 export const filters = z.strictObject({
   country: country.optional(),
   departmentId: z.uuid().optional(),
   status: status.default('ACTIVE'),
   currency: currency.optional(),
 })
+
 export const employeeQuery = filters
   .extend({
     ...pagination.shape,
@@ -78,14 +92,18 @@ export type Employee = z.infer<typeof createEmployee> & {
   status: z.infer<typeof status>
   version: number
 }
+
 export type Session = { id: string; name: string; email: string; role: 'HR'; csrfToken: string }
 export type LoginResponse = Session & { accessToken: string }
+
 export type Department = { id: string; name: string }
 export type Country = { code: string; name: string }
+
 export type Page<T> = {
   data: T[]
   pagination: { total: number; page: number; limit: number; totalPages: number }
 }
+
 export type Revision = {
   id: string
   employeeId: string
@@ -98,6 +116,7 @@ export type Revision = {
   kind: 'INITIAL' | 'REVISION'
   createdAt: string
 }
+
 export type Metrics = {
   currency: string
   headcount: number
@@ -107,7 +126,9 @@ export type Metrics = {
   minMinor: string | null
   maxMinor: string | null
 }
+
 export type Summary = { headcount: number; salaryByCurrency: Metrics[] }
+
 export type Distribution = {
   currency: string
   bands: { lowerInclusiveMinor: string; upperExclusiveMinor: string | null; count: number }[]

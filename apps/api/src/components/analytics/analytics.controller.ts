@@ -7,12 +7,15 @@ export function analyticsController(analytics: AnalyticsService) {
     summary: validated(analyticsValidator.report, async ({ query }, res) => {
       res.json(await analytics.summary(query));
     }),
+
     countries: validated(analyticsValidator.report, async ({ query }, res) => {
       res.json(await analytics.breakdown(query, 'country'));
     }),
+
     departments: validated(analyticsValidator.report, async ({ query }, res) => {
       res.json(await analytics.breakdown(query, 'departmentId'));
     }),
+
     distribution: validated(analyticsValidator.distribution, async ({ query }, res) => {
       res.json(await analytics.distribution(query));
     }),

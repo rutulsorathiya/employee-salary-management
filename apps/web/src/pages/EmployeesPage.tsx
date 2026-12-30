@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Alert, Button, LinearProgress, TablePagination } from '@mui/material'
 import { Plus } from 'lucide-react'
+
 import { EmployeeSearch } from '../components/EmployeeSearch'
 import { Filters } from '../components/Filters'
 import { SalaryRange } from '../components/SalaryRange'
@@ -15,6 +16,7 @@ export function EmployeesPage() {
   const refs = useReferences()
   const list = useEmployees(query)
   const page = list.data?.pagination
+
   return (
     <>
       <header>
@@ -22,6 +24,7 @@ export function EmployeesPage() {
           <h1>Employees</h1>
           <p>Manage profiles and annual base salaries.</p>
         </div>
+
         <Button
           variant="contained"
           component={Link}
@@ -31,11 +34,13 @@ export function EmployeesPage() {
           Add employee
         </Button>
       </header>
+
       <section className="panel directory">
         <div className="filters">
           <EmployeeSearch />
           <Filters />
         </div>
+
         <div className="filters">
           <b>
             {page?.total.toLocaleString() ?? '…'} {page?.total === 1 ? 'employee' : 'employees'}
@@ -56,10 +61,12 @@ export function EmployeesPage() {
           </Button>
           {params.has('currency') && <SalaryRange key={params.get('currency')} />}
         </div>
+
         {list.isFetching && <LinearProgress />}
         {(list.error || refs.error) && (
           <Alert severity="error">{list.error?.message || refs.error?.message}</Alert>
         )}
+
         <div className="scroll">
           <table>
             <thead>
@@ -69,6 +76,7 @@ export function EmployeesPage() {
                 ))}
               </tr>
             </thead>
+
             <tbody>
               {list.data?.data.map((e) => (
                 <tr key={e.id}>
@@ -93,6 +101,7 @@ export function EmployeesPage() {
             </tbody>
           </table>
         </div>
+
         {list.data && !list.data.data.length && (
           <p className="empty">No employees found. Reset filters to start again.</p>
         )}

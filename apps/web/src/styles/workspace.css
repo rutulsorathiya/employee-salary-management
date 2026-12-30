@@ -2,11 +2,13 @@
   background: #112b40;
   color: white;
 }
+
 nav > div,
 .workspace {
   width: min(1240px, 94%);
   margin: auto;
 }
+
 nav > div,
 nav a,
 .filters,
@@ -18,21 +20,26 @@ header,
   align-items: center;
   gap: 12px;
 }
+
 nav > div {
   height: 68px;
 }
+
 nav .brand {
   color: white;
   font-size: 21px;
   margin-right: 38px;
 }
+
 nav .brand svg {
   color: #56ddbb;
 }
+
 nav span {
   margin-left: auto;
   font-size: 14px;
 }
+
 nav a {
   color: #c6d3de;
   height: 100%;
@@ -41,73 +48,91 @@ nav a {
   gap: 8px;
   font-size: 14px;
 }
+
 nav a.active {
   color: white;
   border-color: #52dcbb;
   background: #ffffff0a;
 }
+
 .workspace {
   padding: 32px 0 64px;
 }
+
 .workspace > .panel,
 .workspace > header {
   margin-bottom: 24px;
 }
+
 h1 {
   font-size: 30px;
   letter-spacing: -1px;
 }
+
 h2 {
   font-size: 20px;
 }
+
 p {
   font-size: 15px;
 }
+
 header,
 .summary {
   justify-content: space-between;
   flex-wrap: wrap;
 }
+
 header {
   margin-top: 12px;
 }
+
 a {
   color: #076956;
   text-decoration: none;
   font-weight: 600;
 }
+
 table a:hover {
   text-decoration: underline;
 }
+
 small {
   display: block;
   color: #5d7182;
   font-size: 12px;
   margin: 3px 0;
 }
+
 .directory {
   padding: 0;
   overflow: hidden;
 }
+
 .filters {
   gap: 10px;
   flex-wrap: wrap;
 }
+
 .directory > .filters {
   padding: 16px 20px;
 }
+
 .directory > .filters + .filters {
   padding-top: 0;
 }
+
 .filters b {
   margin-right: auto;
 }
+
 .search {
   flex: 1;
   min-width: 225px;
   padding: 0 10px;
   color: #697e8c;
 }
+
 select,
 .filters input,
 .search {
@@ -119,14 +144,17 @@ select,
   font: inherit;
   font-size: 14px;
 }
+
 select,
 .filters input {
   padding: 6px 10px;
   max-width: 100%;
 }
+
 .filters input {
   width: 110px;
 }
+
 .search input {
   width: 100%;
   border: none;
@@ -134,12 +162,15 @@ select,
   outline: none;
   min-height: 38px;
 }
+
 .search:focus-within {
   outline: 2px solid #08745e;
 }
+
 .scroll {
   overflow: auto;
 }
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -147,12 +178,14 @@ table {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
 td,
 th {
   padding: 13px 20px;
   border-top: 1px solid #e3eaee;
   font-size: 14px;
 }
+
 th {
   background: #f6f9fb;
   font-size: 12px;
@@ -160,16 +193,20 @@ th {
   text-transform: uppercase;
   color: #506679;
 }
+
 td {
   color: #354d61;
 }
+
 td:last-child,
 th:last-child {
   text-align: right;
 }
+
 tr:hover {
   background: #f8fbfc;
 }
+
 .pill {
   background: #e6f4f1;
   color: #126354;
@@ -177,80 +214,101 @@ tr:hover {
   padding: 5px 10px;
   border-radius: 15px;
 }
+
 .form {
   max-width: 560px;
   margin: auto;
   display: grid;
   gap: 18px;
 }
+
 .form label select {
   display: block;
   width: 100%;
   margin-top: 4px;
 }
+
 .form > label {
   font-size: 13px;
 }
+
 .empty {
   text-align: center;
   padding: 32px;
 }
+
 .actions {
   flex-wrap: wrap;
 }
+
 @media (max-width: 760px) {
   nav .brand {
     font-size: 14px;
     margin: 0;
     letter-spacing: 0;
   }
+
   nav span,
   nav a svg {
     display: none;
   }
+
   nav a {
     padding: 0;
     font-size: 13px;
   }
+
   nav > div {
     gap: 10px;
   }
+
   nav button {
     min-width: 0 !important;
     padding: 4px !important;
     margin-left: auto !important;
   }
+
   .workspace {
     padding-top: 12px;
   }
+
   h1 {
     font-size: 24px;
   }
+
   .filters select {
     flex: 1;
     min-width: 110px;
   }
+
   .panel {
     max-width: 100%;
   }
+
   .directory > .filters {
     padding: 12px;
   }
+
   .summary {
     display: grid;
   }
+
   .summary b {
     overflow-wrap: anywhere;
   }
+
   header p {
     overflow-wrap: anywhere;
   }
+
   .search {
     flex-basis: 100%;
   }
+
   .MuiTablePagination-toolbar {
     padding: 0 !important;
   }
+
   .MuiTablePagination-actions {
     margin: 0 !important;
   }

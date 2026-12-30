@@ -15,5 +15,6 @@ WITH source AS (
  FROM source JOIN departments d ON d.name=(ARRAY['Engineering','Finance','People','Operations','Product','Sales'])[team]
  RETURNING *
 )
+
 INSERT INTO salary_revisions(employee_id, employee_version, reason, new_salary_minor, currency, kind)
 SELECT id,1,'Initial salary',salary_minor,currency,'INITIAL' FROM employees_seed;
