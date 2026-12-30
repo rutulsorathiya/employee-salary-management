@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Drawer, IconButton, Tooltip } from '@mui/material'
+import { Drawer, IconButton, Tooltip, useMediaQuery } from '@mui/material'
 import { ChartColumn, Layers, LayoutDashboard, LogOut, Menu, Users, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
@@ -29,6 +29,7 @@ function Brand() {
 export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
   const [open, setOpen] = useState(desktop)
   const compact = desktop && !open
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const initials = user.name
     .split(/\s+/)
     .slice(0, 2)
@@ -44,8 +45,9 @@ export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
       id="main-navigation"
     >
       <div className="sidebar-heading">
-        {!compact && <Brand />}
+        <Brand />
         <IconButton
+          disableRipple={reduceMotion}
           color="inherit"
           aria-label={desktop ? toggleLabel : 'Close navigation'}
           aria-expanded={desktop ? open : undefined}
@@ -66,7 +68,7 @@ export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
               }}
             >
               <Icon size={20} aria-hidden="true" />
-              {!compact && label}
+              <span className="sidebar-label">{label}</span>
             </NavLink>
           </Tooltip>
         ))}
@@ -77,17 +79,15 @@ export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
           <span className="initials" aria-hidden="true">
             {initials}
           </span>
-          {!compact && (
-            <div>
-              <strong>{user.name}</strong>
-              <small>{user.email}</small>
-            </div>
-          )}
+          <div className="sidebar-label">
+            <strong>{user.name}</strong>
+            <small>{user.email}</small>
+          </div>
         </div>
         <Tooltip title={compact ? 'Sign out' : ''} placement="right">
           <button type="button" aria-label="Sign out" onClick={onSignOut}>
             <LogOut size={19} aria-hidden="true" />
-            {!compact && 'Sign out'}
+            <span className="sidebar-label">Sign out</span>
           </button>
         </Tooltip>
       </div>
@@ -100,6 +100,7 @@ export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
     <>
       <div className="mobile-bar">
         <IconButton
+          disableRipple={reduceMotion}
           color="inherit"
           aria-label="Open navigation"
           aria-expanded={open}
@@ -114,7 +115,13 @@ export function Sidebar({ desktop, user, onSignOut }: SidebarProps) {
       <Drawer
         open={open}
         onClose={() => setOpen(false)}
-        slotProps={{ paper: { 'aria-label': 'Navigation menu' } }}
+        transitionDuration={reduceMotion ? 0 : { enter: 300, exit: 230 }}
+        slotProps={{
+          paper: { 'aria-label': 'Navigation menu' },
+          transition: {
+            easing: { enter: 'cubic-bezier(0.2, 0, 0, 1)', exit: 'cubic-bezier(0.4, 0, 0.8, 1)' },
+          },
+        }}
       >
         {navigation}
       </Drawer>

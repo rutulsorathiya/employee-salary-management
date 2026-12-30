@@ -89,13 +89,25 @@ try {
       await page.getByText('10,000', { exact: true }).waitFor()
       if (!process.env.RECORD) {
         const navigation = page.getByRole('navigation', { name: 'Main navigation' })
-        const expandedWidth = await navigation.evaluate((el) => el.clientWidth)
+        const sidebarWidth = () =>
+          navigation.evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((animation) => animation.finished))
+            return el.clientWidth
+          })
+        const expandedWidth = await sidebarWidth()
+        const iconPosition = () =>
+          link('Employees')
+            .locator('svg')
+            .evaluate((el) => el.getBoundingClientRect().x)
+        const expandedIcon = await iconPosition()
         assert.equal(await link('Dashboard').getAttribute('aria-current'), 'page')
         await button('Collapse sidebar').click()
-        assert.ok((await navigation.evaluate((el) => el.clientWidth)) < expandedWidth)
+        assert.ok((await sidebarWidth()) < expandedWidth)
+        assert.equal(await iconPosition(), expandedIcon)
+        assert.equal(await navigation.evaluate((el) => el.scrollWidth === el.clientWidth), true)
         assert.ok(await link('Employees').isVisible())
         await button('Expand sidebar').click()
-        assert.equal(await navigation.evaluate((el) => el.clientWidth), expandedWidth)
+        assert.equal(await sidebarWidth(), expandedWidth)
       }
       const reloadToken = page.waitForResponse(f.base + '/api/auth/refresh')
       await checkLoading(

@@ -118,3 +118,7 @@ Codex replaced linear page loaders with Material UI skeletons shaped like the se
 ## Responsive sidebar
 
 The user requested a left sidebar with a hamburger menu. Codex added a collapsible desktop sidebar and a Material UI drawer on smaller screens, updated the session loading layout and added browser checks for navigation, nested active links, dismissal and sign-out.
+
+## Sidebar transitions
+
+Codex added CSS transitions for the desktop sidebar and its labels, adjusted the drawer slide on small screens and respected reduced-motion settings. Browser checks wait for the sidebar to settle and compare icon positions in both states.
