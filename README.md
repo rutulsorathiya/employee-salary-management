@@ -2,7 +2,9 @@
 
 ACME's HR team manages salaries for 10,000 employees across several countries in spreadsheets. This project aims to give HR one place to find an employee, revise their annual base salary, review the history and understand pay within each currency.
 
-**Phase 2 - System design.** The documents below describe the intended behavior. Application setup, tests and deployment are pending.
+**Phase 3 - Foundation started.** The API and web workspaces contain the framework dependencies. Application entry points, TypeScript tooling, database setup and CI are pending.
+
+Run `npm ci` at the repository root to install both workspaces. Use `npm exec -- node -v` to check the local runtime. Start scripts will follow with the application entry points.
 
 - [Architecture, security and trade-offs](docs/architecture.md)
 - [Database and transaction design](docs/database.md)
@@ -115,14 +117,14 @@ All choices below are proposed defaults. Prefer a smaller coherent stack over ad
 
 | Layer | Proposed technology |
 |---|---|
-| Frontend | React + TypeScript, Vite |
-| Component library | Material UI |
+| Frontend | React 19.3.1 + TypeScript, Vite |
+| Component library | Material UI 9.6.0 with Emotion |
 | Routing | React Router |
 | Server state | TanStack Query |
 | Forms | React Hook Form |
 | Frontend validation | Zod |
 | Charts | Recharts |
-| Backend | Node.js (built-in `node:http`) + TypeScript |
+| Backend | Node.js 26.15.1 LTS + Express 5.3.0 + TypeScript |
 | Database | PostgreSQL |
 | ORM / migrations | Prisma |
 | API | REST, JSON, Swagger/OpenAPI |
@@ -137,7 +139,9 @@ All choices below are proposed defaults. Prefer a smaller coherent stack over ad
 
 **Why PostgreSQL?** Relational constraints, atomic transactions, flexible filtering and native aggregate capabilities match the problem; it is also relevant to the applied role. SQLite is permitted by the assessment and is a simpler fallback if deployment constraints justify it.
 
-**Why Node.js directly?** The built-in `node:http` server keeps the HTTP layer small and explicit. Centralize routing, body limits, validation, session checks and error handling so individual handlers can focus on each use case.
+**Why Express?** Express routers group endpoints by feature. Shared middleware handles request limits, session checks, validation and error responses. Business rules stay in TypeScript services.
+
+**Why Material UI?** Its React 19 support and existing table, pagination, form and dialog components fit the planned HR workflows. Use one shared theme and test keyboard navigation and focus management.
 
 **Why TanStack Query instead of Redux?** Most shared state is server data. Query caching, invalidation and loading/error handling solve the actual problem; ordinary local state is enough for other UI interactions.
 
@@ -279,7 +283,7 @@ Build incrementally in vertical slices. Do not ask an agent to generate the enti
 |---|---|---|
 | 1. Product framing | Extract one-page requirements, clarify scope, assumptions and acceptance criteria. | Requirements reviewed and committed before code. |
 | 2. Architecture | HLD, schema, API contracts, trade-offs, security and testing plan. | Key decisions documented; avoid excessive upfront design. |
-| 3. Foundation | Initialize React/Node.js workspace, PostgreSQL/Prisma, lint/format/typecheck, basic CI. | Local apps start and initial checks pass. |
+| 3. Foundation | Initialize React and Express workspace, PostgreSQL/Prisma, lint/format/typecheck, basic CI. | Local apps start and initial checks pass. |
 | 4. Database/seed | Migrations, constraints, deterministic 10,000-employee seed, demo user and initial histories. | Verified exact row count and valid reference data. |
 | 5. Auth | Tests, login/logout, session checks and protected UI/API. | Unauthorized access rejected; HR can sign in. |
 | 6. Employee management | Tests, paginated API, search/filter/sort, create/edit/deactivate, frontend. | Complete HR employee-management workflow. |
@@ -311,7 +315,7 @@ flowchart TD
     G[Git repository] --> CI[CI: lint, types, tests, build]
     CI --> HOST[Deployed application over HTTPS]
     HOST --> WEB[React static build]
-    HOST --> API[Node.js REST API]
+    HOST --> API[Express REST API]
     API --> DB[(Persistent PostgreSQL)]
 ```
 
@@ -330,7 +334,7 @@ Deployment verification:
 | Segment | Demonstrate |
 |---|---|
 | Product framing | HR pain point, scope, exclusions and why analytics matter. |
-| Architecture | React/Node.js/PostgreSQL modular monolith and currency decisions. |
+| Architecture | React/Express/PostgreSQL modular monolith and currency decisions. |
 | Employee workflow | Login, 10,000 records, search, filters, pagination and employee details. |
 | Salary workflow | Revise salary, show old/new history and correct analytics update. |
 | Analytics | Country/department/currency metrics and distribution. |

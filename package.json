@@ -1,0 +1,11 @@
+{
+  "name": "employee-salary-management",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "devDependencies": {
+    "node": "26.15.1"
+  }
+}

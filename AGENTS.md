@@ -4,8 +4,8 @@ You are working on the Incubyte Software Craftsperson II assessment:
 ACME Employee Salary Management System.
 
 Read README.md and relevant docs/ before making changes.
-The project uses React, TypeScript, Node.js (`node:http`) and PostgreSQL as
-proposed defaults. Follow decisions recorded in the repository.
+Use TypeScript throughout, Express on Node.js for the API, React with
+Material UI for the web app and PostgreSQL for persistence.
 
 ## Workflow
 - Do not implement the whole application in one pass.

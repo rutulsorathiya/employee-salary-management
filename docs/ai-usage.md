@@ -16,3 +16,7 @@ Static checks matched all 16 operations against the original route list, checked
 ## Backend clarification
 
 The user specified Node.js directly. Codex checked the assessment, which leaves framework selection open, and revised the proposed backend to use TypeScript with the built-in `node:http` server. This change affects the design only. The API contract and database design remain unchanged.
+
+## Phase 3 - Framework dependencies
+
+The user chose Express on Node.js and allowed Material UI or shadcn for React. This supersedes the earlier native HTTP proposal. Codex selected Material UI to retain the planned component library, checked React peer compatibility and pinned dependencies in two npm workspaces. A clean install with strict peer checks passed. A temporary local check rendered a Material UI button with React and verified the HTTP 200 response and markup through Express. Browser testing and application startup remain pending.

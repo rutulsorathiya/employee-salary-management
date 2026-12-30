@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     HR[HR Manager] -->|HTTPS| WEB[React and TypeScript UI]
-    WEB -->|REST API| API[Node.js Modular Monolith]
+    WEB -->|REST API| API[Node.js and Express]
     subgraph Backend
       API --> AUTH[Auth module]
       API --> EMP[Employee module]
@@ -31,7 +31,7 @@ Frontend features own screens, hooks, types and components; shared code contains
 sequenceDiagram
     actor HR
     participant UI as React UI
-    participant API as Node.js Salary API
+    participant API as Express Salary API
     participant DB as PostgreSQL
     HR->>UI: Enter new salary and reason
     UI->>API: PATCH salary with expected version
@@ -54,7 +54,7 @@ Conditional update and history insertion must be in the same transaction; checki
 
 ## Module ownership
 
-The browser and API share one HTTPS origin. A Node.js server built with `node:http` serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
+The browser and API share one HTTPS origin. Express on Node.js serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
 
 | Owner | Writes | Reads and responsibilities |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ The browser and API share one HTTPS origin. A Node.js server built with `node:ht
 
 The employee creation service opens one transaction and passes its Prisma transaction client to the salary service for the initial entry. Neither module commits independently. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
 
-React keeps filters in view state and includes every filter and page in the TanStack Query key. Invalidate affected lists, employee detail, history and reports after a successful write. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
+React uses Material UI with Emotion for forms, tables, pagination and confirmation dialogs. React keeps filters in view state and includes every filter and page in the TanStack Query key. Invalidate affected lists, employee detail, history and reports after a successful write. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
 
 ## Session and security boundary
 
