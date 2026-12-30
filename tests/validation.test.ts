@@ -36,6 +36,8 @@ test('reject incomparable ranges, repeated keys, bad pagination and sort fields'
     { minSalaryMinor: '0' },
     { sortBy: 'id desc' },
     { currency: 'GBP', minSalaryMinor: '3', maxSalaryMinor: '2' },
+    { currency: 'USD', minSalaryMinor: '1.25', maxSalaryMinor: '200' },
+    { currency: 'USD', minSalaryMinor: '100', maxSalaryMinor: 'invalid' },
   ])
     assert(!employeeQuery.safeParse(query).success)
   assert.equal(employeeQuery.parse({}).limit, 25)

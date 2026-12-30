@@ -20,6 +20,9 @@ test(
     assert.equal(list.data.pagination.total, 10000)
     assert.equal(list.data.data.length, 25)
     assert.equal((await request('employees?sortBy=salaryMinor')).status, 400)
+    const malformed = await request('employees?currency=INR&minSalaryMinor=1.5&maxSalaryMinor=300')
+    assert.equal(malformed.status, 400)
+    assert.equal(malformed.data.code, 'INVALID_INPUT')
     const departmentId = (await request('departments')).data[0].id
     const input = {
       name: 'Éva 林',

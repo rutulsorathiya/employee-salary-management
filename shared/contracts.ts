@@ -1,6 +1,8 @@
 import { z } from 'zod'
 
-export const amount = z.string().regex(/^(0|[1-9]\d{0,10})$/, 'Invalid salary amount')
+export const amount = z
+  .string()
+  .regex(/^(0|[1-9]\d{0,10})$/, { error: 'Invalid salary amount', abort: true })
 
 export const salaryInput = z
   .string()
