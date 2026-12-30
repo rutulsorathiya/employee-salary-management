@@ -21,5 +21,15 @@ export function useFilters() {
     set(copy, { replace: key === 'search' })
   }
 
-  return { params, update, reset: () => set({}) }
+  function sort(field: 'name' | 'salaryMinor') {
+    const copy = new URLSearchParams(params)
+    const active = (params.get('sortBy') ?? 'name') === field
+
+    copy.set('sortBy', field)
+    copy.set('sortOrder', active && params.get('sortOrder') !== 'desc' ? 'desc' : 'asc')
+    copy.delete('page')
+    set(copy)
+  }
+
+  return { params, update, sort, reset: () => set({}) }
 }

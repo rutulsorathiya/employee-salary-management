@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Alert, Button, Skeleton, TablePagination } from '@mui/material'
-import { Plus } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from 'lucide-react'
 
 import { TableSkeletonRows } from '../components/PageSkeletons'
 import { EmployeeSearch } from '../components/EmployeeSearch'
@@ -12,13 +12,33 @@ import { useReferences } from '../hooks/useReferences'
 import { money } from '../utils/money'
 
 export function EmployeesPage() {
-  const { params, update } = useFilters()
+  const { params, update, sort } = useFilters()
   const query = params.toString()
   const refs = useReferences()
   const list = useEmployees(query)
   const loading = list.isLoading || refs.isLoading
   const data = loading ? undefined : list.data
   const page = data?.pagination
+
+  function sortableHeader(field: 'name' | 'salaryMinor', label: string) {
+    const active = (params.get('sortBy') ?? 'name') === field
+    const descending = params.get('sortOrder') === 'desc'
+    const Icon = !active ? ArrowUpDown : descending ? ArrowDown : ArrowUp
+
+    return (
+      <th scope="col" aria-sort={active ? (descending ? 'descending' : 'ascending') : undefined}>
+        <button
+          type="button"
+          className="column-sort"
+          aria-label={'Sort by ' + label.toLowerCase()}
+          onClick={() => sort(field)}
+        >
+          {label}
+          <Icon size={16} aria-hidden="true" />
+        </button>
+      </th>
+    )
+  }
 
   return (
     <>
@@ -56,20 +76,6 @@ export function EmployeesPage() {
               )
             )}
           </b>
-          <select
-            aria-label="Sort by"
-            value={params.get('sortBy') ?? 'name'}
-            onChange={(e) => update('sortBy', e.target.value)}
-          >
-            <option value="name">Name</option>
-            <option value="employeeCode">Employee ID</option>
-            {params.has('currency') && <option value="salaryMinor">Salary</option>}
-          </select>
-          <Button
-            onClick={() => update('sortOrder', params.get('sortOrder') === 'desc' ? 'asc' : 'desc')}
-          >
-            {params.get('sortOrder') === 'desc' ? 'Descending' : 'Ascending'}
-          </Button>
           {params.has('currency') && <SalaryRange key={params.get('currency')} />}
         </div>
 
@@ -81,9 +87,15 @@ export function EmployeesPage() {
           <table aria-label="Employees" aria-busy={loading}>
             <thead>
               <tr>
-                {['Employee', 'Job title', 'Department', 'Country', 'Annual salary'].map((s) => (
-                  <th key={s}>{s}</th>
-                ))}
+                {sortableHeader('name', 'Employee name')}
+                <th scope="col">Job title</th>
+                <th scope="col">Department</th>
+                <th scope="col">Country</th>
+                {params.has('currency') ? (
+                  sortableHeader('salaryMinor', 'Annual salary')
+                ) : (
+                  <th scope="col">Annual salary</th>
+                )}
               </tr>
             </thead>
 

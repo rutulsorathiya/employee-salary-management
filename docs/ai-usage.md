@@ -122,3 +122,7 @@ The user requested a left sidebar with a hamburger menu. Codex added a collapsib
 ## Sidebar transitions
 
 Codex added CSS transitions for the desktop sidebar and its labels, adjusted the drawer slide on small screens and respected reduced-motion settings. Browser checks wait for the sidebar to settle and compare icon positions in both states.
+
+## Employee table sorting
+
+Codex moved employee name sorting to the table heading and removed the sorting dropdown and separate direction button. The salary column remains sortable when a currency is selected. Browser tests exercise both name directions, keyboard activation, pagination reset and the currency filter.

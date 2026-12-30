@@ -144,7 +144,30 @@ try {
       const old = await totals.innerText()
       await pause()
       await checkLoading('/employees', () => link('Employees').click(), 'table[aria-busy="true"]')
-      await page.locator('tbody a').first().waitFor()
+      const firstEmployee = page.locator('tbody a').first()
+      await firstEmployee.waitFor()
+      if (!process.env.RECORD) {
+        const nameHeader = page.locator('th').filter({ hasText: 'Employee name' })
+        const firstName = await firstEmployee.innerText()
+        assert.equal(await label('Sort by').count(), 0)
+        assert.equal(await nameHeader.getAttribute('aria-sort'), 'ascending')
+        await Promise.all([
+          page.waitForResponse('**/api/employees?*page=2*'),
+          button('Go to next page').click(),
+        ])
+        await Promise.all([
+          page.waitForResponse('**/api/employees?*sortOrder=desc*'),
+          nameHeader.getByRole('button').click(),
+        ])
+        assert.equal(new URL(page.url()).searchParams.has('page'), false)
+        assert.equal(await nameHeader.getAttribute('aria-sort'), 'descending')
+        assert.ok((await firstEmployee.innerText()) > firstName)
+        await Promise.all([
+          page.waitForResponse('**/api/employees?*sortOrder=asc*'),
+          nameHeader.getByRole('button').press('Enter'),
+        ])
+        assert.equal(await firstEmployee.innerText(), firstName)
+      }
       await pause()
       await label('Search employees').fill('EMP-00001')
       await page.getByText('1 employee', { exact: true }).waitFor()
@@ -232,6 +255,9 @@ try {
       await button('Close navigation').waitFor({ state: 'hidden' })
       assert.equal(await button('Open navigation').getAttribute('aria-expanded'), 'false')
       await page.locator('.directory').getByLabel('Currency', { exact: true }).selectOption('INR')
+      await button('Sort by annual salary').click()
+      await page.waitForURL(/sortBy=salaryMinor/)
+      assert.equal(new URL(page.url()).searchParams.get('currency'), 'INR')
       await label('Minimum').fill('100')
       await label('Maximum').fill('10')
       await button('Apply range').click()
