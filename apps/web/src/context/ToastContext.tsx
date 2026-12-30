@@ -3,14 +3,18 @@ import { Alert, Portal, Snackbar } from '@mui/material'
 
 type Severity = 'success' | 'error'
 type Notify = (message: string, severity?: Severity) => void
-const ToastContext = createContext<Notify | null>(null)
+const ToastContext = createContext<{ notify: Notify; close: () => void } | null>(null)
+
+export function useToastActions() {
+  const actions = useContext(ToastContext)
+
+  if (!actions) throw new Error('useToastActions requires ToastProvider')
+
+  return actions
+}
 
 export function useToast() {
-  const notify = useContext(ToastContext)
-
-  if (!notify) throw new Error('useToast requires ToastProvider')
-
-  return notify
+  return useToastActions().notify
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -25,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const close = () => setToast(null)
 
   return (
-    <ToastContext.Provider value={notify}>
+    <ToastContext.Provider value={{ notify, close }}>
       {children}
       {toast && (
         <Portal>

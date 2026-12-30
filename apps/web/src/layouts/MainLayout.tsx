@@ -4,12 +4,12 @@ import { Navigate, Outlet } from 'react-router-dom'
 
 import { RouteSkeleton } from '../components/PageSkeletons'
 import { useAuth } from '../context/AuthContext'
-import { useToast } from '../context/ToastContext'
+import { useToastActions } from '../context/ToastContext'
 import { formError } from '../utils/formError'
 import { Sidebar } from './Sidebar'
 
 export function MainLayout() {
-  const notify = useToast()
+  const { notify, close } = useToastActions()
   const { user, logout } = useAuth()
   const desktop = useMediaQuery('(min-width: 1024px)')
 
@@ -18,7 +18,7 @@ export function MainLayout() {
   async function signOut() {
     try {
       await logout()
-      notify('Signed out.', 'success')
+      close()
     } catch (error) {
       notify(formError(error))
     }

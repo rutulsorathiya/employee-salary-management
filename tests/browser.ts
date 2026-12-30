@@ -239,6 +239,7 @@ try {
       await button('Sign out').click()
       await page.waitForURL(f.origin + '/login')
       await button('Sign in').waitFor()
+      assert.equal(await page.locator('.MuiSnackbar-root').count(), 0)
       await page.goto(f.origin + '/analytics')
       await page.waitForURL(f.origin + '/login')
       assert.equal((await page.request.get(f.base + '/api/employees')).status(), 401)
@@ -314,6 +315,8 @@ try {
       assert.equal(await link('Employees').getAttribute('aria-current'), 'page')
       await button('Sign out').click()
       await page.waitForURL(f.origin + '/login')
+      await button('Sign in').waitFor()
+      assert.equal(await page.locator('.MuiSnackbar-root').count(), 0)
       assert.deepEqual(errors, [])
     }
     console.log('HR browser journey passed')
