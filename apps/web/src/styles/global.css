@@ -54,7 +54,6 @@ p {
   color: #b42318;
 }
 
-.form select[aria-invalid='true'],
-.filters input[aria-invalid='true'] {
+form.filters input[aria-invalid='true'] {
   border-color: #b42318;
 }

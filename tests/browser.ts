@@ -19,6 +19,17 @@ try {
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const link = (name: string) => page.getByRole('link', { name, exact: true })
     const label = (name: string) => page.getByLabel(name, { exact: true })
+
+    async function choose(name: string, option: string) {
+      await page.getByRole('combobox', { name }).click()
+      const menu = page.getByRole('listbox')
+      await menu.waitFor()
+      const bounds = await menu.boundingBox()
+      assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= page.viewportSize()!.width)
+      await menu.getByRole('option', { name: option, exact: true }).click()
+      await menu.waitFor({ state: 'hidden' })
+    }
+
     async function checkLoading(path: string, navigate: () => Promise<unknown>, selector: string) {
       if (process.env.RECORD) return navigate()
 
@@ -135,7 +146,7 @@ try {
         await route.continue({ headers: { ...request.headers(), authorization: 'Bearer expired' } })
       })
       await pause()
-      await label('Currency').selectOption('INR')
+      await choose('Currency', 'INR')
       await page.locator('.cards').getByText('5,000', { exact: true }).waitFor()
       assert.ok(expired.size >= 2)
       assert.equal(refreshes, 1)
@@ -220,9 +231,9 @@ try {
       )
       await pause()
       await link('Analytics').click()
-      await label('Currency').selectOption('INR')
+      await choose('Currency', 'INR')
       const expected = money(String((BigInt(old.replace(/\D/g, '')) + 15000n) * 100n), 'INR')
-      await page.getByText(expected, { exact: true }).first().waitFor()
+      await totals.filter({ hasText: expected }).waitFor()
       assert.equal(await totals.innerText(), expected)
       await pause()
       await button('Sign out').click()
@@ -254,7 +265,7 @@ try {
       await link('Employees').click()
       await button('Close navigation').waitFor({ state: 'hidden' })
       assert.equal(await button('Open navigation').getAttribute('aria-expanded'), 'false')
-      await page.locator('.directory').getByLabel('Currency', { exact: true }).selectOption('INR')
+      await choose('Currency', 'INR')
       await button('Sort by annual salary').click()
       await page.waitForURL(/sortBy=salaryMinor/)
       assert.equal(new URL(page.url()).searchParams.get('currency'), 'INR')
@@ -265,7 +276,10 @@ try {
       await link('Add employee').click()
       await button('Create employee').click()
       await page.getByText('Enter an annual salary.').waitFor()
-      assert.equal(await page.locator('form [aria-invalid=true]').count(), 7)
+      assert.equal(
+        await page.locator('form [aria-invalid=true]:not([aria-hidden=true])').count(),
+        7,
+      )
       assert.equal(await page.locator('[name=employeeCode]').count(), 0)
       const data = {
         name: 'Riya Test',
@@ -275,9 +289,9 @@ try {
       }
       for (const [key, value] of Object.entries(data))
         await page.locator('[name=' + key + ']').fill(value)
-      await page.locator('[name=country]').selectOption('GB')
-      await page.locator('[name=departmentId]').selectOption({ index: 1 })
-      await page.locator('[name=currency]').selectOption('GBP')
+      await choose('Country', 'United Kingdom')
+      await choose('Department', 'Engineering')
+      await choose('Currency', 'GBP')
       await button('Create employee').click()
       await page.locator('form').getByText('This work email is already in use.').waitFor()
       assert.equal(await page.getByRole('alert').count(), 0)

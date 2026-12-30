@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Alert, Button, TextField } from '@mui/material'
+import { Alert, Button, MenuItem, TextField } from '@mui/material'
 
 import { EmployeeFormSkeleton } from './PageSkeletons'
 import { currency, type Employee } from '../../../../shared/contracts'
@@ -14,7 +14,7 @@ export function EmployeeForm({ employee }: { employee?: Employee }) {
   const navigate = useNavigate()
   const refs = useReferences()
 
-  const { field, report, notify, nativeField, errors } = useFormErrors()
+  const { field, report, notify } = useFormErrors()
   const [busy, setBusy] = useState(false)
 
   if (refs.error) return <Alert severity="error">{refs.error.message}</Alert>
@@ -63,60 +63,43 @@ export function EmployeeForm({ employee }: { employee?: Employee }) {
         defaultValue={employee?.jobTitle}
       />
 
-      <label>
-        Country
-        <select required {...nativeField('country')} defaultValue={employee?.country || ''}>
-          <option value="">Choose country</option>
-          {refs.data.countries.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        {errors.country && (
-          <span className="field-error" id="country-error">
-            {errors.country}
-          </span>
-        )}
-      </label>
+      <TextField
+        select
+        required
+        {...field('country')}
+        label="Country"
+        defaultValue={employee?.country ?? ''}
+      >
+        {refs.data.countries.map((c) => (
+          <MenuItem key={c.code} value={c.code}>
+            {c.name}
+          </MenuItem>
+        ))}
+      </TextField>
 
-      <label>
-        Department
-        <select
-          required
-          {...nativeField('departmentId')}
-          defaultValue={employee?.departmentId || ''}
-        >
-          <option value="">Choose department</option>
-          {refs.data.departments.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-        {errors.departmentId && (
-          <span className="field-error" id="departmentId-error">
-            {errors.departmentId}
-          </span>
-        )}
-      </label>
+      <TextField
+        select
+        required
+        {...field('departmentId')}
+        label="Department"
+        defaultValue={employee?.departmentId ?? ''}
+      >
+        {refs.data.departments.map((d) => (
+          <MenuItem key={d.id} value={d.id}>
+            {d.name}
+          </MenuItem>
+        ))}
+      </TextField>
 
       {!employee && (
         <>
-          <label>
-            Currency
-            <select required {...nativeField('currency')} defaultValue="">
-              <option value="">Choose currency</option>
-              {currency.options.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-            {errors.currency && (
-              <span className="field-error" id="currency-error">
-                {errors.currency}
-              </span>
-            )}
-          </label>
+          <TextField select required {...field('currency')} label="Currency" defaultValue="">
+            {currency.options.map((c) => (
+              <MenuItem key={c} value={c}>
+                {c}
+              </MenuItem>
+            ))}
+          </TextField>
           <TextField required {...field('salaryMinor')} label="Annual base salary" />
         </>
       )}

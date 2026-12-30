@@ -138,3 +138,7 @@ Codex compared the candidate brief with the requirements, commit history, local 
 ## Automatic employee IDs
 
 The user requested system-generated employee IDs as primary keys. Codex updated the form, request validation, database migration and tests. The migration retains unique UUIDs for existing URLs and salary history. Tests cover concurrent creation and rejection of client-supplied IDs.
+
+## Material UI dropdowns
+
+The user requested styled option overlays across the app. Codex replaced native selects with Material UI controls, updated form focus handling and changed browser tests to select visible menu options. Keyboard checks covered the directory filters at 320, 390 and 1440 pixels.

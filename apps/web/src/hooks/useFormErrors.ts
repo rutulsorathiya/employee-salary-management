@@ -26,7 +26,12 @@ export function useFormErrors() {
       (element) => fields[element.getAttribute('name') ?? ''],
     )
 
-    if (first instanceof HTMLElement) first.focus()
+    if (first instanceof HTMLElement) {
+      // MUI Select submits a hidden input beside its focusable trigger.
+      const control = first.parentElement?.querySelector<HTMLElement>('[role="combobox"]') ?? first
+
+      control.focus()
+    }
   }
 
   function clear(name: string) {

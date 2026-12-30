@@ -1,4 +1,4 @@
-import { Button } from '@mui/material'
+import { Button, MenuItem, Select, type SelectChangeEvent } from '@mui/material'
 
 import { currency } from '../../../../shared/contracts'
 import { useReferences } from '../hooks/useReferences'
@@ -8,39 +8,43 @@ export function Filters() {
   const { params, update, reset } = useFilters()
   const refs = useReferences()
 
-  const select = (key: string) => ({
+  const select = (key: string, label: string) => ({
+    displayEmpty: true,
+    inputProps: { 'aria-label': label },
     value: params.get(key) ?? '',
-    onChange: (e: React.ChangeEvent<HTMLSelectElement>) => update(key, e.target.value),
+    onChange: (e: SelectChangeEvent<string>) => update(key, e.target.value),
   })
 
   return (
     <div className="filters">
-      <select aria-label="Country" {...select('country')}>
-        <option value="">All countries</option>
+      <Select {...select('country', 'Country')}>
+        <MenuItem value="">All countries</MenuItem>
         {refs.data?.countries.map((c) => (
-          <option key={c.code} value={c.code}>
+          <MenuItem key={c.code} value={c.code}>
             {c.name}
-          </option>
+          </MenuItem>
         ))}
-      </select>
-      <select aria-label="Department" {...select('departmentId')}>
-        <option value="">All departments</option>
+      </Select>
+      <Select {...select('departmentId', 'Department')}>
+        <MenuItem value="">All departments</MenuItem>
         {refs.data?.departments.map((d) => (
-          <option key={d.id} value={d.id}>
+          <MenuItem key={d.id} value={d.id}>
             {d.name}
-          </option>
+          </MenuItem>
         ))}
-      </select>
-      <select aria-label="Currency" {...select('currency')}>
-        <option value="">All currencies</option>
+      </Select>
+      <Select {...select('currency', 'Currency')}>
+        <MenuItem value="">All currencies</MenuItem>
         {currency.options.map((c) => (
-          <option key={c}>{c}</option>
+          <MenuItem key={c} value={c}>
+            {c}
+          </MenuItem>
         ))}
-      </select>
-      <select aria-label="Status" {...select('status')}>
-        <option value="">Active</option>
-        <option value="INACTIVE">Inactive</option>
-      </select>
+      </Select>
+      <Select {...select('status', 'Status')}>
+        <MenuItem value="">Active</MenuItem>
+        <MenuItem value="INACTIVE">Inactive</MenuItem>
+      </Select>
       <Button onClick={reset}>Reset</Button>
     </div>
   )

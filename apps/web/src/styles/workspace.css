@@ -89,8 +89,18 @@ small {
   color: #697e8c;
 }
 
-select,
-.filters input,
+.filters .MuiSelect-root {
+  background: white;
+  font-size: 14px;
+  min-height: 40px;
+  max-width: 100%;
+}
+
+.filters .MuiSelect-root:not(:hover):not(.Mui-focused) fieldset {
+  border-color: #ced8df;
+}
+
+form.filters input,
 .search {
   background: white;
   border: 1px solid #ced8df;
@@ -101,13 +111,9 @@ select,
   font-size: 14px;
 }
 
-select,
-.filters input {
+form.filters input {
   padding: 6px 10px;
   max-width: 100%;
-}
-
-.filters input {
   width: 110px;
 }
 
@@ -205,16 +211,6 @@ tr:hover {
   gap: 18px;
 }
 
-.form label select {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-}
-
-.form > label {
-  font-size: 13px;
-}
-
 .empty {
   text-align: center;
   padding: 32px;
@@ -233,9 +229,9 @@ tr:hover {
     font-size: 24px;
   }
 
-  .filters select {
-    flex: 1;
-    min-width: 110px;
+  .filters .MuiSelect-root {
+    flex: 1 1 140px;
+    min-width: 0;
   }
 
   .panel {
