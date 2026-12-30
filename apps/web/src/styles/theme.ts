@@ -15,6 +15,11 @@ export const theme = createTheme({
   },
 
   components: {
+    MuiSkeleton: {
+      styleOverrides: {
+        root: { '@media (prefers-reduced-motion: reduce)': { animation: 'none' } },
+      },
+    },
     MuiButton: { defaultProps: { disableElevation: true } },
     MuiTextField: { defaultProps: { size: 'small' } },
   },

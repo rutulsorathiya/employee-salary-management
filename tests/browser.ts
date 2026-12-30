@@ -19,6 +19,29 @@ try {
     const button = (name: string) => page.getByRole('button', { name, exact: true })
     const link = (name: string) => page.getByRole('link', { name, exact: true })
     const label = (name: string) => page.getByLabel(name, { exact: true })
+    async function checkLoading(path: string, navigate: () => Promise<unknown>, selector: string) {
+      if (process.env.RECORD) return navigate()
+
+      const release = f.holdReads(path)
+      try {
+        await Promise.all([
+          page.waitForRequest(
+            (req) => req.method() === 'GET' && new URL(req.url()).pathname.endsWith(path),
+          ),
+          navigate(),
+        ])
+        await page
+          .locator(selector + ' .MuiSkeleton-root')
+          .first()
+          .waitFor({ timeout: 5000 })
+        assert.equal(await page.getByRole('progressbar').count(), 0)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      } finally {
+        release()
+      }
+      await page.locator(selector).first().waitFor({ state: 'hidden' })
+    }
+
     const pause = async () => {
       if (process.env.RECORD) await page.waitForTimeout(1900)
     }
@@ -65,7 +88,11 @@ try {
       assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
       await page.getByText('10,000', { exact: true }).waitFor()
       const reloadToken = page.waitForResponse(f.base + '/api/auth/refresh')
-      await page.reload()
+      await checkLoading(
+        '/analytics/summary',
+        () => page.reload(),
+        '[aria-label="Loading analytics"]',
+      )
       assert.equal((await reloadToken).status(), 200)
       await page.getByText('10,000', { exact: true }).waitFor()
 
@@ -87,20 +114,24 @@ try {
       })
       await pause()
       await label('Currency').selectOption('INR')
-      await page.getByText('5,000', { exact: true }).first().waitFor()
+      await page.locator('.cards').getByText('5,000', { exact: true }).waitFor()
       assert.ok(expired.size >= 2)
       assert.equal(refreshes, 1)
       await page.unroute('**/api/analytics/**')
       const totals = page.locator('tbody tr').first().locator('td').nth(2)
       const old = await totals.innerText()
       await pause()
-      await link('Employees').click()
-      await page.locator('tbody tr').first().waitFor()
+      await checkLoading('/employees', () => link('Employees').click(), 'table[aria-busy="true"]')
+      await page.locator('tbody a').first().waitFor()
       await pause()
       await label('Search employees').fill('EMP-00001')
       await page.getByText('1 employee', { exact: true }).waitFor()
       await pause()
-      await page.locator('tbody a').first().click()
+      await checkLoading(
+        '/salary-history',
+        () => page.locator('tbody a').first().click(),
+        'table[aria-busy="true"]',
+      )
       await page.getByText('Initial salary').waitFor()
       const original = await page.locator('.summary b').last().innerText()
       const n = BigInt(original.replace(/\D/g, '')) + 15000n

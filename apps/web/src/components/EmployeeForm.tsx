@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Alert, Button, LinearProgress, TextField } from '@mui/material'
+import { Alert, Button, TextField } from '@mui/material'
 
+import { EmployeeFormSkeleton } from './PageSkeletons'
 import { currency, type Employee } from '../../../../shared/contracts'
 import { useFormErrors } from '../hooks/useFormErrors'
 import { useReferences } from '../hooks/useReferences'
@@ -17,7 +18,7 @@ export function EmployeeForm({ employee }: { employee?: Employee }) {
   const [busy, setBusy] = useState(false)
 
   if (refs.error) return <Alert severity="error">{refs.error.message}</Alert>
-  if (!refs.data) return <LinearProgress />
+  if (!refs.data) return <EmployeeFormSkeleton edit={Boolean(employee)} />
 
   return (
     <form

@@ -1,0 +1,213 @@
+import { Skeleton } from '@mui/material'
+import { matchPath, useLocation } from 'react-router-dom'
+
+type TableSkeletonProps = {
+  columns: number
+  rows: number
+  employee?: boolean
+}
+
+export function TableSkeletonRows({ columns, rows, employee = false }: TableSkeletonProps) {
+  return Array.from({ length: rows }, (_, row) => (
+    <tr key={row} aria-hidden="true">
+      {Array.from({ length: columns }, (_, col) => (
+        <td key={col}>
+          <Skeleton
+            width={col === 0 ? 115 : 76 + ((row + col) % 3) * 12}
+            height={21}
+            sx={{ ml: col === columns - 1 ? 'auto' : 0 }}
+          />
+          {employee && col === 0 && <Skeleton width={184} height={22} />}
+        </td>
+      ))}
+    </tr>
+  ))
+}
+
+function TableSkeleton({ columns, rows, employee }: TableSkeletonProps) {
+  return (
+    <div className="scroll" aria-hidden="true">
+      <table>
+        <thead>
+          <tr>
+            {Array.from({ length: columns }, (_, i) => (
+              <th key={i}>
+                <Skeleton height={18} width={72} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <TableSkeletonRows columns={columns} rows={rows} employee={employee} />
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function AnalyticsSkeleton() {
+  return (
+    <div role="status" aria-label="Loading analytics">
+      <div className="cards">
+        {[90, 76, 84].map((width) => (
+          <article className="panel" key={width}>
+            <Skeleton
+              variant="rounded"
+              sx={{ width: { xs: 40, md: 52 }, height: { xs: 40, md: 52 } }}
+            />
+            <div>
+              <Skeleton width={width} height={24} />
+              <Skeleton width={60} height={34} />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <section className="panel directory">
+        <header>
+          <Skeleton width={175} height={30} />
+        </header>
+        <TableSkeleton rows={4} columns={7} />
+      </section>
+
+      <div className="charts">
+        {[
+          [90, 72, 63, 48, 29],
+          [22, 58, 85, 64, 32],
+        ].map((widths) => (
+          <section className="panel" key={widths[0]}>
+            <Skeleton width="50%" height={30} />
+            {widths.map((width) => (
+              <div className="bar" key={width}>
+                <Skeleton width={98} height={21} />
+                <Skeleton width={32} height={21} />
+                <Skeleton
+                  variant="rounded"
+                  width={width + '%'}
+                  height={9}
+                  sx={{ gridColumn: 'span 2' }}
+                />
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function EmployeeFormSkeleton({ edit = false }: { edit?: boolean }) {
+  return (
+    <div className="panel form" role="status" aria-label="Loading employee form">
+      <Skeleton width={160} height={30} />
+      {Array.from({ length: edit ? 5 : 8 }, (_, i) => (
+        <Skeleton key={i} variant="rounded" height={40} />
+      ))}
+      <Skeleton variant="rounded" width={144} height={36} />
+    </div>
+  )
+}
+
+function HeadingSkeleton() {
+  return (
+    <header>
+      <div>
+        <Skeleton width={230} height={44} />
+        <Skeleton width={190} height={23} />
+      </div>
+      <Skeleton variant="rounded" width={145} height={36} />
+    </header>
+  )
+}
+
+export function EmployeeSkeleton() {
+  return (
+    <>
+      <Skeleton width={112} height={24} />
+      <HeadingSkeleton />
+      <div className="panel summary" role="status" aria-label="Loading employee">
+        {[108, 124, 74, 88, 116].map((width) => (
+          <div key={width}>
+            <Skeleton width={72} height={22} />
+            <Skeleton width={width} height={24} />
+          </div>
+        ))}
+      </div>
+      <section className="panel">
+        <Skeleton width={154} height={36} />
+        <TableSkeleton columns={6} rows={3} />
+      </section>
+    </>
+  )
+}
+
+export function RouteSkeleton() {
+  const { pathname } = useLocation()
+
+  if (matchPath('/employees/new', pathname)) return <EmployeeFormSkeleton />
+  if (matchPath('/employees/:id/edit', pathname)) return <EmployeeFormSkeleton edit />
+  if (matchPath('/employees/:id', pathname)) return <EmployeeSkeleton />
+
+  const directory = matchPath('/employees', pathname)
+
+  return (
+    <>
+      <HeadingSkeleton />
+      {directory ? (
+        <section className="panel directory" role="status" aria-label="Loading employees">
+          <div className="filters">
+            <Skeleton variant="rounded" width="80%" height={40} />
+          </div>
+          <div className="filters">
+            <Skeleton variant="rounded" width="40%" height={40} />
+          </div>
+          <TableSkeleton columns={5} rows={8} employee />
+        </section>
+      ) : (
+        <>
+          <div className="filters">
+            <Skeleton variant="rounded" width="55%" height={40} />
+          </div>
+          <AnalyticsSkeleton />
+        </>
+      )}
+    </>
+  )
+}
+
+export function SessionSkeleton() {
+  const { pathname } = useLocation()
+
+  if (matchPath('/login', pathname)) {
+    return (
+      <main className="login">
+        <div className="panel" role="status" aria-label="Loading sign in">
+          <Skeleton width={96} height={30} />
+          <Skeleton width={170} height={45} />
+          <Skeleton width="92%" height={24} />
+          <Skeleton variant="rounded" height={40} />
+          <Skeleton variant="rounded" height={40} />
+          <Skeleton variant="rounded" height={36} />
+        </div>
+      </main>
+    )
+  }
+
+  return (
+    <>
+      <nav aria-hidden="true">
+        <div>
+          <Skeleton
+            variant="rounded"
+            width="40%"
+            height={26}
+            sx={{ bgcolor: 'rgba(255,255,255,0.16)' }}
+          />
+        </div>
+      </nav>
+      <main className="workspace">
+        <RouteSkeleton />
+      </main>
+    </>
+  )
+}

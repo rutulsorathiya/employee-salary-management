@@ -23,7 +23,13 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
   const base = 'http://127.0.0.1:' + addr.port
   const web = await startWeb?.(base)
   const origin = web?.origin ?? base
-  server.on('request', createApp(db, origin, randomBytes(32).toString('hex')))
+  const app = createApp(db, origin, randomBytes(32).toString('hex'))
+  let pending: { path: string; wait: Promise<void> } | undefined
+  server.on('request', async (req, res) => {
+    if (pending && req.method === 'GET' && req.url?.split('?')[0].endsWith(pending.path))
+      await pending.wait
+    if (!res.destroyed) app(req, res)
+  })
   let bearer = '',
     cookie = '',
     token = ''
@@ -59,6 +65,17 @@ export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>
     credentials,
     base,
     origin,
+    holdReads(path: string) {
+      let release!: () => void
+      const wait = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      pending = { path, wait }
+      return () => {
+        pending = undefined
+        release()
+      }
+    },
     signIn: () => request('auth/login', 'POST', credentials),
     async close() {
       await web?.close()

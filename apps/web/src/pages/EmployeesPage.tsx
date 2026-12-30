@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Alert, Button, LinearProgress, TablePagination } from '@mui/material'
+import { Alert, Button, Skeleton, TablePagination } from '@mui/material'
 import { Plus } from 'lucide-react'
 
+import { TableSkeletonRows } from '../components/PageSkeletons'
 import { EmployeeSearch } from '../components/EmployeeSearch'
 import { Filters } from '../components/Filters'
 import { SalaryRange } from '../components/SalaryRange'
@@ -15,7 +16,9 @@ export function EmployeesPage() {
   const query = params.toString()
   const refs = useReferences()
   const list = useEmployees(query)
-  const page = list.data?.pagination
+  const loading = list.isLoading || refs.isLoading
+  const data = loading ? undefined : list.data
+  const page = data?.pagination
 
   return (
     <>
@@ -43,7 +46,15 @@ export function EmployeesPage() {
 
         <div className="filters">
           <b>
-            {page?.total.toLocaleString() ?? '…'} {page?.total === 1 ? 'employee' : 'employees'}
+            {loading ? (
+              <Skeleton width={118} height={24} />
+            ) : (
+              page && (
+                <>
+                  {page.total.toLocaleString()} {page.total === 1 ? 'employee' : 'employees'}
+                </>
+              )
+            )}
           </b>
           <select
             aria-label="Sort by"
@@ -62,13 +73,12 @@ export function EmployeesPage() {
           {params.has('currency') && <SalaryRange key={params.get('currency')} />}
         </div>
 
-        {list.isFetching && <LinearProgress />}
         {(list.error || refs.error) && (
           <Alert severity="error">{list.error?.message || refs.error?.message}</Alert>
         )}
 
         <div className="scroll">
-          <table>
+          <table aria-label="Employees" aria-busy={loading}>
             <thead>
               <tr>
                 {['Employee', 'Job title', 'Department', 'Country', 'Annual salary'].map((s) => (
@@ -78,7 +88,8 @@ export function EmployeesPage() {
             </thead>
 
             <tbody>
-              {list.data?.data.map((e) => (
+              {loading && <TableSkeletonRows columns={5} rows={8} employee />}
+              {data?.data.map((e) => (
                 <tr key={e.id}>
                   <td>
                     <Link to={'/employees/' + e.id}>{e.name}</Link>
@@ -102,7 +113,7 @@ export function EmployeesPage() {
           </table>
         </div>
 
-        {list.data && !list.data.data.length && (
+        {data && !data.data.length && (
           <p className="empty">No employees found. Reset filters to start again.</p>
         )}
         {page && (

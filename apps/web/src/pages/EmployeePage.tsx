@@ -1,7 +1,8 @@
 import { useToast } from '../context/ToastContext'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Button, LinearProgress } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 
+import { EmployeeFormSkeleton, EmployeeSkeleton } from '../components/PageSkeletons'
 import { profile } from '../../../../shared/contracts'
 import { EmployeeForm } from '../components/EmployeeForm'
 import { SalaryHistory } from '../components/SalaryHistory'
@@ -23,7 +24,10 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
 
   if (!id) return <EmployeeForm />
   if (detail.error) return <Alert severity="error">{detail.error.message}</Alert>
-  if (!employee) return <LinearProgress />
+
+  if (!employee || refs.isLoading)
+    return edit ? <EmployeeFormSkeleton edit /> : <EmployeeSkeleton />
+
   if (edit) return <EmployeeForm employee={employee} />
 
   const active = employee.status === 'ACTIVE'

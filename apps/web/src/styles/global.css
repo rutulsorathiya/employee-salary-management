@@ -13,7 +13,7 @@
   display: none;
 }
 
-.login form {
+.login > .panel {
   display: grid;
   gap: 20px;
   width: min(400px, 93vw);

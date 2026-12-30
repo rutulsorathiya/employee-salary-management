@@ -1,8 +1,9 @@
 import { Suspense } from 'react'
-import { Button, LinearProgress } from '@mui/material'
+import { Button } from '@mui/material'
 import { LayoutDashboard, ChartColumn, Layers, Users, LogOut } from 'lucide-react'
 import { NavLink, Navigate, Outlet } from 'react-router-dom'
 
+import { RouteSkeleton } from '../components/PageSkeletons'
 import { useToast } from '../context/ToastContext'
 import { formError } from '../utils/formError'
 import { useAuth } from '../context/AuthContext'
@@ -54,7 +55,7 @@ export function MainLayout() {
       </nav>
 
       <main className="workspace">
-        <Suspense fallback={<LinearProgress />}>
+        <Suspense fallback={<RouteSkeleton />}>
           <Outlet />
         </Suspense>
       </main>

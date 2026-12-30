@@ -110,3 +110,7 @@ The user requested Mulish through Google Fonts. Codex added the variable font st
 ## Login password visibility
 
 Codex added a show and hide button inside the login password field. Browser checks cover the initial masked state, mouse and keyboard activation, and preservation of the typed value.
+
+## Loading states
+
+Codex replaced linear page loaders with Material UI skeletons shaped like the session screen, dashboard, employee forms, directory, profile and history. Background refreshes retain cached results. Browser checks hold API responses until the placeholders are visible.

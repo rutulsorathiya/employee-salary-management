@@ -1,7 +1,8 @@
-import { Alert, LinearProgress } from '@mui/material'
+import { Alert } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { Users, Globe2, Wallet } from 'lucide-react'
 
+import { AnalyticsSkeleton } from '../components/PageSkeletons'
 import { BarChart } from '../components/BarChart'
 import { Filters } from '../components/Filters'
 import { SalaryStats } from '../components/SalaryStats'
@@ -15,7 +16,8 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
   const q = params.toString()
   const refs = useReferences()
   const result = useAnalytics(q, detail)
-  const data = result.data
+  const loading = result.isLoading || refs.isLoading
+  const data = loading ? undefined : result.data
 
   const countryName = (code?: string) =>
     refs.data?.countries.find((c) => c.code === code)?.name ?? code ?? ''
@@ -40,7 +42,7 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
       </header>
 
       <Filters />
-      {result.isFetching && <LinearProgress />}
+      {loading && <AnalyticsSkeleton />}
       {(refs.error || result.error) && (
         <Alert severity="error">{refs.error?.message || result.error?.message}</Alert>
       )}

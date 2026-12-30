@@ -1,7 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, LinearProgress } from '@mui/material'
+import { Alert, Button } from '@mui/material'
 
+import { SessionSkeleton } from '../components/PageSkeletons'
 import type { Credentials, CurrentUser } from '../types/auth'
 import { sessionKey } from '../constants/queryKeys'
 import { getSession, signIn, signOut } from '../services/api/authService'
@@ -45,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: Infinity,
   })
 
-  if (session.isLoading) return <LinearProgress />
+  if (session.isLoading) return <SessionSkeleton />
 
   if (session.error && !(session.error instanceof ApiError && session.error.status === 401)) {
     return (
