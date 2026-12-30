@@ -19,7 +19,7 @@ try {
     }
   } else {
     await import('../apps/api/db/setup.ts')
-    console.log('Demo login: hr@example.com (see DEMO_PASSWORD in .env)')
+    console.log('Demo login: hr@example.com (use DEMO_PASSWORD from the initial setup)')
     if (mode === 'serve') {
       const { server } = await import('../apps/api/src/main.ts')
       await once(server, 'close')

@@ -71,6 +71,8 @@ Express allows credentialed GET, POST and PATCH from the React origin. Preflight
 
 ## Troubleshooting
 
+- **Refresh before submitting on page reload** - restart the API after backend changes. Run `npm start` from the repository root, then reload React. A session from the earlier cookie format requires a fresh sign-in. Only the initial seed reads the demo password to create the account. Later starts preserve the stored password.
+
 - **PowerShell prevents npm scripts** — use npm.cmd, for example `npm.cmd run seed`.
 - **Port 3100 is busy** — after seeding, update PORT in .env and set VITE_API_ORIGIN in apps/web/.env to the API URL with that port.
 - **Port 5173 is busy** - change APP_ORIGIN in .env to http://localhost:5174 and run `npm start -- --port 5174` inside apps/web.

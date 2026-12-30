@@ -94,3 +94,7 @@ The user requested Axios throughout React following the local mini-store example
 ## Inline validation feedback
 
 The user requested one error message per problem. The shared form hook now skips error toasts for fields with inline feedback. Browser checks cover empty login inputs and a duplicate employee ID, while incorrect credentials still produce a toast.
+
+## Local session recovery
+
+Codex identified a running API process that predated the refresh endpoint. After restarting the API, an isolated browser with an obsolete cookie reached sign-in on reload. A regression test reproduced a separate startup failure on an existing database. The demo password length check now runs only when the initial seed is pending.

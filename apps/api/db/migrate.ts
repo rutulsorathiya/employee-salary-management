@@ -6,8 +6,6 @@ import { hashPassword } from '../src/security/password.ts';
 const sql = (name: string) => readFile(new URL(name, import.meta.url), 'utf8');
 
 export async function setup(db: Db, password: string) {
-  if (password.length < 12) throw Error('Set a demo password of at least 12 characters');
-
   return transaction(db, async (client) => {
     await client.query('SELECT pg_advisory_xact_lock(943671)');
     await client.query('CREATE TABLE IF NOT EXISTS migrations(version text PRIMARY KEY)');
@@ -16,6 +14,8 @@ export async function setup(db: Db, password: string) {
       const applied = await client.query('INSERT INTO migrations VALUES($1) ON CONFLICT DO NOTHING', [file]);
 
       if (!applied.rowCount) continue;
+
+      if (file === 'seed.sql' && password.length < 12) throw Error('Set a demo password of at least 12 characters');
 
       await client.query(await sql(file));
 

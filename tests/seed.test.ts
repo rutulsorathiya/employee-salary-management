@@ -16,7 +16,8 @@ test(
       (await demo.request(path, 'PATCH', { expectedVersion: 1, jobTitle: 'Team lead' })).status,
       200,
     )
-    await setup(demo.db, demo.credentials.password)
+    await setup(demo.db, '')
+    assert.equal((await demo.signIn()).status, 200)
     assert.equal((await demo.request(path)).data.jobTitle, 'Team lead')
     const counts = await demo.db
       .query(`SELECT count(*)::int AS total, count(DISTINCT e.id)::int AS employees,
