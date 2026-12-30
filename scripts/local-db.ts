@@ -7,7 +7,6 @@ import { resolve } from 'node:path'
 import { createServer } from 'node:net'
 import { once } from 'node:events'
 
-const databaseDir = resolve('.data', 'cluster')
 const host = '127.0.0.1'
 
 async function portAvailable(port: number) {
@@ -25,6 +24,7 @@ async function portAvailable(port: number) {
 }
 
 export async function localDatabase() {
+  const databaseDir = resolve('.data', 'cluster')
   if (!existsSync('.env')) {
     if (existsSync(resolve(databaseDir, 'PG_VERSION')))
       throw Error('Restore the original .env for this cluster.')

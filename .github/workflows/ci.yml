@@ -1,4 +1,4 @@
-﻿name: Verify
+name: Verify
 on: [push, pull_request]
 permissions:
   contents: read
@@ -21,5 +21,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/api/package-lock.json
+            apps/web/package-lock.json
       - run: npm ci
       - run: npm run check

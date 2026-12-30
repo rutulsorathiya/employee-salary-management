@@ -1,10 +1,10 @@
 import { reports } from './analytics.ts'
 import { employeeRoutes } from './employees.ts'
 import { auth } from './auth.ts'
-import { errors } from './errors.ts'
+import { errors, Failure } from './errors.ts'
 import express from 'express'
 import helmet from 'helmet'
-import { resolve } from 'node:path'
+import cors from 'cors'
 import type { Db } from './database.ts'
 
 export function createApp(db: Db, origin: string) {
@@ -18,6 +18,25 @@ export function createApp(db: Db, origin: string) {
       strictTransportSecurity: origin.startsWith('https:'),
     }),
   )
+  const allowed = new URL(origin)
+  if (!['http:', 'https:'].includes(allowed.protocol) || allowed.origin !== origin) {
+    throw Error('APP_ORIGIN must be the exact React origin without a trailing slash.')
+  }
+  app.use(
+    '/api',
+    cors({
+      origin(requestOrigin, done) {
+        if (requestOrigin !== undefined && requestOrigin !== origin) {
+          return done(new Failure(403, 'INVALID_ORIGIN', 'Request origin rejected.'))
+        }
+        done(null, origin)
+      },
+      credentials: true,
+      methods: ['GET', 'POST', 'PATCH'],
+      allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+      maxAge: 600,
+    }),
+  )
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }))
   app.use('/api', express.json({ limit: '12kb' }), auth(db, origin))
   app.use('/api', employeeRoutes(db))
@@ -26,8 +45,5 @@ export function createApp(db: Db, origin: string) {
   app.use('/api', (_req, res) =>
     res.status(404).json({ code: 'NOT_FOUND', message: 'Unknown route' }),
   )
-  const root = resolve('apps/web/dist')
-  app.use(express.static(root))
-  app.get('/{*path}', (_req, res) => res.sendFile(resolve(root, 'index.html')))
   return app
 }

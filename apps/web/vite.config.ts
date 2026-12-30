@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 export default defineConfig({
   build: {
@@ -16,5 +17,17 @@ export default defineConfig({
       },
     },
   },
-  server: { proxy: { '/api': 'http://127.0.0.1:3100' } },
+  resolve: { dedupe: ['zod'] },
+  server: {
+    host: 'localhost',
+    port: 5173,
+    strictPort: true,
+    fs: {
+      allow: [
+        fileURLToPath(new URL('.', import.meta.url)),
+        fileURLToPath(new URL('../../shared', import.meta.url)),
+      ],
+    },
+  },
+  preview: { host: 'localhost', port: 5173, strictPort: true },
 })

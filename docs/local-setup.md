@@ -10,9 +10,9 @@ npm run seed
 npm start
 ```
 
-The local delivery is a source ZIP. Extract the ZIP into a new folder and start with `npm ci` in the directory containing package.json and package-lock.json. Do not copy .env.example for this path. npm installs workspace dependencies and the PostgreSQL package for the current platform. Normal npm install scripts and optional dependencies must be enabled.
+The local delivery is a source ZIP. Extract the ZIP into a new folder and start with `npm ci` in the directory containing package.json and package-lock.json. Do not copy .env.example for this path. The root postinstall runs npm ci separately in apps/api and apps/web. npm installs project dependencies and the PostgreSQL package for the current platform. Normal npm install scripts and optional dependencies must be enabled.
 
-Open http://localhost:3100 and use **hr@example.com**. Open the generated `.env` in your editor and use only the value of DEMO_PASSWORD as the password. No actual employee data or reusable credentials are shipped.
+Leave the API running. From the repository root in a second terminal run `npm run web`. Open http://localhost:5173 and use **hr@example.com**. Open the generated `.env` in your editor and use only the value of DEMO_PASSWORD as the password. No actual employee data or reusable credentials are shipped.
 
 ## What the seed command does
 
@@ -21,7 +21,7 @@ Open http://localhost:3100 and use **hr@example.com**. Open the generated `.env`
 3. [Migration runner](../apps/api/db/migrate.ts) takes a transaction-scoped advisory lock and records applied filenames in migrations. [001.sql](../apps/api/db/001.sql) creates users, sessions, countries, departments, employees and salary_revisions with constraints and indexes.
 4. [seed.sql](../apps/api/db/seed.sql) generates stable codes EMP-00001 through EMP-10000, fictional names, unique example.com addresses and reproducible annual salary amounts. IDs, creation times, secrets and password salts vary. The HR password is stored as an Argon2id hash in PostgreSQL.
 5. A failed setup rolls back the schema and seed transaction. Successful files are skipped on later runs. Existing profile edits, salary revisions and the initial HR password survive. Editing DEMO_PASSWORD later does not rotate the saved password.
-6. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the app. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
+6. A standalone seed run stops the cluster it started. `npm start` starts it again, checks setup and serves the JSON API. Use Ctrl+C in the terminal to stop the app. Commands that connect to an already-running instance leave it running.
 
 ## Verify your installation
 
@@ -45,10 +45,23 @@ SELECT currency, count(*) FROM employees GROUP BY currency ORDER BY currency;
 
 Run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.
 
+## React and Express configuration
+
+| File | Setting | Default |
+| --- | --- | --- |
+| .env | PORT | 3100 |
+| .env | APP_ORIGIN | http://localhost:5173 |
+| apps/web/.env | VITE_API_ORIGIN | http://localhost:3100 |
+
+The default frontend needs no environment file. To override, copy apps/web/.env.example to apps/web/.env. Never place database credentials or login secrets there. Vite embeds public settings at build time. Restart the affected processes after changing ports. Use exact origins without trailing slashes or /api.
+
+Express allows credentialed GET, POST and PATCH from the React origin. Preflights run before session checks. Login and logout require an allowed origin, and authenticated writes also need the session's CSRF token. React includes cookies on API requests. Use the same hostname for both processes so SameSite cookies remain usable.
+
 ## Troubleshooting
 
 - **PowerShell prevents npm scripts** — use npm.cmd, for example `npm.cmd run seed`.
-- **Port 3100 is busy** — after seeding, update both PORT and APP_ORIGIN in .env to the same free port. Restart and use exactly that address.
+- **Port 3100 is busy** — after seeding, update PORT in .env and set VITE_API_ORIGIN in apps/web/.env to the API URL with that port.
+- **Port 5173 is busy** - change APP_ORIGIN in .env to http://localhost:5174 and run `npm start -- --port 5174` inside apps/web.
 - **Port 55439 is busy** — before first setup set `$env:ACME_DB_PORT='55440'` in PowerShell or `export ACME_DB_PORT=55440` in a POSIX shell. The generated .env remembers this port for later commands. Shell variables take precedence over .env.
 - **Cannot connect after restarting** — use `npm start`, not the standalone server command, and confirm you are in the repository root. On Windows inspect .data/postgres.log. Never delete PostgreSQL lock files while a server might still be running.
 - **Missing password or mismatched .env** — keep .env and .data together. Restore the original .env from a private backup. To obtain a new independent demo, stop the old app and make a fresh checkout in a new directory. The new checkout creates its own credentials. Do not copy .data, .env or node_modules between computers.
@@ -74,4 +87,4 @@ npm run build
 npm run serve
 ```
 
-Stop the application with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.
+Run `npm run web` in another terminal. Stop both processes with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.

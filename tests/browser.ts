@@ -4,7 +4,8 @@ import { fixture } from './fixture.ts'
 import assert from 'node:assert/strict'
 import { money } from '../apps/web/src/services/money.ts'
 
-const f = await fixture()
+import { startTestWeb } from '../apps/web/test-server.ts'
+const f = await fixture(startTestWeb)
 try {
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
   try {
@@ -21,7 +22,8 @@ try {
     const pause = async () => {
       if (process.env.RECORD) await page.waitForTimeout(1900)
     }
-    await page.goto(f.base)
+    await page.goto(f.origin)
+    assert.notEqual(f.origin, f.base)
     const finish = process.env.RECORD ? record(page) : undefined
     try {
       await page.locator('[name=email]').fill(f.credentials.email)

@@ -1,7 +1,11 @@
-﻿import { localDatabase } from './local-db.ts'
+import { localDatabase } from './local-db.ts'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 
+import { fileURLToPath } from 'node:url'
+
+// Resolve local credentials and the persistent cluster from the repository root.
+process.chdir(fileURLToPath(new URL('..', import.meta.url)))
 const mode = process.argv[2]
 const stop = await localDatabase()
 try {

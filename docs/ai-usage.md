@@ -42,3 +42,7 @@ Phases 9 and 10. The user requested local delivery only. Codex implemented local
 Recorded the HR journey with disposable credentials, documented the local workflow and confirmed 10,000 distinct employees with matching initial history in the running UTF-8 database. No external deployment or remote CI run was performed.
 
 Local configuration. Codex preserved existing credentials, aligned the environment template with automatic setup and tested custom database ports. All 14 tests and the browser workflow passed.
+
+## Separate React and Express projects
+
+The user requested distinct projects and CORS. Codex separated the manifests, lockfiles, TypeScript settings and servers within one repository. Shared validators and the PostgreSQL bootstrap remain at the root. A preflight test reproduced a 500 before middleware was added. Afterward, all 15 tests and the cross-origin browser workflow passed locally and in a fresh installation. Login, page reload and logout were also checked on localhost ports 5173 and 3100.

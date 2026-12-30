@@ -1,4 +1,4 @@
-﻿import test from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fixture } from './fixture.ts'
 
@@ -9,7 +9,10 @@ test(
     const api = await fixture()
     t.after(api.close)
     const { request, credentials, db } = api
-    assert.equal((await request('employees')).status, 401)
+    const anonymous = await fetch(api.base + '/api/employees', { headers: { Origin: api.origin } })
+    assert.equal(anonymous.status, 401)
+    assert.equal(anonymous.headers.get('access-control-allow-origin'), api.origin)
+    assert.equal(anonymous.headers.get('access-control-allow-credentials'), 'true')
     assert.equal(
       (await request('auth/login', 'POST', credentials, { origin: 'https://invalid.example' }))
         .status,

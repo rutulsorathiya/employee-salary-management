@@ -6,23 +6,29 @@ A local HR application for maintaining employee profiles, revising annual base p
 
 ## Quick start
 
-Extract the supplied source ZIP into a new folder, or use a checkout containing this implementation. Install **Node.js 26.15.1 LTS** with npm. Use a normal user account and a writable, local folder outside OneDrive or other sync services when possible. Run these commands from the folder containing this README and the root package.json.
+Use Node.js 26.15.1 LTS with npm. Extract the complete source into a new local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
+
+From the repository root, install the tools and both projects, then initialize the demo once.
 
 ```sh
 npm ci
 npm run seed
-npm start
 ```
 
-Open **http://localhost:3100** and sign in with **hr@example.com**. Copy the value after `DEMO_PASSWORD=` from the generated **.env** file at the project root. A link opened as 127.0.0.1 has a different origin, so use localhost as shown. Keep .env private.
+Start each project from the repository root in its own terminal.
 
-- On Windows, use `npm.cmd` in place of `npm` if PowerShell blocks npm.ps1.
-- The first install downloads the runtime, packages and PostgreSQL binaries. No database server, Docker account, cloud service or manual SQL commands are needed for the default path.
-- `npm run seed` initializes local PostgreSQL, creates the databases, applies the schema and inserts demo data. This command can run again without replacing your edits.
-- `npm start` builds React, starts PostgreSQL if necessary, applies pending setup and serves the UI and Express API together. It can also handle first-time setup after `npm ci`. Leave this terminal open.
-- Stop with Ctrl+C. Run `npm start` again to reopen. The server listens on loopback. The health endpoint is http://localhost:3100/api/health.
+| Terminal | Command | Address |
+| --- | --- | --- |
+| 1. Node.js and Express | `npm start` | http://localhost:3100/api/health |
+| 2. React and Vite | `npm run web` | http://localhost:5173 |
 
-See [local database setup and troubleshooting](docs/local-setup.md) for file locations, alternate ports, an existing PostgreSQL installation and a safe way to start over.
+Alternatively open a terminal in [apps/api](apps/api) and another in [apps/web](apps/web). Run `npm start` in each. Use `npm ci` inside either directory to reinstall only that project's dependencies after initial setup.
+
+Open **http://localhost:5173**. Sign in with **hr@example.com** and the generated DEMO_PASSWORD from the private root .env file. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
+
+The root .env controls Express and PostgreSQL. The optional apps/web/.env contains only public browser configuration. Express accepts credentialed browser requests from APP_ORIGIN and the client calls VITE_API_ORIGIN directly. The API does not serve HTML.
+
+See [local setup](docs/local-setup.md) for CORS, port changes, database initialization and troubleshooting.
 
 ## Try the HR workflow
 
@@ -34,7 +40,7 @@ See [local database setup and troubleshooting](docs/local-setup.md) for file loc
 
 ## Verification
 
-With the app running, open a second terminal at the repository root.
+With the servers running, open another terminal at the repository root.
 
 | Command | Purpose |
 | --- | --- |

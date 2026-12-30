@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     HR[HR Manager] -->|HTTP on localhost| WEB[React and TypeScript UI]
-    WEB -->|REST API| API[Node.js and Express]
+    WEB -->|Credentialed CORS| API[Node.js and Express]
     subgraph Backend
       API --> AUTH[Auth module]
       API --> EMP[Employee module]
@@ -54,7 +54,7 @@ Conditional update and history insertion must be in the same transaction; checki
 
 ## Module ownership
 
-The browser and API share one loopback origin. Express on Node.js serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. The seed command applies SQL files in a transaction and records applied migrations.
+React runs on localhost:5173. The Express process on localhost:3100 exposes JSON endpoints under /api. Each project has its own lockfile and scripts. Both use shared/contracts.ts for validation. The seed command applies SQL files in a transaction and records applied migrations.
 
 | Owner | Writes | Reads and responsibilities |
 | --- | --- | --- |
@@ -70,9 +70,9 @@ React uses Material UI with Emotion for forms, tables, pagination and confirmati
 
 ## Session and security boundary
 
-Use opaque server-side sessions so logout takes effect on the next request without a token denylist. The cost is one indexed database lookup per request. Keep the same origin in development through a Vite proxy.
+Use opaque server-side sessions so logout takes effect on the next request without a token denylist. The cost is one indexed database lookup per request. The browser calls the API directly with credentials. A single configured origin is allowed. OPTIONS preflights complete before authentication.
 
-- Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login and logout. Reject missing, null or cross-origin values. Disable cross-origin access.
+- Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login and logout. Reject missing, null or cross-origin values. Reject all other browser origins.
 - Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Generate a new random 32-byte session identifier at login, invalidate any previous session supplied by that browser and store only its digest.
 - Local HTTP uses acme_local with HttpOnly, SameSite=Lax and Path=/. The HTTPS configuration switches to a Secure __Host-acme_session cookie. Enforce an eight-hour absolute expiry on the server. Delete the session and expire the cookie on logout.
 - Login and health are public. All other routes require HR authorization. Enforce a session-bound synchronizer token via X-CSRF-Token on authenticated mutations. Return it in login and current-user responses. On session loss clear cached employee data and navigate to login.
@@ -95,7 +95,7 @@ Security references include the OWASP [session management](https://cheatsheetser
 | Pagination | Offset + stable order | Cursor pagination may scale better at very large volumes; 10,000 records do not justify it initially. |
 | Analytics | SQL aggregation on demand | Precomputed summaries/caching add invalidation complexity; measure first. |
 | State | TanStack Query and local React state | Redux unnecessary for primarily server-driven data. |
-| Deployment | Prefer a simple same-origin service plus persistent DB | Separate web/API hosting allows independent deploys but adds origin/security configuration. |
+| Deployment | Separate local React and Express servers | Independent startup requires an exact CORS origin and credentialed requests. |
 | AI in product | No chatbot in MVP | AI is required as a development method, not an end-user feature. |
 | Import/export | Optional after core workflow | Import helps Excel migration but adds schema mapping, duplicate handling and validation complexity. |
 

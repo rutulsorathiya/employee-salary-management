@@ -5,7 +5,8 @@ import { database } from '../apps/api/src/database.ts'
 import { setup } from '../apps/api/db/migrate.ts'
 import { createApp } from '../apps/api/src/app.ts'
 
-export async function fixture() {
+type TestWeb = { origin: string; close: () => Promise<void> }
+export async function fixture(startWeb?: (apiOrigin: string) => Promise<TestWeb>) {
   const url = new URL(process.env.TEST_DATABASE_URL ?? '')
   if (!url.pathname.endsWith('_test')) throw Error('Use a dedicated _test database')
   const schema = 'spec_' + randomBytes(8).toString('hex')
@@ -20,8 +21,9 @@ export async function fixture() {
   const addr = server.address()
   if (!addr || typeof addr === 'string') throw Error('No TCP server')
   const base = 'http://127.0.0.1:' + addr.port
-  const origin = base
-  server.on('request', createApp(db, base))
+  const web = await startWeb?.(base)
+  const origin = web?.origin ?? base
+  server.on('request', createApp(db, origin))
   let cookie = '',
     token = ''
   async function request(
@@ -53,8 +55,10 @@ export async function fixture() {
     request,
     credentials,
     base,
+    origin,
     signIn: () => request('auth/login', 'POST', credentials),
     async close() {
+      await web?.close()
       server.close()
       await db.end()
       await admin.query('DROP SCHEMA ' + schema + ' CASCADE')

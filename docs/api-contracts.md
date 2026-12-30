@@ -2,6 +2,10 @@
 
 [OpenAPI 3.0.3](openapi.yaml) defines request and response shapes under `/api`. This document defines rules that span fields or requests. These routes run on the local Express server. See the README for startup instructions.
 
+## Browser access
+
+The React project runs at http://localhost:5173 and calls http://localhost:3100/api directly. Set APP_ORIGIN to the exact UI origin. Set VITE_API_ORIGIN to the API origin without /api. Preflight requests are handled before session lookup. CORS allows GET, POST and PATCH with Content-Type and X-CSRF-Token. Send cookies with credentials included. Requests with an untrusted Origin receive 403.
+
 ## Requests and access
 
 All responses with a body use JSON. Reject unknown request fields, unsupported query parameters and repeated scalar parameters. Trim text before validation except credentials. Accept country codes from the reference endpoint and use them as country foreign keys. Use UUIDs for employee paths and department IDs. Employee codes identify people in the UI and remain immutable.
