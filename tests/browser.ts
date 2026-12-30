@@ -87,6 +87,16 @@ try {
       await page.waitForURL(f.origin + '/dashboard')
       assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
       await page.getByText('10,000', { exact: true }).waitFor()
+      if (!process.env.RECORD) {
+        const navigation = page.getByRole('navigation', { name: 'Main navigation' })
+        const expandedWidth = await navigation.evaluate((el) => el.clientWidth)
+        assert.equal(await link('Dashboard').getAttribute('aria-current'), 'page')
+        await button('Collapse sidebar').click()
+        assert.ok((await navigation.evaluate((el) => el.clientWidth)) < expandedWidth)
+        assert.ok(await link('Employees').isVisible())
+        await button('Expand sidebar').click()
+        assert.equal(await navigation.evaluate((el) => el.clientWidth), expandedWidth)
+      }
       const reloadToken = page.waitForResponse(f.base + '/api/auth/refresh')
       await checkLoading(
         '/analytics/summary',
@@ -201,7 +211,14 @@ try {
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'Mobile dashboard overflow',
       )
+      await button('Open navigation').click()
+      await button('Close navigation').waitFor()
+      await page.keyboard.press('Escape')
+      await button('Close navigation').waitFor({ state: 'hidden' })
+      await button('Open navigation').click()
       await link('Employees').click()
+      await button('Close navigation').waitFor({ state: 'hidden' })
+      assert.equal(await button('Open navigation').getAttribute('aria-expanded'), 'false')
       await page.locator('.directory').getByLabel('Currency', { exact: true }).selectOption('INR')
       await label('Minimum').fill('100')
       await label('Maximum').fill('10')
@@ -239,6 +256,11 @@ try {
       page.once('dialog', (dialog) => dialog.accept())
       await button('Deactivate').click()
       await button('Reactivate').waitFor()
+      await page.setViewportSize({ width: 820, height: 1024 })
+      await button('Open navigation').click()
+      assert.equal(await link('Employees').getAttribute('aria-current'), 'page')
+      await button('Sign out').click()
+      await page.waitForURL(f.origin + '/login')
       assert.deepEqual(errors, [])
     }
     console.log('HR browser journey passed')

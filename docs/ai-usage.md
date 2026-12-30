@@ -114,3 +114,7 @@ Codex added a show and hide button inside the login password field. Browser chec
 ## Loading states
 
 Codex replaced linear page loaders with Material UI skeletons shaped like the session screen, dashboard, employee forms, directory, profile and history. Background refreshes retain cached results. Browser checks hold API responses until the placeholders are visible.
+
+## Responsive sidebar
+
+The user requested a left sidebar with a hamburger menu. Codex added a collapsible desktop sidebar and a Material UI drawer on smaller screens, updated the session loading layout and added browser checks for navigation, nested active links, dismissal and sign-out.

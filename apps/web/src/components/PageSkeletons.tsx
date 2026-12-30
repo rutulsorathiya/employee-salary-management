@@ -194,20 +194,18 @@ export function SessionSkeleton() {
   }
 
   return (
-    <>
-      <nav aria-hidden="true">
-        <div>
-          <Skeleton
-            variant="rounded"
-            width="40%"
-            height={26}
-            sx={{ bgcolor: 'rgba(255,255,255,0.16)' }}
-          />
-        </div>
-      </nav>
+    <div className="app-shell">
+      <div className="sidebar-placeholder" aria-hidden="true">
+        <Skeleton
+          variant="rounded"
+          width={140}
+          height={26}
+          sx={{ bgcolor: 'rgba(255,255,255,0.16)' }}
+        />
+      </div>
       <main className="workspace">
         <RouteSkeleton />
       </main>
-    </>
+    </div>
   )
 }

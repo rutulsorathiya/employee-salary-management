@@ -24,7 +24,7 @@ Start each project from the repository root in its own terminal.
 
 Alternatively open a terminal in [apps/api](apps/api) and another in [apps/web](apps/web). Run `npm start` in each. Use `npm ci` inside either directory to reinstall only that project's dependencies after initial setup.
 
-Open **http://localhost:5173/login**. Sign in with **hr@example.com** and password **123456** for the local demo. After sign-in, the app opens Dashboard. Use the navigation bar to access Employees and Analytics. Sign out revokes the session and returns you to the login screen. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
+Open **http://localhost:5173/login**. Sign in with **hr@example.com** and password **123456** for the local demo. After sign-in, the app opens Dashboard. Use the left sidebar to access Employees and Analytics. On smaller screens, open it with the menu button. Sign out revokes the session and returns you to the login screen. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
 
 The root .env controls Express and PostgreSQL. The optional apps/web/.env contains only public browser configuration. Express accepts credentialed browser requests from APP_ORIGIN and the client calls VITE_API_ORIGIN directly. The API does not serve HTML.
 

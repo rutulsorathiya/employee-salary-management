@@ -14,7 +14,7 @@ Run `npm run lint` here to check the web project using the root ESLint configura
 
 ## Frontend structure
 
-Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/App.tsx) for routing. The login page is public. [MainLayout](src/layouts/MainLayout.tsx) checks the signed-in user before rendering the navigation bar and child routes.
+Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/App.tsx) for routing. The login page is public. [MainLayout](src/layouts/MainLayout.tsx) checks the signed-in user before rendering the [sidebar](src/layouts/Sidebar.tsx) and child routes. At widths of 1024 pixels or more, the menu button switches between full labels and icons. Smaller screens use a temporary drawer that closes on navigation, Escape or a backdrop click.
 
 | Folder under src | Responsibility |
 | --- | --- |

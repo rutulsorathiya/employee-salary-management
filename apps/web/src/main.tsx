@@ -11,6 +11,7 @@ import { theme } from './styles/theme'
 import './styles/analytics.css'
 import './styles/global.css'
 import './styles/workspace.css'
+import './styles/sidebar.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
