@@ -1,8 +1,12 @@
 import js from '@eslint/js'
+import stylistic from '@stylistic/eslint-plugin'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import prettier from 'eslint-config-prettier/flat'
 import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
+
+const blocks = ['if', 'for', 'while', 'switch', 'try', 'function', 'class', 'multiline-block-like']
+const guard = { selector: 'IfStatement', lineMode: 'singleline' }
 
 export default defineConfig(
   globalIgnores([
@@ -33,4 +37,25 @@ export default defineConfig(
     extends: [reactHooks.configs.flat.recommended],
   },
   prettier,
+  {
+    files: ['apps/**/*.{ts,tsx}', 'shared/**/*.ts'],
+    plugins: { '@stylistic': stylistic },
+    rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: 'import', next: '*' },
+        { blankLine: 'any', prev: 'import', next: 'import' },
+        { blankLine: 'always', prev: '*', next: [...blocks, 'return', 'multiline-export'] },
+        { blankLine: 'always', prev: blocks, next: '*' },
+        { blankLine: 'always', prev: ['const', 'let'], next: 'expression' },
+        { blankLine: 'always', prev: 'expression', next: ['const', 'let'] },
+        { blankLine: 'any', prev: guard, next: guard },
+        {
+          blankLine: 'any',
+          prev: 'expression',
+          next: { selector: 'ReturnStatement[argument=null]' },
+        },
+      ],
+    },
+  },
 )

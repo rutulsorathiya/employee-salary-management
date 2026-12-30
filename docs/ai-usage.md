@@ -70,3 +70,7 @@ The user requested Prettier, ESLint and Husky. Codex replaced Oxlint with a shar
 ## Express feature organization
 
 The user requested an architecture review against a local TypeScript microservice. Codex inspected its two Express routing layouts and chose feature folders, centralized route registration, typed controllers and validation middleware for this API. The project retains shared Zod schemas, native TypeScript execution and PostgreSQL repositories. Codex added a failing request-ID test, implemented server-generated IDs, and extended tests for authorization order and salary history validation. The local verification run passed all 28 tests and the browser workflow. The reference repository remained read-only.
+
+## Source spacing
+
+The user requested clearer vertical spacing in React and Express. Codex followed the existing spacing edits in the API entry point and salary module, grouped related statements and separated methods, JSX sections and CSS rules. The application diff was checked against Git to confirm only blank lines changed. ESLint Stylistic now checks statement spacing in both apps and the shared TypeScript contracts.

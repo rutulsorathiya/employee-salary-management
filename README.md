@@ -63,6 +63,8 @@ Install dependencies with `npm ci` at the repository root. In a Git checkout, th
 
 [The pre-commit hook](.husky/pre-commit) uses lint-staged to check staged JavaScript and TypeScript with ESLint, including React Hooks rules in the frontend. Prettier checks those files, CSS and JSON. Generated files and dependency lockfiles are excluded. If a commit changes API source, database scripts or shared contracts, Husky also runs `npm run check:api` against the working tree. A failed check stops the commit and leaves your edits available for review.
 
+Keep related declarations together. Use one blank line between import groups, setup, validation, actions and returns. Separate adjacent methods, major JSX sections and CSS rules. ESLint checks statement spacing in both apps and the shared contracts.
+
 To fix a failure, run `npm run lint:fix` and `npm run format` or edit the reported files manually. Review the changes, stage the intended files and commit again. The fix commands work across the project. Use `npm run check` for the full CI checks including types, tests and the build.
 
 ## Design and scope
