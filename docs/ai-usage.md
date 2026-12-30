@@ -12,3 +12,7 @@ Decisions proposed by Codex for review include server-side sessions with an eigh
 
 The OpenAPI file passed structural validation with Swagger CLI 4.0.4. Runtime behavior, database rollback, authorization, CI and latency still require verification after implementation.
 Static checks matched all 16 operations against the original route list, checked authentication and CSRF declarations, resolved local links, and validated example payloads, salary boundaries and profile field restrictions against the schemas.
+
+## Backend clarification
+
+The user specified Node.js directly. Codex checked the assessment, which leaves framework selection open, and revised the proposed backend to use TypeScript with the built-in `node:http` server. This change affects the design only. The API contract and database design remain unchanged.

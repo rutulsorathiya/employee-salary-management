@@ -122,7 +122,7 @@ All choices below are proposed defaults. Prefer a smaller coherent stack over ad
 | Forms | React Hook Form |
 | Frontend validation | Zod |
 | Charts | Recharts |
-| Backend | Node.js + NestJS + TypeScript |
+| Backend | Node.js (built-in `node:http`) + TypeScript |
 | Database | PostgreSQL |
 | ORM / migrations | Prisma |
 | API | REST, JSON, Swagger/OpenAPI |
@@ -137,7 +137,7 @@ All choices below are proposed defaults. Prefer a smaller coherent stack over ad
 
 **Why PostgreSQL?** Relational constraints, atomic transactions, flexible filtering and native aggregate capabilities match the problem; it is also relevant to the applied role. SQLite is permitted by the assessment and is a simpler fallback if deployment constraints justify it.
 
-**Why NestJS?** Feature modules, dependency injection, validation, guard-based authorization and testability provide a maintainable structure without requiring microservices.
+**Why Node.js directly?** The built-in `node:http` server keeps the HTTP layer small and explicit. Centralize routing, body limits, validation, session checks and error handling so individual handlers can focus on each use case.
 
 **Why TanStack Query instead of Redux?** Most shared state is server data. Query caching, invalidation and loading/error handling solve the actual problem; ordinary local state is enough for other UI interactions.
 
@@ -279,9 +279,9 @@ Build incrementally in vertical slices. Do not ask an agent to generate the enti
 |---|---|---|
 | 1. Product framing | Extract one-page requirements, clarify scope, assumptions and acceptance criteria. | Requirements reviewed and committed before code. |
 | 2. Architecture | HLD, schema, API contracts, trade-offs, security and testing plan. | Key decisions documented; avoid excessive upfront design. |
-| 3. Foundation | Initialize React/NestJS workspace, PostgreSQL/Prisma, lint/format/typecheck, basic CI. | Local apps start and initial checks pass. |
+| 3. Foundation | Initialize React/Node.js workspace, PostgreSQL/Prisma, lint/format/typecheck, basic CI. | Local apps start and initial checks pass. |
 | 4. Database/seed | Migrations, constraints, deterministic 10,000-employee seed, demo user and initial histories. | Verified exact row count and valid reference data. |
-| 5. Auth | Tests, login/logout, guards and protected UI/API. | Unauthorized access rejected; HR can sign in. |
+| 5. Auth | Tests, login/logout, session checks and protected UI/API. | Unauthorized access rejected; HR can sign in. |
 | 6. Employee management | Tests, paginated API, search/filter/sort, create/edit/deactivate, frontend. | Complete HR employee-management workflow. |
 | 7. Salary revisions | Test rules and concurrency; atomic revision/history; UI form and timeline. | Valid change and audit history work; rollback/conflict tested. |
 | 8. Analytics | Test monetary rules; summary, department/country metrics and distribution; dashboard charts. | Correct currency-aware metrics with consistent filters. |
@@ -311,7 +311,7 @@ flowchart TD
     G[Git repository] --> CI[CI: lint, types, tests, build]
     CI --> HOST[Deployed application over HTTPS]
     HOST --> WEB[React static build]
-    HOST --> API[NestJS REST API]
+    HOST --> API[Node.js REST API]
     API --> DB[(Persistent PostgreSQL)]
 ```
 
@@ -330,7 +330,7 @@ Deployment verification:
 | Segment | Demonstrate |
 |---|---|
 | Product framing | HR pain point, scope, exclusions and why analytics matter. |
-| Architecture | React/NestJS/PostgreSQL modular monolith and currency decisions. |
+| Architecture | React/Node.js/PostgreSQL modular monolith and currency decisions. |
 | Employee workflow | Login, 10,000 records, search, filters, pagination and employee details. |
 | Salary workflow | Revise salary, show old/new history and correct analytics update. |
 | Analytics | Country/department/currency metrics and distribution. |

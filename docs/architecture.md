@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TD
     HR[HR Manager] -->|HTTPS| WEB[React and TypeScript UI]
-    WEB -->|REST API| API[NestJS Modular Monolith]
+    WEB -->|REST API| API[Node.js Modular Monolith]
     subgraph Backend
       API --> AUTH[Auth module]
       API --> EMP[Employee module]
@@ -21,7 +21,7 @@ flowchart TD
     DAL --> DB[(PostgreSQL)]
 ```
 
-Use a single backend deployment organized by business capability. Controllers handle HTTP input and response mapping; services enforce business rules and orchestrate operations; Prisma performs data access. Introduce focused repository abstractions only when they improve testing or isolate complex queries. Avoid excessive generic CRUD abstractions.
+Use a single backend deployment organized by business capability. HTTP handlers map requests and responses. Services enforce business rules and coordinate operations. Prisma handles data access. Introduce focused repository abstractions only when they improve testing or isolate complex queries. Avoid excessive generic CRUD abstractions.
 
 Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
 
@@ -31,7 +31,7 @@ Frontend features own screens, hooks, types and components; shared code contains
 sequenceDiagram
     actor HR
     participant UI as React UI
-    participant API as NestJS Salary API
+    participant API as Node.js Salary API
     participant DB as PostgreSQL
     HR->>UI: Enter new salary and reason
     UI->>API: PATCH salary with expected version
@@ -54,7 +54,7 @@ Conditional update and history insertion must be in the same transaction; checki
 
 ## Module ownership
 
-The browser and API share one HTTPS origin. NestJS serves the Vite build and reserves /api for JSON. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
+The browser and API share one HTTPS origin. A Node.js server built with `node:http` serves the Vite build and reserves `/api` for JSON. Unknown API paths return JSON errors and never fall through to the React application. Run one application and one persistent PostgreSQL database. Prisma migrations run as a release step. Seed only an explicitly selected demo database.
 
 | Owner | Writes | Reads and responsibilities |
 | --- | --- | --- |
