@@ -34,7 +34,7 @@ export function fieldErrors(error: ZodError, form: HTMLFormElement) {
 }
 
 export function formError(error: unknown) {
-  if (error instanceof ZodError) return 'Check the highlighted fields.'
+  if (error instanceof ZodError) return 'Unable to validate this form. Please try again.'
 
   if (error instanceof TypeError)
     return 'Unable to reach the server. Check your connection and try again.'

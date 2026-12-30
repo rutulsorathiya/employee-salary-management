@@ -16,7 +16,11 @@ export function useFormErrors() {
       fields[error.field] = error.message
 
     setErrors(fields)
-    notify(formError(error))
+
+    if (!Object.keys(fields).length) {
+      notify(formError(error))
+      return
+    }
 
     const first = Array.from(form.elements).find(
       (element) => fields[element.getAttribute('name') ?? ''],

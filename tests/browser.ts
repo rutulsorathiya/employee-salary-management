@@ -31,7 +31,7 @@ try {
         await button('Sign in').click()
         await page.getByText('Enter your work email.').waitFor({ timeout: 3000 })
         await page.getByText('Enter your password.').waitFor()
-        await page.getByRole('alert').filter({ hasText: 'Check the highlighted fields.' }).waitFor()
+        assert.equal(await page.getByRole('alert').count(), 0)
         assert.equal(await page.locator('[aria-invalid=true]').count(), 2)
         await page.locator('[name=email]').fill('invalid')
         await button('Sign in').click()
@@ -174,7 +174,7 @@ try {
       const data = {
         name: 'Riya Test',
         email: 'riya@example.com',
-        employeeCode: 'EX-01',
+        employeeCode: 'EMP-00001',
         jobTitle: 'Engineer',
         salaryMinor: '50000.05',
       }
@@ -183,6 +183,10 @@ try {
       await page.locator('[name=country]').selectOption('GB')
       await page.locator('[name=departmentId]').selectOption({ index: 1 })
       await page.locator('[name=currency]').selectOption('GBP')
+      await button('Create employee').click()
+      await page.locator('form').getByText('This employee ID is already in use.').waitFor()
+      assert.equal(await page.getByRole('alert').count(), 0)
+      await page.locator('[name=employeeCode]').fill('EX-01')
       await button('Create employee').click()
       await page.getByText('Riya Test', { exact: true }).waitFor()
       await link('Edit profile').click()

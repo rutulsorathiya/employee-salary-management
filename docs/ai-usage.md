@@ -90,3 +90,7 @@ The user requested consistent inline form errors and toast messages. Codex added
 ## Axios client migration
 
 The user requested Axios throughout React following the local mini-store example. Codex reviewed its service layout and adapted the separate clients, timeout, authentication interceptors and error normalization to TypeScript. The salary app retains its HttpOnly refresh cookie and in-memory access token. Tests cover error mapping and replay of a rejected salary update after session renewal.
+
+## Inline validation feedback
+
+The user requested one error message per problem. The shared form hook now skips error toasts for fields with inline feedback. Browser checks cover empty login inputs and a duplicate employee ID, while incorrect credentials still produce a toast.
