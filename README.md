@@ -1,6 +1,6 @@
 # Employee Salary Management
 
-A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
+A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation within each currency. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
 [![Employee Salary Management product tour featuring the dashboard and salary history](docs/product-tour.jpg)](docs/product-tour.mp4)
 
@@ -50,12 +50,22 @@ See [local setup](docs/local-setup.md) for CORS, port changes, database initiali
 
 The root [package.json](package.json) coordinates installation, verification and development commands. Each app has its own package.json and lockfile. Run commands from the repository root unless a section specifies another directory.
 
+## Choose a screen
+
+| Screen | What to look for | Tour |
+| --- | --- | --- |
+| Dashboard | Workforce totals, active annual payroll and the five latest salary changes | [00:12](docs/product-tour.md#0012-dashboard) |
+| Analytics | Pay ranges, salary bands and headcount by department | [00:26](docs/product-tour.md#0026-salary-analysis) |
+| Employees | Search, sort, filter and open an employee profile | [00:45](docs/product-tour.md#0045-employee-directory) |
+| Salary history | Revise annual pay and review the timeline | [01:17](docs/product-tour.md#0117-salary-revisions) |
+| Analytics after a raise | Check the new total and monthly revision count | [01:38](docs/product-tour.md#0138-pay-analytics) |
+
 ## Try the HR workflow
 
 1. On Dashboard, check the 10,000 employees (9,900 active and 100 inactive), country counts and recent salary changes. Annual payroll includes active employees only. Open INR to explore salary bands, department and country comparisons and monthly revisions in Analytics.
 2. Open Employees. Search for `EMP-00382` and open **Aarav A. Adams**. His timeline shows the initial salary and two sample revisions, newest first. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
 3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The timeline shows the reason, previous and new amounts, author and time in UTC. Percentage changes appear when the previous salary was above zero.
-4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.
+4. Return to Analytics and select INR. In the [recorded example](docs/product-tour.md), changing annual pay from INR 13,20,000 to INR 14,52,000 increases the total by INR 1,32,000. The active INR headcount stays at 4,950 and the current month gains one revision. An edit from another browser with an older version should prompt a refresh.
 5. Create a test employee. Their employee ID appears automatically after saving. Edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
 
 ## Verification

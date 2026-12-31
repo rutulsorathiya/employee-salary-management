@@ -17,11 +17,18 @@ HR managers can maintain employee records, track changes in annual pay and compa
 - Record the starting salary and every revision together with its history entry. Require a reason for each revision and retain the previous amount, new amount, date and HR user.
 - Apply revisions immediately. Keep profile updates separate from salary changes. Reject stale edits and duplicate work emails.
 
-## Reporting
+## Dashboard
 
-- Show headcount, total annual pay, average, median, minimum, maximum and salary distribution. Include active employees by default.
-- Group monetary figures by currency. Require a single currency for salary sorting, range filters and distribution charts.
-- For empty results, show zero headcount and total pay. Mark the remaining statistics as unavailable.
+- Count all employees by status and country. Count departments and countries represented in the workforce. Link status counts to the filtered directory.
+- Show active annual payroll separately for each currency. Open a currency in Analytics. Provide shortcuts to add and manage employees.
+- List the five latest revisions across all statuses, with links to employee profiles. Exclude starting salaries.
+
+## Analytics
+
+- Filter by country, department, status and currency. Default to active employees. Show department headcount and compare annual pay by country and department.
+- Report total, average, median, minimum and maximum within each currency. Require one currency for salary bands, salary sorting and range filters.
+- Count revisions by UTC month for the current month and previous eleven months. Apply filters to current profiles. Include zero-count months and exclude starting salaries.
+- Show a no-match message for empty results. For a selected currency, the API returns zero headcount and total with null statistics.
 
 ## Verification
 
@@ -30,4 +37,4 @@ HR managers can maintain employee records, track changes in annual pay and compa
 
 ## Scope limits
 
-Payroll, taxes, bonuses, benefits, attendance, employee self-service, approval workflows, scheduled revisions and foreign exchange conversion are outside the scope of this application.
+Payroll processing, taxes, bonuses, benefits, attendance, employee self-service, approval workflows, scheduled revisions and foreign exchange conversion are outside the scope of this application.

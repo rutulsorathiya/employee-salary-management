@@ -45,7 +45,7 @@ sequenceDiagram
       API->>DB: Insert salary revision
       API->>DB: Commit transaction
       API-->>UI: Updated salary and version
-      UI->>UI: Invalidate employee, history and analytics queries
+      UI->>UI: Invalidate employee, history, dashboard and analytics queries
     else Conflict or failure
       API->>DB: Roll back transaction
       API-->>UI: Safe error response
@@ -107,3 +107,11 @@ Security references include the OWASP [session management](https://cheatsheetser
 | State | TanStack Query and local React state | Redux unnecessary for primarily server-driven data. |
 | Deployment | Separate local React and Express servers | Independent startup requires an exact CORS origin and credentialed requests. |
 | Import/export | Outside the current scope | Spreadsheet import would require schema mapping, duplicate handling and validation. |
+
+## Dashboard and Analytics data flow
+
+[Dashboard](../apps/web/src/pages/DashboardPage.tsx) requests one unfiltered snapshot from `GET /api/analytics/dashboard`. A single SQL statement reads workforce counts, active payroll and the latest five revisions together. This avoids calculating medians and salary bands for the overview.
+
+[Analytics](../apps/web/src/pages/AnalyticsPage.tsx) passes URL filters to the [reporting client](../apps/web/src/services/api/analyticsService.ts). Summary, country, department and revision reports run in parallel. Selecting a currency adds the distribution request. These requests can see different committed data if an edit happens between them.
+
+Both views use the [employee query key prefix](../apps/web/src/constants/queryKeys.ts). Saving an employee or revision invalidates both views. See [report definitions](api-contracts.md#workforce-and-salary-reports).

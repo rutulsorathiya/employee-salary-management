@@ -1,14 +1,14 @@
 # Employee Salary Management product tour
 
-[Watch or download the video](product-tour.mp4) · [Local setup](../README.md#quick-start)
+[Watch or download the video](product-tour.mp4) · [Short desktop demo](demo.mp4) | [Local setup](../README.md#quick-start)
 
 The tour uses synthetic employee records in an isolated database. It has on-screen captions and instrumental music. Chapter times below also work in players without chapter navigation.
 
-## 00:00  Introduction
+## 00:00 Introduction
 
 Employee Salary Management. A product tour with 10,000 demo employees.
 
-## 00:04  HR access
+## 00:04 HR access
 
 Sign in to the HR workspace with the local demo account.
 
@@ -16,7 +16,7 @@ Missing fields are flagged directly below each input.
 
 The API verifies the password and starts an HR session.
 
-## 00:12  Dashboard
+## 00:12 Dashboard
 
 Of 10,000 employees, 9,900 are active across four countries.
 
@@ -26,7 +26,7 @@ Payroll totals include active employees only, separated by currency.
 
 Open a recent revision to review the employee profile and pay history.
 
-## 00:26  Salary analysis
+## 00:26 Salary analysis
 
 Open Analytics to compare pay across the workforce.
 
@@ -40,7 +40,7 @@ Remember the INR total. We will check it after a raise.
 
 Open the directory to explore individual records.
 
-## 00:45  Employee directory
+## 00:45 Employee directory
 
 Click Employee name to reverse the sort order.
 
@@ -64,7 +64,7 @@ The lowest matching salaries appear first.
 
 Search by name, email or employee ID to open a profile.
 
-## 01:17  Salary revisions
+## 01:17 Salary revisions
 
 Aarav's timeline starts with his latest salary and shows each change.
 
@@ -78,7 +78,7 @@ The new salary and its history entry are saved together.
 
 The timeline records the previous amount, percentage, author and time.
 
-## 01:38  Pay analytics
+## 01:38 Pay analytics
 
 The INR total rises by exactly 1,32,000. Headcount stays at 4,950.
 
@@ -88,7 +88,7 @@ Compare pay by country, with a separate row for each currency.
 
 Filter to INR to compare all six departments on the same basis.
 
-## 01:54  Employee profiles
+## 01:54 Employee profiles
 
 Create a new employee profile and set the starting salary.
 
@@ -106,7 +106,7 @@ The record is still available. Reactivate it in one step.
 
 Maya is active again, with her original pay record intact.
 
-## 02:20  Mobile access
+## 02:20 Mobile access
 
 The profile adapts to a phone screen.
 
@@ -118,6 +118,6 @@ Sign out to revoke the current session.
 
 Protected pages now require a fresh sign-in.
 
-## 02:35  Local setup
+## 02:35 Local setup
 
 See the README for local setup, credentials and verification.

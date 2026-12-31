@@ -58,3 +58,6 @@ These are acceptance targets. See [the test suite](../tests) for automated cover
 | Send a mutation with the wrong origin or missing CSRF token | 403 and unchanged records. Replaying a logged-out session returns 401. |
 | Two rows share a sort key across a page boundary | With unchanged fixtures each employee appears exactly once in ascending ID tie order. |
 | Revision changes an amount at a distribution boundary | Counts across bands still equal filtered headcount. The exact boundary belongs to the higher band. |
+| Fresh Dashboard and active INR report | Dashboard counts all 5,000 employees in India. The INR report counts 4,950 active employees. |
+| Revise an active INR salary from 13,20,000 to 14,52,000 | Active INR total increases by 1,32,000. Headcount stays unchanged. The latest revision appears on Dashboard and the current UTC month gains one event. |
+| Fresh seed filtered to USD | All 12 revision months show zero. Starting salaries are excluded. |

@@ -32,7 +32,9 @@ Keep the existing database credentials and JWT secret. The local bootstrap expec
 
 ## Verify your installation
 
-The dashboard initially shows 9,900 active employees. Select **Inactive** to view the other 100, including EMP-00100.
+After a fresh seed, Dashboard shows 10,000 employees across six departments and four countries. The country chart counts all employees. Select **Inactive** to open the directory with 100 inactive profiles, including EMP-00100.
+
+Select **INR** under Annual payroll. Analytics defaults to active employees, so the report includes 4,950 people while the Dashboard country chart shows 5,000 in India. The demo assigns INR to every employee in India. Check the monthly chart for two seeded revisions to Aarav A. Adams on a fresh installation.
 
 | Country | Currency | Active | Inactive |
 | --- | --- | ---: | ---: |
@@ -81,6 +83,8 @@ The default frontend needs no environment file. To override, copy apps/web/.env.
 Express allows credentialed GET, POST and PATCH from the React origin. Preflights run before session checks. Login, refresh and logout require an allowed origin. Bearer-authenticated writes also need the session's CSRF token. React uses a Secure, HttpOnly refresh cookie on reload and after a 401. Use localhost for local HTTP and HTTPS on other hosts. Sign in again after upgrading from the previous JWT cookie format. Use the same hostname for both processes so SameSite cookies remain usable.
 
 ## Troubleshooting
+
+**Dashboard shows "Unknown route" after an update.** The API started by `npm start` loads routes at startup. Stop the API with Ctrl+C and run `npm start` again from the repository root. For an external PostgreSQL installation use `npm run serve`. Reload Dashboard. If the error persists, check that `VITE_API_ORIGIN` points to the correct API and that both apps use the same checkout. Restart Vite after changing browser environment variables. No database reset is needed.
 
 - **Refresh before submitting on page reload** - restart the API after backend changes. Run `npm start` from the repository root, then reload React. A session from the earlier cookie format requires a fresh sign-in. Only the initial seed reads the demo password to create the account. Later starts preserve the stored password.
 

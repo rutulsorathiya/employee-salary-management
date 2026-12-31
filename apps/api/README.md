@@ -35,7 +35,7 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 | Authentication | [auth.route.ts](src/components/auth/auth.route.ts) | Issue credentials, restore the HR profile and revoke sessions. |
 | Employees | [employee.route.ts](src/components/employee/employee.route.ts) | List and filter employees, create profiles with initial salary history and make versioned edits. |
 | Salaries | [salary.route.ts](src/components/salary/salary.route.ts) | Page through newest-first history and record salary revisions. |
-| Analytics | [analytics.route.ts](src/components/analytics/analytics.route.ts) | Calculate headcount and salary metrics by currency. |
+| Analytics | [analytics.route.ts](src/components/analytics/analytics.route.ts) | Serve the workforce dashboard, filtered pay metrics, salary bands and monthly revision counts. |
 | Reference data | [reference.route.ts](src/components/reference/reference.route.ts) | Read countries and departments. The [reference controller](src/components/reference/reference.controller.ts) calls the repository directly. |
 
 ### Trace a salary revision

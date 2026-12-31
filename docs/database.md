@@ -108,3 +108,9 @@ The six departments are Engineering, Finance, People, Operations, Product and Sa
 Group by currency before ordering monetary values or computing aggregates. Use PostgreSQL numeric sums and exact counts. For the median, order by pay and ID within each currency, select the middle one or two rows and average them as numeric values. Avoid converting salaries to double precision. Round means and medians once to the nearest minor unit, with ties rounded up. Totals may exceed the individual cap. Serialize all monetary fields as decimal integer strings.
 
 For a selected currency with no matches return one empty summary with zero headcount and total, and null statistics. With no currency and no matches return zero headcount and no currency groups. Country and department breakdowns omit empty groups. Preserve zero-valued salaries in all calculations.
+
+## Revision counts
+
+The [analytics repository](../apps/api/src/components/analytics/analytics.repository.ts) joins `salary_revisions.employee_id` to `employees.id`. Only `REVISION` rows count. A raise and a pay cut for the same employee in one month contribute two events. Months without events are filled with zero.
+
+Filters use the current employee record. For example, if someone moves from Sales to Product, their earlier revisions appear under Product. The chart measures revision activity for today's workforce. It cannot reconstruct historical department membership.

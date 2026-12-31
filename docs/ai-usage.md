@@ -36,3 +36,5 @@ AI assistance reproduced an accidental page size selection and added browser che
 A comparison of PostgreSQL repository patterns led to retaining parameterized SQL and adding idle connection error handling, rollback failure isolation and tests for failed history writes.
 
 AI assistance separated Dashboard and Analytics, implemented workforce and revision queries, and added API and browser checks for the two views.
+
+AI assistance refreshed the desktop and mobile tour, updated its chapters and transcript, and documented the differences between workforce counts and filtered salary reports. It also updated the one-page requirements and added local API restart guidance.
