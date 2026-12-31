@@ -20,6 +20,13 @@ try {
     const link = (name: string) => page.getByRole('link', { name, exact: true })
     const label = (name: string) => page.getByLabel(name, { exact: true })
 
+    async function checkStatus(label: 'Active' | 'Inactive') {
+      const status = page.locator('.employee-status').first()
+      assert.equal(await status.innerText(), label)
+      const color = await status.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+      assert.equal(color, label === 'Active' ? 'rgb(8, 116, 94)' : 'rgb(196, 46, 46)')
+    }
+
     async function choose(name: string, option: string) {
       await page.getByRole('combobox', { name }).click()
       const menu = page.getByRole('listbox')
@@ -58,6 +65,8 @@ try {
     }
     await page.goto(f.origin + '/employees')
     await page.waitForURL(f.origin + '/login')
+    await button('Sign in').waitFor()
+    assert.equal(await page.title(), 'HR Sign In | Employee Salary Management')
     assert.notEqual(f.origin, f.base)
     const finish = process.env.RECORD ? record(page) : undefined
     try {
@@ -99,6 +108,7 @@ try {
       assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
       assert.equal(await page.locator('.MuiSnackbar-root').count(), 0)
       await page.getByText('9,900', { exact: true }).waitFor()
+      assert.equal(await page.title(), 'Dashboard | Employee Salary Management')
       if (!process.env.RECORD) {
         const navigation = page.getByRole('navigation', { name: 'Main navigation' })
         const sidebarWidth = () =>
@@ -158,11 +168,14 @@ try {
       await checkLoading('/employees', () => link('Employees').click(), 'table[aria-busy="true"]')
       const firstEmployee = page.locator('tbody a').first()
       await firstEmployee.waitFor()
+      assert.equal(await page.title(), 'Employees | Employee Salary Management')
       if (!process.env.RECORD) {
         await choose('Status', 'Inactive')
         await page.getByText('100 employees', { exact: true }).waitFor()
+        await checkStatus('Inactive')
         await choose('Status', 'Active')
         await page.getByText('9,900 employees', { exact: true }).waitFor()
+        await checkStatus('Active')
 
         const nameHeader = page.locator('th').filter({ hasText: 'Employee name' })
         const firstName = await firstEmployee.innerText()
@@ -195,6 +208,14 @@ try {
         '[aria-label="Salary history"][aria-busy="true"]',
       )
       await page.getByText('Initial salary').waitFor()
+      assert.equal(
+        await page.locator('.summary div').filter({ hasText: 'Country' }).locator('b').innerText(),
+        'India',
+      )
+      assert.equal(
+        await page.title(),
+        'Employee Profile & Salary History | Employee Salary Management',
+      )
       const timeline = page.getByRole('list', { name: 'Salary history' })
       const entries = timeline.getByRole('listitem')
       assert.equal(await entries.count(), 3)
@@ -313,9 +334,15 @@ try {
       await page.locator('[name=jobTitle]').fill('Lead engineer')
       await button('Save profile').click()
       await page.getByText('Lead engineer', { exact: true }).waitFor()
+      assert.equal(
+        await page.locator('.summary div').filter({ hasText: 'Country' }).locator('b').innerText(),
+        'United Kingdom',
+      )
       page.once('dialog', (dialog) => dialog.accept())
+      await checkStatus('Active')
       await button('Deactivate').click()
       await button('Reactivate').waitFor()
+      await checkStatus('Inactive')
       await page.setViewportSize({ width: 820, height: 1024 })
       await button('Open navigation').click()
       assert.equal(await link('Employees').getAttribute('aria-current'), 'page')

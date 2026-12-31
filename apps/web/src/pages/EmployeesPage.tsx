@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Alert, Button, Skeleton, TablePagination } from '@mui/material'
 import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from 'lucide-react'
 
+import { EmployeeStatus } from '../components/EmployeeStatus'
 import { TableSkeletonRows } from '../components/PageSkeletons'
 import { EmployeeSearch } from '../components/EmployeeSearch'
 import { Filters } from '../components/Filters'
@@ -91,6 +92,7 @@ export function EmployeesPage() {
                 <th scope="col">Job title</th>
                 <th scope="col">Department</th>
                 <th scope="col">Country</th>
+                <th scope="col">Status</th>
                 {params.has('currency') ? (
                   sortableHeader('salaryMinor', 'Annual salary')
                 ) : (
@@ -100,7 +102,7 @@ export function EmployeesPage() {
             </thead>
 
             <tbody>
-              {loading && <TableSkeletonRows columns={5} rows={8} employee />}
+              {loading && <TableSkeletonRows columns={6} rows={8} employee />}
               {data?.data.map((e) => (
                 <tr key={e.id}>
                   <td>
@@ -116,6 +118,9 @@ export function EmployeesPage() {
                     </span>
                   </td>
                   <td>{refs.data?.countries.find((c) => c.code === e.country)?.name}</td>
+                  <td>
+                    <EmployeeStatus status={e.status} />
+                  </td>
                   <td>
                     <b>{money(e.salaryMinor, e.currency)}</b>
                   </td>

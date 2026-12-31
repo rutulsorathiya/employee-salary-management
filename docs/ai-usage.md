@@ -26,3 +26,9 @@ The project owner flagged the lack of space between the salary revision button a
 The project owner requested sample results for the Inactive filter. AI assistance added a one-time update for untouched demo profiles and tests for filtering, analytics and reactivation across setup runs.
 
 The project owner requested two salary revisions for Aarav A. Adams and a timeline for all employees. AI assistance added the seed example, retained prior edits on existing profiles and checked the timeline at desktop and mobile widths. Tests verify the salary chain, latest balance and repeatable setup.
+
+AI assistance added browser titles for each screen and navigation checks. Titles omit employee names and pay amounts.
+
+Employee details now use the country reference list to show full names. AI-assisted browser tests cover India and the United Kingdom.
+
+AI assistance added labeled status dots to employee profiles and the directory, with browser checks for both colors and status changes.

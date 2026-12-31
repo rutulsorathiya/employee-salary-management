@@ -196,6 +196,25 @@ tr:hover {
   background: #f8fbfc;
 }
 
+.employee-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.employee-status::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #08745e;
+}
+
+.employee-status[data-status='INACTIVE']::before {
+  background-color: #c42e2e;
+}
+
 .pill {
   background: #e6f4f1;
   color: #126354;

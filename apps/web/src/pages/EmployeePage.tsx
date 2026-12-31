@@ -2,6 +2,7 @@ import { useToast } from '../context/ToastContext'
 import { Link, useParams } from 'react-router-dom'
 import { Alert, Button } from '@mui/material'
 
+import { EmployeeStatus } from '../components/EmployeeStatus'
 import { EmployeeFormSkeleton, EmployeeSkeleton } from '../components/PageSkeletons'
 import { profile } from '../../../../shared/contracts'
 import { EmployeeForm } from '../components/EmployeeForm'
@@ -30,6 +31,7 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
 
   if (edit) return <EmployeeForm employee={employee} />
 
+  const country = refs.data?.countries.find((c) => c.code === employee.country)?.name
   const active = employee.status === 'ACTIVE'
 
   return (
@@ -75,13 +77,18 @@ export function EmployeePage({ edit = false }: { edit?: boolean }) {
       </header>
 
       <div className="panel summary">
-        {[
-          ['Role', employee.jobTitle],
-          ['Department', refs.data?.departments.find((d) => d.id === employee.departmentId)?.name],
-          ['Country', employee.country],
-          ['Status', employee.status],
-          ['Annual base pay', money(employee.salaryMinor, employee.currency)],
-        ].map(([key, value]) => (
+        {(
+          [
+            ['Role', employee.jobTitle],
+            [
+              'Department',
+              refs.data?.departments.find((d) => d.id === employee.departmentId)?.name,
+            ],
+            ['Country', country ?? employee.country],
+            ['Status', <EmployeeStatus status={employee.status} />],
+            ['Annual base pay', money(employee.salaryMinor, employee.currency)],
+          ] as const
+        ).map(([key, value]) => (
           <div key={key}>
             <small>{key}</small>
             <b>{value}</b>

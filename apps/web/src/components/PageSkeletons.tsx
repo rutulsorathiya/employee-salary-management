@@ -180,7 +180,7 @@ export function RouteSkeleton() {
           <div className="filters">
             <Skeleton variant="rounded" width="40%" height={40} />
           </div>
-          <TableSkeleton columns={5} rows={8} employee />
+          <TableSkeleton columns={6} rows={8} employee />
         </section>
       ) : (
         <>

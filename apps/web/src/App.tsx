@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, type ReactElement } from 'react'
 import { Alert } from '@mui/material'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
@@ -19,23 +19,41 @@ const EmployeesPage = lazy(() =>
   import('./pages/EmployeesPage').then((m) => ({ default: m.EmployeesPage })),
 )
 
+function page(title: string, content: ReactElement) {
+  return (
+    <>
+      <title>{title + ' | Employee Salary Management'}</title>
+      {content}
+    </>
+  )
+}
+
 export function App() {
   return (
     <ToastProvider>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={page('HR Sign In', <LoginPage />)} />
           <Route element={<MainLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={<AnalyticsPage />} />
-            <Route path="/analytics" element={<AnalyticsPage detail />} />
+            <Route path="/dashboard" element={page('Dashboard', <AnalyticsPage />)} />
+            <Route path="/analytics" element={page('Pay Analytics', <AnalyticsPage detail />)} />
 
-            <Route path="/employees" element={<EmployeesPage />} />
-            <Route path="/employees/new" element={<EmployeePage />} />
-            <Route path="/employees/:id" element={<EmployeePage />} />
-            <Route path="/employees/:id/edit" element={<EmployeePage edit />} />
+            <Route path="/employees" element={page('Employees', <EmployeesPage />)} />
+            <Route path="/employees/new" element={page('Add Employee', <EmployeePage />)} />
+            <Route
+              path="/employees/:id"
+              element={page('Employee Profile & Salary History', <EmployeePage />)}
+            />
+            <Route
+              path="/employees/:id/edit"
+              element={page('Edit Employee Profile', <EmployeePage edit />)}
+            />
 
-            <Route path="*" element={<Alert severity="info">Page unavailable.</Alert>} />
+            <Route
+              path="*"
+              element={page('Page Unavailable', <Alert severity="info">Page unavailable.</Alert>)}
+            />
           </Route>
         </Routes>
       </AuthProvider>
