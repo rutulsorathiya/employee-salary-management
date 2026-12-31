@@ -38,7 +38,7 @@ The desktop flow signs in, checks page titles and navigation, changes active sta
 
 The narrow-screen flow creates a profile, checks duplicate email feedback, verifies the generated employee code and full country name, edits the role and deactivates the employee. It checks status labels and colors and confirms that sign-out returns to login without a toast.
 
-To replace [the walkthrough](demo.mp4), run `npm run e2e` with `RECORD=1` and the test database running. This records the main desktop flow and skips the extra validation and mobile checks. Unset `RECORD` before running the full suite.
+The [full product tour](product-tour.md) is edited separately. To replace [the short desktop recording](demo.mp4), run `npm run e2e` with `RECORD=1` and the test database running. This records the main desktop flow and skips the extra validation and mobile checks. Unset `RECORD` before running the full suite.
 
 ## Continuous integration
 

@@ -28,3 +28,5 @@ AI assistance added full country names, screen-specific browser titles and label
 The owner requested sample inactive employees and two revisions for Aarav A. Adams. The seed updates preserve previous edits and include checks for repeated setup.
 
 The documentation review compared the project guides with package scripts, React routes, Express routers, migrations and tests. It also refreshed the walkthrough and local benchmark results.
+
+The product tour uses screen captures from a scripted browser session with isolated synthetic data. AI assistance contributed the sequence, captions, animated pointers, music and chapter markers. The salary example checks the INR total before and after the raise.

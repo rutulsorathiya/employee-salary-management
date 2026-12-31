@@ -2,7 +2,13 @@
 
 A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation across currencies. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
-[Read the one-page requirements](docs/requirements.pdf) or [watch the local walkthrough](docs/demo.mp4).
+[![Employee Salary Management product tour featuring the dashboard and salary history](docs/product-tour.jpg)](docs/product-tour.mp4)
+
+**[Watch the full product tour](docs/product-tour.mp4)** · 2 min 27 sec · 1080p · On-screen captions
+
+Follow a 10% raise from an employee's salary timeline to the INR report. Then create a profile, edit the job title, deactivate and reactivate the employee, and check the updated headcount on mobile.
+
+[Chapters and transcript](docs/product-tour.md) · [One-page requirements](docs/requirements.pdf) · [Short desktop recording](docs/demo.mp4)
 
 ## Quick start
 

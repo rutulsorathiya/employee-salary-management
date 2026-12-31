@@ -9,5 +9,6 @@ coverage/
 .data/
 *.mp4
 !docs/demo.mp4
+!docs/product-tour.mp4
 playwright-report/
 test-results/
