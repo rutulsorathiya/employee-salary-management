@@ -12,29 +12,63 @@ Explore the workforce dashboard and monthly revision trends. Follow a 10% raise 
 
 ## Quick start
 
-Use the Node.js version pinned in [.nvmrc](.nvmrc) (26.15.1) with npm. Clone the repository into a local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
+The demo runs locally. You need **Git**, **Node.js 26.15.1** (see [.nvmrc](.nvmrc)) and **npm** (10.9.2 was used for the local setup check). Windows x64 is the verified platform. Use a regular user account and a writable folder outside cloud sync. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
 
-From the repository root, install the tools and both projects, then initialize the demo once.
+The lockfiles pin React 19.3.1, Material UI 9.6.0, Express 5.3.0 and TypeScript 6.0.3. The default setup includes PostgreSQL 18. You do not need Docker, a separate database installation or a manually created `.env`.
+
+### 1. Clone and install
+
+Use a GitHub account with access to the private repository. If you already have the source, open the folder containing the root `package.json` and start at `node --version`.
+
+```sh
+git clone https://github.com/rutulsorathiya/employee-salary-management.git
+cd employee-salary-management
+node --version
+npm version --json
+```
+
+Check that `node --version` reports `v26.15.1` and that the JSON output lists `"node": "26.15.1"`. If they differ, open a fresh terminal after switching versions so npm uses the same Node installation. If you use nvm, run `nvm install 26.15.1` and `nvm use 26.15.1` before installing dependencies. Then run the installation command once at the root.
 
 ```sh
 npm ci
+```
+
+Keep npm install scripts and optional dependencies enabled. The root install also installs the API and web projects.
+
+### 2. Create the database and seed the demo
+
+From the repository root, run the following command in a shell without existing `DATABASE_URL` or `TEST_DATABASE_URL` overrides.
+
+```sh
 npm run seed
 ```
 
-Start each project from the repository root in its own terminal. Keep the API terminal running while using the site.
+On first run, the [local setup script](scripts/local-db.ts) generates `.env` with local credentials and a JWT signing key. It initializes PostgreSQL on `127.0.0.1:55439`, creates `salary` and `salary_test`, and applies the [schema, migrations and seed data](apps/api/db) to `salary`.
 
-| Terminal | Command | Address |
+A fresh demo contains 10,000 employees, six departments, four countries and two example salary revisions. Repeating the command preserves edits and skips applied migrations. Keep `.env` and `.data` together and private. The seed command exits when setup finishes.
+
+### 3. Start both servers
+
+Run each command in a separate terminal from the **repository root**. Keep both running.
+
+| Terminal | Command | Check |
 | --- | --- | --- |
-| 1. Node.js and Express | `npm start` | http://localhost:3100/api/health |
-| 2. React and Vite | `npm run web` | http://localhost:5173 |
+| 1. Express API and local PostgreSQL | `npm start` | [API health](http://localhost:3100/api/health) |
+| 2. React and Vite | `npm run web` | [HR sign-in](http://localhost:5173/login) |
 
-Alternatively open a terminal in [apps/api](apps/api) and another in [apps/web](apps/web). Run `npm start` in each. Use `npm ci` inside either directory to reinstall only that project's dependencies after initial setup.
+### 4. Sign in and verify
 
-Open **http://localhost:5173/login**. Sign in with **hr@example.com** and password **123456** for the local demo. After sign-in, the app opens Dashboard. Use the left sidebar to access Employees and Analytics. On smaller screens, open it with the menu button. Sign out revokes the session and returns you to the login screen. Use localhost consistently for both processes. Stop each terminal with Ctrl+C. On Windows use npm.cmd if PowerShell blocks npm.ps1.
+Open **http://localhost:5173/login** with the local demo account.
 
-The root .env controls Express and PostgreSQL. The optional apps/web/.env contains only public browser configuration. Express accepts credentialed browser requests from APP_ORIGIN and the client calls VITE_API_ORIGIN directly. The API does not serve HTML.
+| Email | Password |
+| --- | --- |
+| `hr@example.com` | `123456` |
 
-See [local setup](docs/local-setup.md) for CORS, port changes, database initialization and troubleshooting.
+Dashboard should show **9,900 active** and **100 inactive** employees on a fresh seed. Open **Employees**, search for `EMP-00382` and select **Aarav A. Adams** to see his salary timeline. See the [guided walkthrough](#try-the-hr-workflow) for a sample raise.
+
+Stop each server with Ctrl+C. On later visits, repeat step 3. After pulling API changes, restart the API. Use `localhost` consistently for the browser and API.
+
+For port conflicts, CORS settings, existing PostgreSQL installations or Docker Compose, see the [local setup and troubleshooting guide](docs/local-setup.md).
 
 ## Repository layout
 
