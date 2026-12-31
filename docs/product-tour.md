@@ -22,7 +22,15 @@ Of 10,000 employees, 9,900 are active across four countries.
 
 Collapse the sidebar to give the report more space.
 
-Each currency has its own total, average, median and pay range.
+Payroll totals include active employees only, separated by currency.
+
+Open a recent revision to review the employee profile and pay history.
+
+## 00:26  Salary analysis
+
+Open Analytics to compare pay across the workforce.
+
+Compare totals, averages, medians and pay ranges by currency.
 
 Choose INR to see annual salaries in rupees.
 
@@ -32,7 +40,7 @@ Remember the INR total. We will check it after a raise.
 
 Open the directory to explore individual records.
 
-## 00:35  Employee directory
+## 00:45  Employee directory
 
 Click Employee name to reverse the sort order.
 
@@ -56,7 +64,7 @@ The lowest matching salaries appear first.
 
 Search by name, email or employee ID to open a profile.
 
-## 01:07  Salary revisions
+## 01:17  Salary revisions
 
 Aarav's timeline starts with his latest salary and shows each change.
 
@@ -70,15 +78,17 @@ The new salary and its history entry are saved together.
 
 The timeline records the previous amount, percentage, author and time.
 
-## 01:28  Pay analytics
+## 01:38  Pay analytics
 
 The INR total rises by exactly 1,32,000. Headcount stays at 4,950.
+
+Monthly counts include raises and pay cuts, excluding initial salaries.
 
 Compare pay by country, with a separate row for each currency.
 
 Filter to INR to compare all six departments on the same basis.
 
-## 01:40  Employee profiles
+## 01:54  Employee profiles
 
 Create a new employee profile and set the starting salary.
 
@@ -96,7 +106,7 @@ The record is still available. Reactivate it in one step.
 
 Maya is active again, with her original pay record intact.
 
-## 02:06  Mobile access
+## 02:20  Mobile access
 
 The profile adapts to a phone screen.
 
@@ -108,6 +118,6 @@ Sign out to revoke the current session.
 
 Protected pages now require a fresh sign-in.
 
-## 02:21  Local setup
+## 02:35  Local setup
 
 See the README for local setup, credentials and verification.

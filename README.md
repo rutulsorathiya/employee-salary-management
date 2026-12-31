@@ -4,9 +4,9 @@ A local HR application for maintaining employee profiles, revising annual base p
 
 [![Employee Salary Management product tour featuring the dashboard and salary history](docs/product-tour.jpg)](docs/product-tour.mp4)
 
-**[Watch the full product tour](docs/product-tour.mp4)** · 2 min 27 sec · 1080p · On-screen captions
+**[Watch the full product tour](docs/product-tour.mp4)** · 2 min 41 sec · 1080p · On-screen captions
 
-Follow a 10% raise from an employee's salary timeline to the INR report. Then create a profile, edit the job title, deactivate and reactivate the employee, and check the updated headcount on mobile.
+Explore the workforce dashboard and monthly revision trends. Follow a 10% raise from an employee's salary timeline to the INR report. Then create a profile, edit the job title, deactivate and reactivate the employee, and check the updated headcount on mobile.
 
 [Chapters and transcript](docs/product-tour.md) · [One-page requirements](docs/requirements.pdf) · [Short desktop recording](docs/demo.mp4)
 
