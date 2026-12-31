@@ -10,6 +10,6 @@ export const employeeKeys = {
   detail: (id?: string) => [...employees, 'detail', id] as const,
   history: (id: string, page: number) => [...employees, 'history', id, page] as const,
 
-  analytics: (query: string, detail: boolean) =>
-    [...employees, 'analytics', query, detail] as const,
+  dashboard: [...employees, 'dashboard'] as const,
+  analytics: (query: string) => [...employees, 'analytics', query] as const,
 }

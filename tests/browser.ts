@@ -100,12 +100,12 @@ try {
       await page.locator('[name=email]').fill(f.credentials.email)
       await page.locator('[name=password]').fill(f.credentials.password)
       await pause()
-      const summaryRequest = page.waitForRequest(
-        (r) => r.method() === 'GET' && r.url().startsWith(f.base + '/api/analytics/summary'),
+      const dashboardRequest = page.waitForRequest(
+        (r) => r.method() === 'GET' && r.url().startsWith(f.base + '/api/analytics/dashboard'),
       )
       await button('Sign in').click()
       await page.waitForURL(f.origin + '/dashboard')
-      assert.ok((await summaryRequest).headers().authorization?.startsWith('Bearer '))
+      assert.ok((await dashboardRequest).headers().authorization?.startsWith('Bearer '))
       assert.equal(await page.locator('.MuiSnackbar-root').count(), 0)
       await page.getByText('9,900', { exact: true }).waitFor()
       assert.equal(await page.title(), 'Dashboard | Employee Salary Management')
@@ -133,12 +133,18 @@ try {
       }
       const reloadToken = page.waitForResponse(f.base + '/api/auth/refresh')
       await checkLoading(
-        '/analytics/summary',
+        '/analytics/dashboard',
         () => page.reload(),
-        '[aria-label="Loading analytics"]',
+        '[aria-label="Loading dashboard"]',
       )
       assert.equal((await reloadToken).status(), 200)
       await page.getByText('9,900', { exact: true }).waitFor()
+
+      await page.getByText('Promotion to team lead').waitFor()
+      assert.equal(await page.locator('.filters').count(), 0)
+      await link('Analytics').click()
+      await page.getByText('Monthly salary revisions').waitFor()
+      assert.equal(await page.getByText('Recent salary revisions').count(), 0)
 
       let refreshes = 0
       const expired = new Set<string>()
@@ -158,7 +164,7 @@ try {
       })
       await pause()
       await choose('Currency', 'INR')
-      await page.locator('.cards').getByText('4,950', { exact: true }).waitFor()
+      await page.locator('tbody tr').first().getByText('4,950', { exact: true }).waitFor()
       assert.ok(expired.size >= 2)
       assert.equal(refreshes, 1)
       await page.unroute('**/api/analytics/**')

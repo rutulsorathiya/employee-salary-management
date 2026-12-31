@@ -32,7 +32,8 @@ Paths below are relative to `http://localhost:3100/api`. [Application configurat
 | Employee profiles | `GET /employees`, `POST /employees`, `GET /employees/{id}`, `PATCH /employees/{id}` |
 | Salary | `PATCH /employees/{id}/salary`, `GET /employees/{id}/salary-history` |
 | Reference lists | `GET /countries`, `GET /departments` |
-| Analytics | `GET /analytics/summary`, `GET /analytics/countries`, `GET /analytics/departments`, `GET /analytics/distribution` |
+| Dashboard | `GET /analytics/dashboard` |
+| Analytics | `GET /analytics/revision-trends`, `GET /analytics/summary`, `GET /analytics/countries`, `GET /analytics/departments`, `GET /analytics/distribution` |
 
 ## Search and pagination
 
@@ -104,3 +105,9 @@ Return a stable code and a safe message, for example `{"code":"SALARY_VERSION_CO
 | 409 | DUPLICATE_EMPLOYEE, PROFILE_VERSION_CONFLICT, SALARY_VERSION_CONFLICT |
 | 429 | RATE_LIMITED |
 | 500 | INTERNAL_ERROR |
+
+## Workforce and salary reports
+
+Dashboard accepts no filters. Headcounts and distinct departments include all employees. Payroll sums active annual salaries separately per currency. Recent activity lists the five latest revisions across all statuses.
+
+Revision trends use the summary filters against current employee attributes. Counts include every revision, excluding initial salaries. The response covers the current UTC calendar month and the preceding eleven months in ascending order, including zero counts.

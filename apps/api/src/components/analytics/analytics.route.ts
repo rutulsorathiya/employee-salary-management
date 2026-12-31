@@ -11,6 +11,8 @@ export class AnalyticsRoute {
   constructor(analytics: AnalyticsService) {
     const controller = new AnalyticsController(analytics);
 
+    this.router.get('/dashboard', validate(analyticsValidator.dashboard), controller.dashboard);
+    this.router.get('/revision-trends', validate(analyticsValidator.report), controller.revisionTrends);
     this.router.get('/summary', validate(analyticsValidator.report), controller.summary);
     this.router.get('/countries', validate(analyticsValidator.report), controller.countries);
     this.router.get('/departments', validate(analyticsValidator.report), controller.departments);

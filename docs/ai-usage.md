@@ -34,3 +34,5 @@ The product tour uses screen captures from a scripted browser session with isola
 AI assistance reproduced an accidental page size selection and added browser checks for opening, dismissing and selecting employee page sizes.
 
 A comparison of PostgreSQL repository patterns led to retaining parameterized SQL and adding idle connection error handling, rollback failure isolation and tests for failed history writes.
+
+AI assistance separated Dashboard and Analytics, implemented workforce and revision queries, and added API and browser checks for the two views.

@@ -22,6 +22,9 @@ export function analyticsService(repo: AnalyticsRepository) {
   }
 
   return {
+    dashboard: repo.dashboard,
+    revisionTrends: repo.revisionTrends,
+
     async summary(input: Filters): Promise<Summary> {
       const all = await groups(input, 'overall');
 

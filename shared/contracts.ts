@@ -132,3 +132,23 @@ export type Distribution = {
   currency: string
   bands: { lowerInclusiveMinor: string; upperExclusiveMinor: string | null; count: number }[]
 }
+
+export type RevisionMonth = { month: string; count: number }
+
+export type Dashboard = {
+  active: number
+  inactive: number
+  departments: number
+  countries: { name: string; count: number }[]
+  payroll: { currency: string; totalMinor: string }[]
+  recent: {
+    id: string
+    employeeId: string
+    name: string
+    reason: string
+    createdAt: string
+    currency: string
+    previousSalaryMinor: string
+    newSalaryMinor: string
+  }[]
+}

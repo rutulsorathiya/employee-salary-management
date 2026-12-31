@@ -8,6 +8,22 @@ test(
     const f = await fixture()
     t.after(f.close)
     await f.signIn()
+    const dashboard = (await f.request('analytics/dashboard')).data
+    assert.equal(dashboard.active, 9900)
+    assert.equal(dashboard.inactive, 100)
+    assert.equal(dashboard.payroll.length, 4)
+    assert.equal(dashboard.countries.length, 4)
+    assert.equal(dashboard.recent.length, 2)
+    assert.equal(dashboard.recent[0].reason, 'Promotion to team lead')
+    for (const currency of ['INR', 'USD']) {
+      const months = (await f.request('analytics/revision-trends?currency=' + currency)).data
+      assert.equal(months.length, 12)
+      assert.equal(
+        months.reduce((sum: number, row: { count: number }) => sum + row.count, 0),
+        currency === 'INR' ? 2 : 0,
+      )
+    }
+
     const dep = (await f.db.query("INSERT INTO departments(name) VALUES('Fixture') RETURNING id"))
       .rows[0].id
     const query = '?departmentId=' + dep

@@ -36,7 +36,8 @@ Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/Ap
 | Route | Screen | Behavior |
 | --- | --- | --- |
 | `/login` | [LoginPage](src/pages/LoginPage.tsx) | HR sign-in, password visibility and inline validation |
-| `/dashboard`, `/analytics` | [AnalyticsPage](src/pages/AnalyticsPage.tsx) | Overview and detailed country and department comparisons |
+| `/dashboard` | [DashboardPage](src/pages/DashboardPage.tsx) | Workforce, active payroll, recent changes and employee actions |
+| `/analytics` | [AnalyticsPage](src/pages/AnalyticsPage.tsx) | Filtered compensation comparisons, salary bands, department headcounts and revision trends |
 | `/employees` | [EmployeesPage](src/pages/EmployeesPage.tsx) | Server-side search, filters, sorting, pagination and labeled status dots |
 | `/employees/new` | [EmployeeForm](src/components/EmployeeForm.tsx) | Create a profile and starting salary. PostgreSQL assigns the employee code. |
 | `/employees/:id` | [EmployeePage](src/pages/EmployeePage.tsx) | Profile, full country name, active status and salary history |

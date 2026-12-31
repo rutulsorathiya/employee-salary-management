@@ -28,7 +28,7 @@ For browser selection see [verification](../README.md#verification). If PostgreS
 | [Seed data](../tests/seed.test.ts) | Repeatable setup, preserved edits, inactive profiles, initial salaries and sample revisions |
 | [Employees](../tests/employees.test.ts) | Generated primary keys, concurrent inserts, pagination, search, duplicate email and status changes |
 | [Salary revisions](../tests/salary.test.ts) | Concurrent edits, history consistency and rollback when the history insert fails |
-| [Analytics](../tests/analytics.test.ts) | Median calculations, per-currency totals, empty groups and salary band boundaries |
+| [Analytics](../tests/analytics.test.ts) | Workforce totals, recent revisions, monthly revision counts by currency, median calculations, per-currency totals, empty groups and salary band boundaries |
 
 The [pool tests](../tests/postgres.test.ts) simulate an idle connection error and a failed rollback without contacting PostgreSQL. The authentication, employee creation and salary rollback tests deliberately trigger database errors. Check the final test results when reviewing these log messages.
 

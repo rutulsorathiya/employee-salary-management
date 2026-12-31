@@ -427,6 +427,57 @@ paths:
           $ref: '#/components/responses/Error429'
         '500':
           $ref: '#/components/responses/Error500'
+  /analytics/dashboard:
+    get:
+      operationId: getDashboard
+      summary: Show workforce counts, active payroll and latest salary revisions
+      tags:
+      - analytics
+      responses:
+        '200':
+          description: Show workforce counts, active payroll and latest salary revisions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Dashboard'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /analytics/revision-trends:
+    get:
+      operationId: getRevisionTrends
+      summary: Count revisions by UTC month for the current employee cohort
+      tags:
+      - analytics
+      parameters:
+      - $ref: '#/components/parameters/Country'
+      - $ref: '#/components/parameters/Department'
+      - $ref: '#/components/parameters/Status'
+      - $ref: '#/components/parameters/Currency'
+      responses:
+        '200':
+          description: Count revisions by UTC month for the current employee cohort
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevisionTrends'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
   /analytics/summary:
     get:
       operationId: getSummary
@@ -1101,6 +1152,54 @@ components:
           type: string
           pattern: ^(0|[1-9][0-9]{0,10})$
           nullable: true
+    RevisionTrends:
+      type: array
+      minItems: 12
+      maxItems: 12
+      items:
+        type: object
+        required: [month, count]
+        properties:
+          month: {type: string, example: '2026-05'}
+          count: {type: integer, minimum: 0}
+    Dashboard:
+      type: object
+      required: [active, inactive, departments, countries, payroll, recent]
+      properties:
+        active: {type: integer}
+        inactive: {type: integer}
+        departments: {type: integer}
+        countries:
+          type: array
+          items:
+            type: object
+            required: [name, count]
+            properties:
+              name: {type: string}
+              count: {type: integer}
+        payroll:
+          type: array
+          items:
+            type: object
+            required: [currency, totalMinor]
+            properties:
+              currency: {type: string}
+              totalMinor: {type: string}
+        recent:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [id, employeeId, name, reason, createdAt, currency, previousSalaryMinor, newSalaryMinor]
+            properties:
+              id: {type: string, format: uuid}
+              employeeId: {type: string, format: uuid}
+              name: {type: string}
+              reason: {type: string}
+              createdAt: {type: string, format: date-time}
+              currency: {type: string}
+              previousSalaryMinor: {type: string}
+              newSalaryMinor: {type: string}
     Summary:
       type: object
       additionalProperties: false

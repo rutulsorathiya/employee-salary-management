@@ -1,6 +1,6 @@
 import { Alert } from '@mui/material'
 import { Link } from 'react-router-dom'
-import { Users, Globe2, Wallet } from 'lucide-react'
+import { Wallet } from 'lucide-react'
 
 import { AnalyticsSkeleton } from '../components/PageSkeletons'
 import { BarChart } from '../components/BarChart'
@@ -11,11 +11,11 @@ import { useFilters } from '../hooks/useFilters'
 import { useReferences } from '../hooks/useReferences'
 import { money } from '../utils/money'
 
-export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
+export function AnalyticsPage() {
   const { params } = useFilters()
   const q = params.toString()
   const refs = useReferences()
-  const result = useAnalytics(q, detail)
+  const result = useAnalytics(q)
   const loading = result.isLoading || refs.isLoading
   const data = loading ? undefined : result.data
 
@@ -26,15 +26,17 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
     refs.data?.departments.find((d) => d.id === id)?.name ?? id ?? ''
 
   const names =
-    data?.countries
-      .map((c) => ({ name: countryName(c.country), count: c.summary.headcount }))
+    data?.departments
+      .map((c) => ({ name: departmentName(c.departmentId), count: c.summary.headcount }))
       .sort((a, b) => b.count - a.count) ?? []
+
+  const peak = Math.max(1, ...(data?.trends.map((row) => row.count) ?? []))
 
   return (
     <>
       <header>
         <div>
-          <h1>{detail ? 'Pay analytics' : 'Compensation overview'}</h1>
+          <h1>Pay analytics</h1>
           <p>Annual base salaries in each employee’s currency.</p>
         </div>
 
@@ -48,38 +50,12 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
       )}
       {data && (
         <>
-          <div className="cards">
-            {(
-              [
-                [Users, 'Employees', data.summary.headcount.toLocaleString()],
-                [Globe2, 'Countries', data.countries.length],
-                [
-                  Wallet,
-                  'Currencies',
-                  data.summary.headcount ? data.summary.salaryByCurrency.length : 0,
-                ],
-              ] as const
-            ).map(([Icon, label, n]) => {
-              return (
-                <article key={String(label)} className="panel">
-                  <Icon />
-
-                  <div>
-                    <small>{String(label)}</small>
-                    <strong>{String(n)}</strong>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-
           <section className="panel directory">
             <header>
               <h2>Salary by currency</h2>
-              {!detail && <Link to={'/analytics?' + q}>Compare groups →</Link>}
             </header>
 
-            {data.summary.salaryByCurrency.length ? (
+            {data.summary.headcount > 0 ? (
               <SalaryStats
                 rows={data.summary.salaryByCurrency.map((m) => ({ label: m.currency, metrics: m }))}
               />
@@ -90,8 +66,8 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
 
           <div className="charts">
             <section className="panel">
-              <h2>Headcount by country</h2>
-              {names.length ? <BarChart rows={names} /> : <p>No matching countries.</p>}
+              <h2>Headcount by department</h2>
+              {names.length ? <BarChart rows={names} /> : <p>No matching departments.</p>}
             </section>
 
             <section className="panel">
@@ -116,7 +92,31 @@ export function AnalyticsPage({ detail = false }: { detail?: boolean }) {
             </section>
           </div>
 
-          {detail &&
+          <section className="panel">
+            <h2>Monthly salary revisions</h2>
+            <p>
+              Last 12 months in UTC, grouped by current employee attributes. Initial salaries are
+              excluded.
+            </p>
+            <div className="revision-months">
+              {data.trends.map(({ month, count }) => (
+                <div key={month}>
+                  <strong>{count.toLocaleString()}</strong>
+                  <div className="month-track">
+                    <div style={{ height: (100 * count) / peak + '%' }} />
+                  </div>
+                  <small>
+                    {new Date(month + '-01T00:00:00Z').toLocaleDateString('en-US', {
+                      month: 'short',
+                      year: '2-digit',
+                      timeZone: 'UTC',
+                    })}
+                  </small>
+                </div>
+              ))}
+            </div>
+          </section>
+          {data.summary.headcount > 0 &&
             (['country', 'department'] as const).map((key) => (
               <section key={key} className="panel directory">
                 <header>

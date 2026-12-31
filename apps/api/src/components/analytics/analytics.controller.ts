@@ -9,6 +9,14 @@ export class AnalyticsController {
     this.analytics = analytics;
   }
 
+  readonly dashboard: ValidatedHandler<typeof analyticsValidator.dashboard> = async (_req, res) => {
+    res.json(await this.analytics.dashboard());
+  };
+
+  readonly revisionTrends: ValidatedHandler<typeof analyticsValidator.report> = async (_req, res) => {
+    res.json(await this.analytics.revisionTrends(res.locals.input.query));
+  };
+
   readonly summary: ValidatedHandler<typeof analyticsValidator.report> = async (_req, res) => {
     const { query } = res.locals.input;
 

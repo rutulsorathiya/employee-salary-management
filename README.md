@@ -52,7 +52,7 @@ The root [package.json](package.json) coordinates installation, verification and
 
 ## Try the HR workflow
 
-1. On Dashboard, check the initial active headcount of 9,900 and the separate INR, USD, GBP and EUR totals. Select INR to see salary bands.
+1. On Dashboard, check the 10,000 employees (9,900 active and 100 inactive), country counts and recent salary changes. Annual payroll includes active employees only. Open INR to explore salary bands, department and country comparisons and monthly revisions in Analytics.
 2. Open Employees. Search for `EMP-00382` and open **Aarav A. Adams**. His timeline shows the initial salary and two sample revisions, newest first. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
 3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The timeline shows the reason, previous and new amounts, author and time in UTC. Percentage changes appear when the previous salary was above zero.
 4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.

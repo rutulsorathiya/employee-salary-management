@@ -45,23 +45,25 @@ function TableSkeleton({ columns, rows, employee }: TableSkeletonProps) {
   )
 }
 
-export function AnalyticsSkeleton() {
+export function AnalyticsSkeleton({ dashboard = false }: { dashboard?: boolean }) {
   return (
-    <div role="status" aria-label="Loading analytics">
-      <div className="cards">
-        {[90, 76, 84].map((width) => (
-          <article className="panel" key={width}>
-            <Skeleton
-              variant="rounded"
-              sx={{ width: { xs: 40, md: 52 }, height: { xs: 40, md: 52 } }}
-            />
-            <div>
-              <Skeleton width={width} height={24} />
-              <Skeleton width={60} height={34} />
-            </div>
-          </article>
-        ))}
-      </div>
+    <div role="status" aria-label={dashboard ? 'Loading dashboard' : 'Loading analytics'}>
+      {dashboard && (
+        <div className="cards">
+          {[90, 76, 84].map((width) => (
+            <article className="panel" key={width}>
+              <Skeleton
+                variant="rounded"
+                sx={{ width: { xs: 40, md: 52 }, height: { xs: 40, md: 52 } }}
+              />
+              <div>
+                <Skeleton width={width} height={24} />
+                <Skeleton width={60} height={34} />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       <section className="panel directory">
         <header>
@@ -172,7 +174,9 @@ export function RouteSkeleton() {
   return (
     <>
       <HeadingSkeleton />
-      {directory ? (
+      {pathname === '/dashboard' ? (
+        <AnalyticsSkeleton dashboard />
+      ) : directory ? (
         <section className="panel directory" role="status" aria-label="Loading employees">
           <div className="filters">
             <Skeleton variant="rounded" width="80%" height={40} />

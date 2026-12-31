@@ -7,6 +7,10 @@ import { AuthProvider } from './context/AuthContext'
 import { MainLayout } from './layouts/MainLayout'
 import { LoginPage } from './pages/LoginPage'
 
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
+
 const AnalyticsPage = lazy(() =>
   import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
 )
@@ -36,8 +40,8 @@ export function App() {
           <Route path="/login" element={page('HR Sign In', <LoginPage />)} />
           <Route element={<MainLayout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
-            <Route path="/dashboard" element={page('Dashboard', <AnalyticsPage />)} />
-            <Route path="/analytics" element={page('Pay Analytics', <AnalyticsPage detail />)} />
+            <Route path="/dashboard" element={page('Dashboard', <DashboardPage />)} />
+            <Route path="/analytics" element={page('Pay Analytics', <AnalyticsPage />)} />
 
             <Route path="/employees" element={page('Employees', <EmployeesPage />)} />
             <Route path="/employees/new" element={page('Add Employee', <EmployeePage />)} />
