@@ -177,6 +177,38 @@ try {
         await page.getByText('9,900 employees', { exact: true }).waitFor()
         await checkStatus('Active')
 
+        const size = page.getByRole('combobox', { name: /rows per page/i })
+        const limits: string[] = []
+        page.on('request', (request) => {
+          const url = new URL(request.url())
+          if (request.method() === 'GET' && url.pathname === '/api/employees')
+            limits.push(url.searchParams.get('limit') ?? '')
+        })
+        await size.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+        await size.click({ delay: 350 })
+        const options = page.getByRole('listbox')
+        await options.waitFor({ timeout: 2000 })
+        assert.deepEqual(limits, [])
+        await page.keyboard.press('Escape')
+        await options.waitFor({ state: 'hidden' })
+        assert.equal(await size.innerText(), '25')
+
+        for (const limit of ['50', '10', '25']) {
+          await size.click()
+          const [response] = await Promise.all([
+            page.waitForResponse('**/api/employees?*limit=' + limit + '*'),
+            page.getByRole('option', { name: limit, exact: true }).click(),
+          ])
+          assert.equal((await response.json()).pagination.limit, Number(limit))
+          await page
+            .locator('tbody a')
+            .nth(Number(limit) - 1)
+            .waitFor()
+          assert.equal(await page.locator('tbody a').count(), Number(limit))
+          assert.equal(await size.innerText(), limit)
+        }
+        assert.deepEqual(limits, ['50', '10', '25'])
+
         const nameHeader = page.locator('th').filter({ hasText: 'Employee name' })
         const firstName = await firstEmployee.innerText()
         assert.equal(await label('Sort by').count(), 0)

@@ -140,8 +140,16 @@ export function EmployeesPage() {
             page={page.page - 1}
             rowsPerPage={page.limit}
             rowsPerPageOptions={[10, 25, 50]}
+            slotProps={{
+              select: {
+                MenuProps: {
+                  anchorOrigin: { vertical: 'top', horizontal: 'left' },
+                  transformOrigin: { vertical: 'bottom', horizontal: 'left' },
+                },
+              },
+            }}
             onPageChange={(_, n) => update('page', String(n + 1))}
-            onRowsPerPageChange={(e) => update('limit', e.target.value)}
+            onRowsPerPageChange={(e) => update('limit', String(e.target.value))}
           />
         )}
       </section>
