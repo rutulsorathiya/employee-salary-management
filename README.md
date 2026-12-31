@@ -2,7 +2,11 @@
 
 [![Verify](https://github.com/rutulsorathiya/employee-salary-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rutulsorathiya/employee-salary-management/actions/workflows/ci.yml)
 
-A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation within each currency. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
+**[Open the live demo](https://employee-salary-management-gilt.vercel.app)** ? [Run locally](#quick-start)
+
+The hosted demo uses synthetic data in Neon PostgreSQL. Request the hosted HR credentials from the project owner. The password in Quick start applies only to the local installation.
+
+An HR application for maintaining employee profiles, revising annual base pay and comparing compensation within each currency. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
 [![Employee Salary Management product tour featuring the dashboard and salary history](docs/product-tour.jpg)](docs/product-tour.mp4)
 

@@ -44,3 +44,5 @@ AI assistance checked the README in a temporary Windows x64 clone with a separat
 AI assistance identified that the API build only checked types, configured JavaScript emission for the server and shared contracts, and added separate build artifacts and a compiled API health check to GitHub Actions.
 
 AI assistance verified the pooled Neon employee count and prepared same-origin routing for the Vercel demo. Local checks covered the production build, health endpoint and rejection of an unauthenticated dashboard request.
+
+The first hosted browser check caught extra query parameters introduced by a named Vercel rewrite. Switching to a route without named captures preserved strict validation. A second check verified login, Dashboard after reload, Analytics with an INR filter, the directory and logout on the production domain.
