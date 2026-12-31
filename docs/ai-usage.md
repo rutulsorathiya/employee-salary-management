@@ -42,3 +42,5 @@ AI assistance refreshed the desktop and mobile tour, updated its chapters and tr
 AI assistance checked the README in a temporary Windows x64 clone with a separate database port. The root npm 10.9.2 launcher used Node 22.14.0 and emitted engine warnings even though the shell selected Node 26.15.1. The README now checks both versions. Installation completed and two seed runs left 10,000 employees, 10,000 initial salaries and two revisions.
 
 AI assistance identified that the API build only checked types, configured JavaScript emission for the server and shared contracts, and added separate build artifacts and a compiled API health check to GitHub Actions.
+
+AI assistance verified the pooled Neon employee count and prepared same-origin routing for the Vercel demo. Local checks covered the production build, health endpoint and rejection of an unauthenticated dashboard request.

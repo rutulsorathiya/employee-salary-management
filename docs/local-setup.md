@@ -116,3 +116,17 @@ npm run serve
 ```
 
 Run `npm run web` in another terminal. For external PostgreSQL, use `npm run check` and `npm run e2e` with the separate test database running. The `verify`, `seed` and `start` commands use the bundled cluster. Stop both processes with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.
+
+## Hosted demo with Neon and Vercel
+
+Use a separate Neon database with synthetic records only. Keep the local `.env` unchanged. For initial setup, create an ignored `.env.neon` in the repository root with a direct Neon `DATABASE_URL` and a unique `DEMO_PASSWORD` of at least 12 characters. In a terminal without exported database or password overrides, run `node --env-file=.env.neon apps/api/db/setup.ts` using Node 26. This applies migrations once. It does not reset the password of an existing account.
+
+Deploy the repository root as one Vercel project using Node 26.x. The [Vercel configuration](../vercel.json) builds both apps and serves the React bundle alongside the [Express entry point](../api/index.mjs). Set these variables in the production environment only.
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | Neon pooled URL for the seeded database, with TLS enabled |
+| `JWT_SECRET` | Independent, randomly generated 32-byte secret encoded as 64 hexadecimal characters |
+| `APP_ORIGIN` | Optional exact HTTPS origin for a custom domain. Defaults to the Vercel production domain. |
+
+Keep credentials out of Git and browser variables. The frontend calls `/api` on its own origin. The deployed function uses the hosted database directly and never runs local setup. Check `/api/health`, then sign in and refresh `/dashboard`. Use a separate database and secrets for previews. In-memory rate limits apply per function instance.

@@ -1,0 +1,10 @@
+**/.env*
+**/node_modules
+**/dist
+**/*.log
+.data
+.vercel
+docs
+coverage
+playwright-report
+test-results

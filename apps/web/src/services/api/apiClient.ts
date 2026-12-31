@@ -6,7 +6,7 @@ import { installAuthInterceptors } from './authInterceptors'
 
 const apiOrigin = import.meta.env.VITE_API_ORIGIN || 'http://localhost:3100'
 const config = {
-  baseURL: apiOrigin + '/api',
+  baseURL: apiOrigin === '/' ? '/api' : apiOrigin + '/api',
   timeout: 10_000,
   headers: { Accept: 'application/json' },
 }
