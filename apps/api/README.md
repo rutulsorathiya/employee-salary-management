@@ -51,3 +51,7 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 Keep related files in `src/components/<feature>`. Use the suffixes `.route.ts`, `.controller.ts`, `.validator.ts`, `.service.ts` and `.repository.ts` where the feature needs those responsibilities. Use shared Zod rules for fields submitted by React. Route registration belongs in [application.config.ts](src/config/application.config.ts). Add protected endpoints below the HR guard.
 
 API TypeScript uses single quotes, semicolons, two spaces and a 120-column Prettier setting. ESLint checks type-only imports and variable shadowing. From the root run `npm run check:api` for the API type check and tests that run without PostgreSQL. Run `npm run verify` for the full integration and browser suite.
+
+## Compiled API
+
+Run `npm run build` from `apps/api` to compile the server and shared contracts. TypeScript preserves their relative directories under `dist` and rewrites TypeScript imports to JavaScript. With an initialized PostgreSQL database running and the root `.env` configured, run `npm run start:built`. This command starts the compiled server on the configured port. It does not start PostgreSQL or apply migrations. Use `npm start` for the bundled database workflow.

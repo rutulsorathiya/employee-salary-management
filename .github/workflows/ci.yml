@@ -26,4 +26,30 @@ jobs:
             apps/api/package-lock.json
             apps/web/package-lock.json
       - run: npm ci
-      - run: npm run check
+      - name: Check formatting, types, lint and tests
+        run: npm run validate
+      - name: Build Express API
+        run: npm run build:api
+      - name: Check compiled API health
+        env:
+          DATABASE_URL: postgres://postgres:ci@localhost:5432/salary_test
+          PORT: 3100
+        run: |
+          JWT_SECRET=$(openssl rand -hex 32) node apps/api/dist/apps/api/src/main.js &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:3100/api/health
+      - name: Build React frontend
+        run: npm run build:web
+      - name: Upload compiled API
+        uses: actions/upload-artifact@v4
+        with:
+          name: salary-api
+          path: apps/api/dist/
+          if-no-files-found: error
+      - name: Upload frontend bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: salary-web
+          path: apps/web/dist/
+          if-no-files-found: error

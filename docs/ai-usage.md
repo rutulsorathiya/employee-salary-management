@@ -40,3 +40,5 @@ AI assistance separated Dashboard and Analytics, implemented workforce and revis
 AI assistance refreshed the desktop and mobile tour, updated its chapters and transcript, and documented the differences between workforce counts and filtered salary reports. It also updated the one-page requirements and added local API restart guidance.
 
 AI assistance checked the README in a temporary Windows x64 clone with a separate database port. The root npm 10.9.2 launcher used Node 22.14.0 and emitted engine warnings even though the shell selected Node 26.15.1. The README now checks both versions. Installation completed and two seed runs left 10,000 employees, 10,000 initial salaries and two revisions.
+
+AI assistance identified that the API build only checked types, configured JavaScript emission for the server and shared contracts, and added separate build artifacts and a compiled API health check to GitHub Actions.

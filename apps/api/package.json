@@ -26,7 +26,8 @@
     "dev": "npm start",
     "seed": "node ../../scripts/local.ts seed",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck",
+    "build": "tsc -p tsconfig.build.json",
+    "start:built": "node --env-file-if-exists=../../.env dist/apps/api/src/main.js",
     "lint": "eslint . --max-warnings=0",
     "serve": "node --env-file-if-exists=../../.env src/main.ts"
   }

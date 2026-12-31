@@ -1,5 +1,7 @@
 # Employee Salary Management
 
+[![Verify](https://github.com/rutulsorathiya/employee-salary-management/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rutulsorathiya/employee-salary-management/actions/workflows/ci.yml)
+
 A local HR application for maintaining employee profiles, revising annual base pay and comparing compensation within each currency. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
 [![Employee Salary Management product tour featuring the dashboard and salary history](docs/product-tour.jpg)](docs/product-tour.mp4)
@@ -102,6 +104,17 @@ The root [package.json](package.json) coordinates installation, verification and
 4. Return to Analytics and select INR. In the [recorded example](docs/product-tour.md), changing annual pay from INR 13,20,000 to INR 14,52,000 increases the total by INR 1,32,000. The active INR headcount stays at 4,950 and the current month gains one revision. An edit from another browser with an older version should prompt a refresh.
 5. Create a test employee. Their employee ID appears automatically after saving. Edit their job title, then deactivate them. Select Inactive to find the record again. Deactivation retains the salary history.
 
+## Production builds
+
+Open [GitHub Actions](https://github.com/rutulsorathiya/employee-salary-management/actions/workflows/ci.yml) and select a successful **Verify** run for the commit you want to review. The **check** job shows both build steps and a health check against the compiled API. Signed-in collaborators can download the outputs under **Artifacts** while GitHub retains them.
+
+| Artifact | Build from repository root | Output |
+| --- | --- | --- |
+| `salary-api` | `npm run build:api` | `apps/api/dist/` contains the compiled Express server and shared contracts |
+| `salary-web` | `npm run build:web` | `apps/web/dist/` contains the static React application |
+
+After `npm ci`, run `npm run build` to produce both outputs locally. Downloaded builds contain neither credentials nor database records. The API needs installed dependencies, a running PostgreSQL database and the [local configuration](docs/local-setup.md). For a first evaluation, follow [Quick start](#quick-start).
+
 ## Verification
 
 For a complete local check, run `npm run verify` from the repository root after installation. It starts the bundled PostgreSQL cluster if needed and uses temporary API and web servers for browser tests. The development servers can stay stopped.
@@ -111,7 +124,7 @@ For `npm run check`, `npm test`, `npm run e2e` or `npm run benchmark` individual
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Run Node tests from `tests/*.test.ts` |
-| `npm run check` | Prettier, strict TypeScript, ESLint, Node tests and Vite build |
+| `npm run check` | Prettier, strict TypeScript, ESLint, Node tests and both production builds |
 | `npm run e2e` | Playwright against an isolated database and a temporary Vite server |
 | `npm run verify` | Start local PostgreSQL if needed, run check and e2e, then release the test process |
 | `npm run benchmark` | Measure authenticated list and reporting queries |
