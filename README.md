@@ -4,7 +4,7 @@
 
 **[Open the live demo](https://employee-salary-management-gilt.vercel.app)** ? [Run locally](#quick-start)
 
-The hosted demo uses synthetic data in Neon PostgreSQL. Request the hosted HR credentials from the project owner. The password in Quick start applies only to the local installation.
+The hosted demo and fresh local installations use the [same demo credentials](#4-sign-in-and-verify). The hosted database is shared and editable by all demo users. Use synthetic data only.
 
 An HR application for maintaining employee profiles, revising annual base pay and comparing compensation within each currency. The demo stores 10,000 synthetic employee profiles locally. It starts with 9,900 active and 100 inactive employees. Select **Inactive** in the Employees status filter to view the inactive profiles.
 
