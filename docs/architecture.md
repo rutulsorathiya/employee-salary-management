@@ -54,6 +54,12 @@ sequenceDiagram
 
 Conditional update and history insertion must be in the same transaction; checking the version only before an unconditional update is insufficient.
 
+## PostgreSQL connection handling
+
+The [pool and transaction helper](../apps/api/src/db-connections/postgres.connection.ts) uses node-postgres directly. Repositories bind parameters to SQL, including version-checked updates and reporting queries. Numbered migrations manage schema changes. An additional entity mapping layer would duplicate the existing contracts for these operations.
+
+The pool reports idle connection failures by error code. Each transaction uses one checked-out connection. If rollback fails, the helper discards the connection and propagates the original failure to the caller.
+
 ## Module ownership
 
 React runs on localhost:5173. The Express process on localhost:3100 exposes JSON endpoints under /api. Each project has its own lockfile and scripts. Both use shared/contracts.ts for validation. The seed command applies SQL files in a transaction and records applied migrations.

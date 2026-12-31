@@ -80,7 +80,7 @@ erDiagram
 | Table | Index or constraint | Purpose |
 | --- | --- | --- |
 | employees | `employee_list (status, name, id)` | Directory ordering with a stable UUID tie-breaker |
-| employees | `employee_filters (status, country, department_id)` | Status and location filters |
+| employees | `employee_filters (currency, country, department_id)` | Currency, country and department filters |
 | employees | Unique email | Reject duplicate work emails |
 | salary_revisions | Unique (employee_id, employee_version) | Keep a single salary event per employee version |
 | sessions | Primary key on token_digest | Look up the current session |

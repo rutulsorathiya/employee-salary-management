@@ -85,5 +85,15 @@ test(
     )
     assert.equal((await request('employees?search=emp-10001')).data.pagination.total, 0)
     assert.equal((await request(path + '/salary-history')).data.data[0].kind, 'INITIAL')
+
+    await f.db.query(
+      "ALTER TABLE salary_revisions ADD CONSTRAINT reject_initial CHECK (kind <> 'INITIAL') NOT VALID",
+    )
+    const failed = await request('employees', 'POST', { ...input, email: 'rollback@example.com' })
+    assert.equal(failed.status, 500)
+    assert.equal(
+      (await request('employees?search=rollback%40example.com')).data.pagination.total,
+      0,
+    )
   },
 )

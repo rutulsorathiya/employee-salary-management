@@ -30,7 +30,7 @@ For browser selection see [verification](../README.md#verification). If PostgreS
 | [Salary revisions](../tests/salary.test.ts) | Concurrent edits, history consistency and rollback when the history insert fails |
 | [Analytics](../tests/analytics.test.ts) | Median calculations, per-currency totals, empty groups and salary band boundaries |
 
-The authentication and salary rollback tests deliberately trigger database errors. Check the final test results when reviewing these log messages.
+The [pool tests](../tests/postgres.test.ts) simulate an idle connection error and a failed rollback without contacting PostgreSQL. The authentication, employee creation and salary rollback tests deliberately trigger database errors. Check the final test results when reviewing these log messages.
 
 ## Browser journey
 

@@ -30,3 +30,7 @@ The owner requested sample inactive employees and two revisions for Aarav A. Ada
 The documentation review compared the project guides with package scripts, React routes, Express routers, migrations and tests. It also refreshed the walkthrough and local benchmark results.
 
 The product tour uses screen captures from a scripted browser session with isolated synthetic data. AI assistance contributed the sequence, captions, animated pointers, music and chapter markers. The salary example checks the INR total before and after the raise.
+
+AI assistance reproduced an accidental page size selection and added browser checks for opening, dismissing and selecting employee page sizes.
+
+A comparison of PostgreSQL repository patterns led to retaining parameterized SQL and adding idle connection error handling, rollback failure isolation and tests for failed history writes.
