@@ -20,8 +20,8 @@ Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/Ap
 | --- | --- |
 | [pages](src/pages) | Assemble each route from components and hooks. |
 | [layouts](src/layouts) | Provide the shared HR workspace and navigation. |
-| [components](src/components) | Render forms, filters, tables, charts and salary history. |
-| [context](src/context) | Expose the HR profile and sign-in and sign-out actions using the existing session query. |
+| [components](src/components) | Render forms, filters, tables, charts, status indicators and the salary timeline. |
+| [context](src/context) | Provide session state, authentication actions and toast notifications. |
 | [hooks](src/hooks) | Read server data with TanStack Query and keep filter state in the URL. |
 | [constants](src/constants) | Define query keys and the common prefix used to refresh employee and reporting data. |
 | [services/api](src/services/api) | Send typed requests. The API client handles credentials, CSRF, unauthorized responses and rate limits. |
@@ -30,6 +30,23 @@ Start with [main.tsx](src/main.tsx) for the React providers and [App.tsx](src/Ap
 | [types](src/types) | Describe the browser session and the user profile available to components. |
 | [utils](src/utils) | Format money, salary changes and validation messages. |
 | [styles](src/styles) | Define the Material UI theme and application styles. |
+
+## Screens and navigation
+
+| Route | Screen | Behavior |
+| --- | --- | --- |
+| `/login` | [LoginPage](src/pages/LoginPage.tsx) | HR sign-in, password visibility and inline validation |
+| `/dashboard`, `/analytics` | [AnalyticsPage](src/pages/AnalyticsPage.tsx) | Overview and detailed country and department comparisons |
+| `/employees` | [EmployeesPage](src/pages/EmployeesPage.tsx) | Server-side search, filters, sorting, pagination and labeled status dots |
+| `/employees/new` | [EmployeeForm](src/components/EmployeeForm.tsx) | Create a profile and starting salary. PostgreSQL assigns the employee code. |
+| `/employees/:id` | [EmployeePage](src/pages/EmployeePage.tsx) | Profile, full country name, active status and salary history |
+| `/employees/:id/edit` | [EmployeeForm](src/components/EmployeeForm.tsx) | Edit the profile with the current record version |
+
+The root route redirects to Dashboard after authentication. Employee routes take the UUID returned as `id`. Search accepts the visible employee code, such as `EMP-00382`. Browser titles describe the screen without employee names or pay amounts.
+
+[SalaryHistory](src/components/SalaryHistory.tsx) manages paging and the revision dialog. [SalaryTimeline](src/components/SalaryTimeline.tsx) displays the newest entry first with the reason, author, UTC date and amounts. Percentage change is omitted for initial pay and changes from zero.
+
+[EmployeeStatus](src/components/EmployeeStatus.tsx) pairs green and red dots with Active and Inactive labels. [PageSkeletons](src/components/PageSkeletons.tsx) provides loading layouts. Forms show field errors inline and other notifications at the bottom right. Successful sign-in and sign-out are silent.
 
 ## API requests
 

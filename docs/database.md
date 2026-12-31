@@ -22,7 +22,7 @@ erDiagram
     }
     COUNTRIES {
       string code PK
-      string name
+      string name UK
     }
     EMPLOYEES {
       uuid id UK
@@ -57,11 +57,10 @@ erDiagram
       string email UK
       string password_hash
       string role
-      datetime created_at
     }
 ```
 
-`changed_by` may be null for a synthetic seed/system initial entry, but must identify the authenticated HR actor for interactive changes. `previous_salary_minor` is nullable for initial entries. Define these nullability rules in migrations and service validation.
+`changed_by` may be null for a synthetic seed/system initial entry, but must identify the authenticated HR actor for interactive changes. `previous_salary_minor` is nullable for initial entries. The [schema](../apps/api/db/001.sql) enforces revision constraints. The [employee repository](../apps/api/src/components/employee/employee.repository.ts) supplies the HR actor on new profiles.
 
 ## Integrity and monetary representation
 
@@ -70,31 +69,29 @@ erDiagram
 - Non-negative salary constraint, valid supported currency and status values, positive version number.
 - Use PostgreSQL `BIGINT` for integer minor units; a 32-bit integer may overflow for annual salary amounts. For INR, ₹15,00,000 is stored as `150000000` paise.
 - Do not use JavaScript floating-point arithmetic for monetary calculations. Use BigInt or decimal arithmetic as appropriate, including exact decimal aggregate results.
-- Serialize large monetary values to JSON as strings; avoid passing raw JavaScript BigInt to JSON serialization. Parse validated decimal strings and format by ISO currency. The proposed limit is 999,999,999.99 major units per employee. Validate before parsing into minor units.
+- Serialize large monetary values to JSON as strings; avoid passing raw JavaScript BigInt to JSON serialization. Parse validated decimal strings and format by ISO currency. The maximum is 999,999,999.99 major units per employee. Validate before parsing into minor units.
 - Use UTC timestamps and format dates in the UI. Display explicitly labeled UTC in the MVP.
 - Use SQL transactions for employee creation with initial salary history and for subsequent salary revisions.
 
-## Potential indexes
+## Keys and indexes
 
-| Index | Purpose |
-|---|---|
-| Unique employee code and normalized email | Lookup and duplicate prevention. |
-| Employee status / country / department | Common active-workforce filters; choose composite ordering using actual query plans. |
-| Employee currency and salary | Currency-scoped range and sort queries. |
-| Salary revisions employee ID + timestamp + ID | Stable chronological history lookup. |
-| Name search | Case-insensitive substring search may not benefit from a normal B-tree; add trigram index only if measurements justify it. |
+[Migration 002](../apps/api/db/002-employee-id.sql) promotes `employees.employee_code` to the primary key. The UUID in `employees.id` remains unique and is the target of `salary_revisions.employee_id` and API links. The code sequence starts above the largest existing standard code, with a minimum starting point of EMP-10001.
 
-Measure index performance on representative data. Inspect real queries with PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` before adding unnecessary indexes.
+| Table | Index or constraint | Purpose |
+| --- | --- | --- |
+| employees | `employee_list (status, name, id)` | Directory ordering with a stable UUID tie-breaker |
+| employees | `employee_filters (status, country, department_id)` | Status and location filters |
+| employees | Unique email | Reject duplicate work emails |
+| salary_revisions | Unique (employee_id, employee_version) | Keep a single salary event per employee version |
+| sessions | Primary key on token_digest | Look up the current session |
+
+History is sorted by creation time and revision UUID descending. To evaluate an additional index, measure the actual query with `EXPLAIN (ANALYZE, BUFFERS)` on synthetic data.
 
 ## Seed strategy
 
-- Exactly 10,000 synthetic employees; no real personal or salary data.
-- Fixed pseudorandom seed; stable employee codes, unique emails and reproducible data distributions.
-- Seed distribution by country: India 5,000; United States 2,500; United Kingdom 1,500; Germany 1,000.
-- Include Engineering, Product, Finance, HR and Operations, with several job titles and plausible local-currency salary ranges.
-- Create reference data, demo HR user and initial history. The sample timeline for EMP-00382 includes two revisions and the current salary matches the latest entry. Mark every 100th seeded profile inactive to provide 9,900 active and 100 inactive employees.
-- Batch inserts in a safe, repeatable seed process. Never silently wipe an existing production database; document explicit development reset behavior.
-- Verify row counts, uniqueness, referential integrity and reproducibility. Keep unit test fixtures small and separate from the 10,000-record dataset.
+[Setup](../apps/api/db/migrate.ts) records applied files in `migrations` and executes them in a single transaction under an advisory lock. [Seed SQL](../apps/api/db/seed.sql) uses `generate_series` and deterministic expressions for names, codes, emails and pay. UUIDs and timestamps vary between installations.
+
+The six departments are Engineering, Finance, People, Operations, Product and Sales. A fresh database contains 10,000 employees, 10,000 initial salary entries and two subsequent revisions. [Migration 003](../apps/api/db/003-inactive-employees.sql) marks 100 untouched demo profiles inactive. [Migration 004](../apps/api/db/004-salary-history.sql) adds two revisions to Aarav A. Adams if his profile is still at version 1. See the [country totals and verification queries](local-setup.md#verify-your-installation).
 
 ## Write invariants
 

@@ -6,7 +6,7 @@ A local HR application for maintaining employee profiles, revising annual base p
 
 ## Quick start
 
-Use Node.js 26.15.1 LTS with npm. Clone the repository into a local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
+Use the Node.js version pinned in [.nvmrc](.nvmrc) (26.15.1) with npm. Clone the repository into a local folder outside cloud sync. The two projects have separate package manifests, lockfiles, TypeScript configurations and server processes. Keep the repository together for shared validators and local database scripts.
 
 From the repository root, install the tools and both projects, then initialize the demo once.
 
@@ -15,7 +15,7 @@ npm ci
 npm run seed
 ```
 
-Start each project from the repository root in its own terminal.
+Start each project from the repository root in its own terminal. Keep the API terminal running while using the site.
 
 | Terminal | Command | Address |
 | --- | --- | --- |
@@ -30,9 +30,23 @@ The root .env controls Express and PostgreSQL. The optional apps/web/.env contai
 
 See [local setup](docs/local-setup.md) for CORS, port changes, database initialization and troubleshooting.
 
+## Repository layout
+
+| Location | What lives here |
+| --- | --- |
+| [apps/api](apps/api/README.md) | Express server, authentication, middleware and feature modules |
+| [apps/api/db](apps/api/db) | PostgreSQL schema, seed data and numbered migrations |
+| [apps/web](apps/web/README.md) | React routes, pages, reusable components and API clients |
+| [shared/contracts.ts](shared/contracts.ts) | Zod schemas and TypeScript types shared by both projects |
+| [scripts](scripts) | Environment setup, bundled PostgreSQL lifecycle and benchmarks |
+| [tests](tests) | Node tests, isolated database fixtures and Playwright browser journey |
+| [docs](docs) | Setup guide, API reference, design notes, requirements and walkthrough |
+
+The root [package.json](package.json) coordinates installation, verification and development commands. Each app has its own package.json and lockfile. Run commands from the repository root unless a section specifies another directory.
+
 ## Try the HR workflow
 
-1. On Dashboard, check the active headcount and the separate INR, USD, GBP and EUR totals. Select INR to see salary bands.
+1. On Dashboard, check the initial active headcount of 9,900 and the separate INR, USD, GBP and EUR totals. Select INR to see salary bands.
 2. Open Employees. Search for `EMP-00382` and open **Aarav A. Adams**. His timeline shows the initial salary and two sample revisions, newest first. Search also accepts names and email addresses. Click Employee name to reverse the sort. Select a currency to enable sorting by Annual salary and filtering by salary range.
 3. Choose **Revise salary**, enter a different annual amount in major units and give a reason. The timeline shows the reason, previous and new amounts, author and time in UTC. Percentage changes appear when the previous salary was above zero.
 4. Return to Analytics and select INR to inspect the changed total. An edit from another browser with an older version should prompt a refresh.
@@ -40,10 +54,13 @@ See [local setup](docs/local-setup.md) for CORS, port changes, database initiali
 
 ## Verification
 
-With the servers running, open another terminal at the repository root.
+For a complete local check, run `npm run verify` from the repository root after installation. It starts the bundled PostgreSQL cluster if needed and uses temporary API and web servers for browser tests. The development servers can stay stopped.
+
+For `npm run check`, `npm test`, `npm run e2e` or `npm run benchmark` individually, first ensure the database in `TEST_DATABASE_URL` is running. With the bundled setup, leave `npm start` running in another terminal. Without a test URL the Node runner skips database tests.
 
 | Command | Purpose |
 | --- | --- |
+| `npm test` | Run Node tests from `tests/*.test.ts` |
 | `npm run check` | Prettier, strict TypeScript, ESLint, Node tests and Vite build |
 | `npm run e2e` | Playwright against an isolated database and a temporary Vite server |
 | `npm run verify` | Start local PostgreSQL if needed, run check and e2e, then release the test process |

@@ -15,6 +15,17 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 
 ## Backend structure
 
+| Location | Purpose |
+| --- | --- |
+| [db](db) | Schema, seed SQL, migration runner and setup entry point |
+| [src/config](src/config) | Construct feature dependencies and mount routes |
+| [src/components](src/components) | Routes, controllers, validators, services and repositories grouped by feature |
+| [src/db-connections](src/db-connections) | PostgreSQL pool, transaction helper and consistent count and page queries |
+| [src/middleware](src/middleware) | Request IDs, CORS, rate limits, request validation and error responses |
+| [src/security](src/security) | JWT signing and verification, password hashing and verification |
+
+`npm start` and `npm run seed` in this folder invoke the root [local runner](../../scripts/local.ts). The runner reads the root environment and starts the bundled database when needed. For an already managed PostgreSQL server, use the [separate setup instructions](../../docs/local-setup.md#optional-local-postgresql-or-docker-compose).
+
 [main.ts](src/main.ts) opens the HTTP listener and closes the PostgreSQL pool on shutdown. [app.ts](src/app.ts) creates an Express application without starting a server. The API uses TypeScript with native Node.js module loading.
 
 [Application configuration](src/config/application.config.ts) connects each repository to its service, mounts the public routes and applies a single HR authorization boundary before mounting the protected features. Tests can supply a separate pool, browser origin, signing key and rate limit.
@@ -22,8 +33,8 @@ Run `npm run typecheck` and `npm run lint` here. The API uses the root ESLint co
 | Feature | Entry point | Responsibility |
 | --- | --- | --- |
 | Authentication | [auth.route.ts](src/components/auth/auth.route.ts) | Issue credentials, restore the HR profile and revoke sessions. |
-| Employees | [employee.route.ts](src/components/employee/employee.route.ts) | List and filter employees, create profiles and make versioned edits. |
-| Salaries | [salary.route.ts](src/components/salary/salary.route.ts) | Read history and record salary revisions. |
+| Employees | [employee.route.ts](src/components/employee/employee.route.ts) | List and filter employees, create profiles with initial salary history and make versioned edits. |
+| Salaries | [salary.route.ts](src/components/salary/salary.route.ts) | Page through newest-first history and record salary revisions. |
 | Analytics | [analytics.route.ts](src/components/analytics/analytics.route.ts) | Calculate headcount and salary metrics by currency. |
 | Reference data | [reference.route.ts](src/components/reference/reference.route.ts) | Read countries and departments. The [reference controller](src/components/reference/reference.controller.ts) calls the repository directly. |
 

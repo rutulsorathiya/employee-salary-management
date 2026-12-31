@@ -9,7 +9,7 @@ flowchart TD
     subgraph Backend
       API --> MW[Security and rate limits]
       MW --> HEALTH[Health]
-      MW --> PUBLIC[Login]
+      MW --> PUBLIC[Login and refresh]
       PUBLIC --> AUTH[Auth service]
       MW --> HRGUARD[HR authorization and CSRF]
       HRGUARD --> AUTH
@@ -25,7 +25,7 @@ flowchart TD
 
 The [Express application](../apps/api/README.md#backend-structure) groups files by feature. [Central route registration](../apps/api/src/config/application.config.ts) wires repositories, services and controllers together in one process. Each feature route registers controller methods directly. Routes with request input run validation middleware first. It parses the shared Zod contracts and stores the result in `res.locals.input` for that request. Services implement business rules and raise typed failures. Middleware maps failure codes to HTTP status codes. Repositories own parameterized SQL and provide transaction-scoped operations. Country and department reads go directly from the reference controller to the reference repository.
 
-Frontend features own screens, hooks, types and components; shared code contains reusable UI primitives, API configuration and formatting utilities. Keep salary analytics and validation rules authoritative on the backend.
+The [web client](../apps/web/README.md#frontend-structure) groups pages, components, hooks, contexts and API services by responsibility. Both apps import [shared contracts](../shared/contracts.ts). Express revalidates input and computes analytics on the server.
 
 ## Salary revision flow
 
@@ -60,24 +60,24 @@ React runs on localhost:5173. The Express process on localhost:3100 exposes JSON
 
 | Owner | Writes | Reads and responsibilities |
 | --- | --- | --- |
-| Auth | Users and sessions | Resolve the HR actor on every protected request |
-| Employees | Profile, status, employee creation | Search, validated filters and stable pagination |
-| Salaries | Salary, version, initial and subsequent history | Validate money and return newest revisions first |
+| Auth | Sessions | Resolve the HR actor on every protected request |
+| Employees | Profile, status, starting salary and initial history | Search, validated filters and stable pagination |
+| Salaries | Revised salary, version and revision history | Validate money and return newest revisions first |
 | Reference data | Seed only | Countries and departments |
 | Analytics | None | Reuse employee filters and calculate per-currency statistics in SQL |
 
 The employee repository uses the same PostgreSQL client and transaction for profile creation and initial history. Profile updates and salary changes share one employee version. The API returns the new version on success. For database constraints and failure paths see [data design](database.md).
 
-React uses Material UI with Emotion for forms, tables, pagination and confirmation dialogs. The [frontend](../apps/web/README.md#frontend-structure) keeps applied filters and directory pagination in the URL. Query hooks include the filter string or history page in their cache keys. Employee lists, details, history and reports share a query key prefix so a successful write invalidates all affected views. The auth context reads the session query and exposes the HR profile and actions to the UI. A conflict preserves the draft while HR reviews the latest record. Never retry a write automatically after a timeout. Refresh the detail and history first.
+React uses Material UI with Emotion for forms, tables, pagination and the salary dialog. Activating or deactivating an employee uses browser confirmation. The [frontend](../apps/web/README.md#frontend-structure) keeps applied filters and directory pagination in the URL. Query hooks include the filter string or history page in their cache keys. Employee lists, details, history and reports share a query key prefix so a successful write invalidates all affected views. The auth context reads the session query and exposes the HR profile and actions to the UI. A stale salary update shows a refresh action. Never retry a write automatically after a timeout. Refresh the detail and history first.
 
 ## Session and security boundary
 
-Express uses [jose](https://github.com/panva/jose) to sign and verify HS256 JWTs. The API checks the signature, token type, issuer, audience, issued-at time, expiration, subject and unique token ID. PostgreSQL retains the refresh token digest referenced by the signed `sid` claim, the HR user reference, CSRF token and expiry. An indexed lookup after JWT verification enforces immediate revocation and checks the current role. The session user must match the signed subject. This design intentionally retains one database lookup per authenticated request. The browser calls the API directly with credentials. A single configured origin is allowed. OPTIONS preflights complete before authentication.
+Express uses [jose](https://github.com/panva/jose) to sign and verify HS256 JWTs. The API checks the signature, token type, issuer, audience, issued-at time, expiration, subject and unique token ID. PostgreSQL retains the refresh token digest referenced by the signed `sid` claim, the HR user reference, CSRF token and expiry. An indexed lookup after JWT verification enforces immediate revocation and checks the current role. The session user must match the signed subject. This design intentionally retains one database lookup per authenticated request. Axios sends cookies on login, refresh and logout. Other protected calls use the in-memory access token. A single configured origin is allowed. OPTIONS preflights complete before authentication.
 
 - Accept JSON only for requests with bodies. Require the configured public Origin on every mutation, including login, refresh and logout. Reject missing, null or cross-origin values. Reject all other browser origins.
 - Use express-rate-limit across the API, including health and allowed CORS preflights. The single local Express process keeps counters in memory. Restarting it resets the limits. Multiple instances would need a shared store.
 - Rate-limit authentication by source and account. Return a generic login failure and store only Argon2id password hashes. Issue a fresh JWT with a random token ID on login. Revoke the previous browser session and insert its replacement in one transaction. If insertion fails, the previous session remains valid until its original expiry or logout. Omit credentials, salary information and CSRF values from JWT claims.
-- React stores the 15-minute access JWT in memory and sends it as a Bearer token. On reload it calls `POST /auth/refresh`. Concurrent 401 responses share one refresh request. Each original request can retry once within the same session.
+- React stores the 15-minute access JWT in memory and sends it as a Bearer token. On reload it calls `POST /api/auth/refresh`. Concurrent 401 responses share one refresh request. Each original request can retry once within the same session.
 - Login sets a random 32-byte refresh token in the `__Host-salary_refresh` cookie with Secure, HttpOnly, SameSite=Strict and Path=/. Its seven-day lifetime is fixed. Refresh reuses that cookie and checks the current HR role. Logout deletes the session and expires the cookie.
 - Login and health are public. Refresh requires the cookie and the configured Origin. All other endpoints require HR Bearer authentication. Writes also require the session CSRF token in `X-CSRF-Token`. On session loss clear cached employee data and navigate to login.
 - Send Cache-Control: no-store on sensitive responses. The API generates a fresh request ID before CORS and rate limiting. Unexpected error logs include this ID, the error name and the code. Exclude query strings, bodies, cookies, tokens and database errors. Local mode uses a demo database owner. Before any deployment, separate migration and restricted runtime credentials.
@@ -100,4 +100,4 @@ Security references include the OWASP [session management](https://cheatsheetser
 | Analytics | SQL aggregation on demand | Precomputed summaries/caching add invalidation complexity; measure first. |
 | State | TanStack Query and local React state | Redux unnecessary for primarily server-driven data. |
 | Deployment | Separate local React and Express servers | Independent startup requires an exact CORS origin and credentialed requests. |
-| Import/export | Optional after core workflow | Import helps spreadsheet migration but adds schema mapping, duplicate handling and validation complexity. |
+| Import/export | Outside the current scope | Spreadsheet import would require schema mapping, duplicate handling and validation. |

@@ -2,15 +2,17 @@ openapi: 3.0.3
 info:
   title: Employee Salary Management
   version: 0.1.0
-  description: Design contract. See api-contracts.md for filter dependencies, security and business validation.
+  description: Local Express API. Send the configured React origin on every POST and PATCH. See api-contracts.md for filter dependencies and business rules.
 servers:
-- url: /api
+- url: http://localhost:3100/api
 security:
 - BearerAuth: []
 paths:
   /auth/login:
     post:
       operationId: login
+      parameters:
+      - $ref: '#/components/parameters/Origin'
       summary: Start an HR session
       tags:
       - auth
@@ -46,6 +48,8 @@ paths:
   /auth/refresh:
     post:
       operationId: refresh
+      parameters:
+      - $ref: '#/components/parameters/Origin'
       summary: Issue an access JWT using the refresh cookie and allowed Origin
       tags:
       - auth
@@ -96,6 +100,7 @@ paths:
       tags:
       - auth
       parameters:
+      - $ref: '#/components/parameters/Origin'
       - $ref: '#/components/parameters/Csrf'
       responses:
         '204':
@@ -156,6 +161,7 @@ paths:
       tags:
       - employees
       parameters:
+      - $ref: '#/components/parameters/Origin'
       - $ref: '#/components/parameters/Csrf'
       requestBody:
         required: true
@@ -215,6 +221,7 @@ paths:
       tags:
       - employees
       parameters:
+      - $ref: '#/components/parameters/Origin'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Id'
       requestBody:
@@ -251,6 +258,7 @@ paths:
       tags:
       - employees
       parameters:
+      - $ref: '#/components/parameters/Origin'
       - $ref: '#/components/parameters/Csrf'
       - $ref: '#/components/parameters/Id'
       requestBody:
@@ -489,6 +497,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+        '403':
+          $ref: '#/components/responses/Error403'
         '429':
           $ref: '#/components/responses/Error429'
         '500':
@@ -505,6 +515,14 @@ components:
       name: __Host-salary_refresh
       description: Seven-day opaque token in a Secure, HttpOnly, SameSite=Strict cookie.
   parameters:
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Must match APP_ORIGIN exactly. Browsers supply the origin automatically.
+      schema:
+        type: string
+        example: http://localhost:5173
     Id:
       name: id
       in: path
@@ -644,7 +662,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Error409:
-      description: Duplicate identifier or version conflict
+      description: Duplicate work email or stale employee version
       content:
         application/json:
           schema:

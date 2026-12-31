@@ -1,61 +1,48 @@
 # Testing strategy
 
-## Current test suite
+## Run the checks
 
-Run `npm run check:api` for backend type checks and database-free tests. These cover the protected route boundary and request IDs for successful, unauthorized and rate-limited responses. Run `npm run verify` for the complete application.
+Run these scripts from the repository root after `npm ci`. Use `npm run verify` for the complete bundled setup. The [local runner](../scripts/local.ts) starts PostgreSQL if needed and stops only a cluster it started.
 
-- Unit tests cover shared validation, frontend form conversion, salary formatting, password verification, JWTs and salary service decisions. [Salary service tests](../tests/salary-service.test.ts) simulate missing employees, stale versions, unchanged salaries and a lost update without a running database.
-- HTTP tests run Express on a temporary port. PostgreSQL integration tests create isolated schemas inside salary_test, seed each schema and drop only their own schema on teardown. A missing TEST_DATABASE_URL skips the database suites when calling the test runner directly. Use npm run verify for a complete local check. Session replacement and salary history tests intentionally reject a database write and verify rollback. These two cases produce expected PostgreSQL error codes in the test log.
-- Playwright uses installed Edge or Chrome. It verifies HR sign-in, a filtered search, a raise and history, the resulting analytics delta and logout. The narrow-screen flow creates, edits and deactivates an employee.
-- The remaining matrix describes test targets. Coverage percentage has not been measured. GitHub Actions runs the checks, tests and production build on pushes and pull requests. The browser workflow runs locally.
+| Command | Scope | Prerequisites |
+| --- | --- | --- |
+| `npm run check:api` | API type check and selected database-free tests | Installed dependencies |
+| `npm test` | Node tests in `tests/*.test.ts` | Running test database for integration cases |
+| `npm run check` | Formatting, type checks, lint, Node tests and the web build | Same as `npm test` |
+| `npm run e2e` | [Playwright browser journey](../tests/browser.ts) | Running test database and Edge or Chrome |
+| `npm run verify` | Bundled database startup, `check` and `e2e` | Edge or Chrome |
 
-## Strategy
+For browser selection see [verification](../README.md#verification). If PostgreSQL is managed separately, run `check` and `e2e` directly. A missing `TEST_DATABASE_URL` skips database-dependent Node tests. If a URL is present but the database is offline, those tests fail.
 
-Follow Red → Green → Refactor in small feature increments. Write a failing test for a meaningful behavior, implement the smallest correct solution, then refactor while keeping tests passing. Do not add tests solely after generating the entire application.
+## Test isolation
 
-```mermaid
-flowchart LR
-    RED[Red: failing behavior test] --> GREEN[Green: minimal correct code]
-    GREEN --> REFACTOR[Refactor: improve design]
-    REFACTOR --> RED
-```
+[The fixture](../tests/fixture.ts) requires a database name ending in `_test`. It creates a random schema, applies the same migrations as the demo, starts Express on a temporary port and cleans up after the test. Browser runs also start a temporary Vite server. Normal tests leave the local HR records untouched.
 
-Unit tests should be the majority, supported by focused real-database integration tests and a small set of critical end-to-end journeys. Use deterministic fixtures, injected clocks where necessary, and no uncontrolled external calls or sleeps in unit tests. An illustrative target of 80% coverage of core business logic is useful, but quality of assertions matters more than the percentage.
+## Automated coverage
 
-## Core unit test matrix
+| Area | What the tests exercise |
+| --- | --- |
+| [Authentication](../tests/auth.test.ts) | Login, refresh, CSRF checks, session replacement, rollback and logout |
+| [HTTP security](../tests/cors.test.ts) | Origin checks, [request limits](../tests/rate-limit.test.ts) and [protected routes](../tests/health.test.ts) |
+| [Validation](../tests/validation.test.ts) | Zod input rules, [form payloads](../tests/employee-forms.test.ts) and [money formatting](../tests/money.test.ts) |
+| [Seed data](../tests/seed.test.ts) | Repeatable setup, preserved edits, inactive profiles, initial salaries and sample revisions |
+| [Employees](../tests/employees.test.ts) | Generated primary keys, concurrent inserts, pagination, search, duplicate email and status changes |
+| [Salary revisions](../tests/salary.test.ts) | Concurrent edits, history consistency and rollback when the history insert fails |
+| [Analytics](../tests/analytics.test.ts) | Median calculations, per-currency totals, empty groups and salary band boundaries |
 
-| Area | Cases |
-|---|---|
-| Auth | Valid/invalid login, missing authorization, wrong role where relevant. |
-| Employee validation | Required fields, duplicate handling, invalid reference or status, salary field cannot bypass salary workflow. |
-| Salary revision | Valid raise/decrease, negative or malformed values, out-of-range amount, unchanged salary, missing reason, stale version, zero previous salary. |
-| History | Old/new amounts, correct currency and authenticated actor, initial revision semantics. |
-| Analytics | Sum, average, min/max, odd/even median, zero salaries, empty population, currency groups, filters and rounding. |
-| Pagination/filtering | Valid defaults, invalid page/limit, stable ordering, empty results, invalid salary range and missing currency. |
-| Distribution | Inclusive/exclusive bucket boundaries and total counts matching selected population. |
-| Frontend | Form validation, loading/error/empty states, currency formatting, filter reset, successful revision and conflict handling. |
+The authentication and salary rollback tests deliberately trigger database errors. Check the final test results when reviewing these log messages.
 
-## Integration tests
+## Browser journey
 
-Use an isolated PostgreSQL test database. Test migrations, foreign keys, unique constraints, salary creation/revision transactions, rollback on failure, concurrent stale-version requests, API auth, filtering and real SQL aggregate correctness. Assert that two simultaneous requests with the same expected version cannot both silently succeed. Verify employee profile updates cannot bypass salary revision rules.
+The desktop flow signs in, checks page titles and navigation, changes active status filters, searches for Aarav A. Adams and verifies his three seeded timeline entries. It adds a revision, checks the updated timeline and INR totals, then signs out. It also exercises access token renewal and retries.
 
-## E2E tests
+The narrow-screen flow creates a profile, checks duplicate email feedback, verifies the generated employee code and full country name, edits the role and deactivates the employee. It checks status labels and colors and confirms that sign-out returns to login without a toast.
 
-Critical Playwright journey:
+To replace [the walkthrough](demo.mp4), run `npm run e2e` with `RECORD=1` and the test database running. This records the main desktop flow and skips the extra validation and mobile checks. Unset `RECORD` before running the full suite.
 
-1. Log in as HR.
-2. Open Employees and search/filter for a known synthetic employee.
-3. Open employee details.
-4. Submit a valid salary revision.
-5. Confirm current salary, old/new history and actor/reason.
-6. Confirm dashboard/analytics for the same currency reflect the change.
-7. Log out and verify protected routes are inaccessible.
+## Continuous integration
 
-Additional high-value flows: invalid salary form, create employee and duplicate rejection, empty filters, unauthorized API request. Keep tests independent with resettable fixtures; do not depend on a shared deployed demo state.
-
-## CI and definition of done
-
-For each completed feature: tests pass, lint/type checks pass, build succeeds as appropriate, validation/error handling is covered, code is reviewed, and documentation remains accurate. CI should run install from lockfile, lint, typecheck, unit tests, isolated integration tests and build; run critical E2E tests in a suitable CI environment. Document any checks not yet implemented instead of pretending they passed.
+[GitHub Actions](../.github/workflows/ci.yml) installs locked dependencies on Ubuntu, starts a PostgreSQL 18 service and runs `npm run check` on pushes and pull requests. Browser tests, benchmarks and OpenAPI validation are outside that workflow. Coverage percentage is not measured.
 
 ## Acceptance fixtures
 
@@ -71,5 +58,3 @@ These are acceptance targets. See [the test suite](../tests) for automated cover
 | Send a mutation with the wrong origin or missing CSRF token | 403 and unchanged records. Replaying a logged-out session returns 401. |
 | Two rows share a sort key across a page boundary | With unchanged fixtures each employee appears exactly once in ascending ID tie order. |
 | Revision changes an amount at a distribution boundary | Counts across bands still equal filtered headcount. The exact boundary belongs to the higher band. |
-
-Use separate connections and a synchronization barrier for concurrency tests. In CI validate the OpenAPI file, then exercise representative success and error responses against its schemas once routes exist. Use a fresh test database per worker. Record performance independently of pass/fail correctness tests.

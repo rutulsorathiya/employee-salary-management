@@ -2,7 +2,7 @@
 
 ## Default setup from a clean checkout
 
-Use a regular user account, Node.js 26.15.1 LTS and npm. Git is only needed to clone the repository. Keep the project in a writable local directory. Avoid cloud-synced directories for PostgreSQL storage. Use a fresh terminal without existing DATABASE_URL or TEST_DATABASE_URL overrides. Windows x64 is the verified environment.
+Use a regular user account, Node.js 26.15.1 and npm. Git is only needed to clone the repository. Keep the project in a writable local directory. Avoid cloud-synced directories for PostgreSQL storage. Use a fresh terminal without existing DATABASE_URL or TEST_DATABASE_URL overrides. Windows x64 is the verified environment.
 
 ```sh
 npm ci
@@ -50,7 +50,7 @@ SELECT count(*) AS initial_entries FROM salary_revisions WHERE kind = 'INITIAL';
 SELECT currency, status, count(*) FROM employees GROUP BY currency, status ORDER BY currency, status;
 ```
 
-Run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.
+From the repository root, run `npm run verify` with Edge or Chrome installed for full automated checks. See [the README](../README.md) for browser selection. No browser is required for seeding.
 
 ## JWT authentication
 
@@ -62,12 +62,16 @@ For manual setup with an existing PostgreSQL server, run the following command o
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Replacing the key and restarting Express invalidates all previously issued tokens. Sign in again after an upgrade, key change or expiry. No database reset is needed.
+Replacing the key and restarting Express invalidates existing access JWTs. A valid refresh session can still obtain a new JWT. Sign out to revoke the current session.
 
 ## React and Express configuration
 
 | File | Setting | Default |
 | --- | --- | --- |
+| .env | HOST | 127.0.0.1 |
+| .env | SALARY_DB_PORT | 55439 |
+| .env | DATABASE_URL | Generated for the salary database |
+| .env | TEST_DATABASE_URL | Generated for salary_test |
 | .env | PORT | 3100 |
 | .env | APP_ORIGIN | http://localhost:5173 |
 | apps/web/.env | VITE_API_ORIGIN | http://localhost:3100 |
@@ -99,13 +103,12 @@ docker compose up -d --wait
 docker compose exec postgres createdb -U postgres salary_test
 ```
 
-With a separately managed PostgreSQL server run these commands, which bypass the bundled cluster.
+For either external option, set JWT_SECRET as described above. Run these commands from the repository root to bypass the bundled cluster.
 
 ```sh
 npm ci
 npm run setup
-npm run build
 npm run serve
 ```
 
-Run `npm run web` in another terminal. Stop both processes with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.
+Run `npm run web` in another terminal. For external PostgreSQL, use `npm run check` and `npm run e2e` with the separate test database running. The `verify`, `seed` and `start` commands use the bundled cluster. Stop both processes with Ctrl+C. If using Compose, `docker compose down` stops the service and keeps the named data volume. The Compose path has not been exercised on the Windows development machine.
